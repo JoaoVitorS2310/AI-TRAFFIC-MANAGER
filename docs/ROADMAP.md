@@ -1,12 +1,12 @@
 # Roadmap de execução — AI Traffic Manager
 
-Status atual: **Etapas 1 (arquitetura) e 2 (estrutura) concluídas e validadas.** Próxima: Etapa 3 (autenticação).
+Status atual: **Etapas 1, 2 e 3 concluídas e validadas.** Próxima: Etapa 4 (dashboard com dados fictícios explicitamente marcados).
 
 | # | Etapa | Status | Entregável | Critério de aceite |
 |---|---|---|---|---|
 | 1 | Analisar projeto e propor arquitetura | ✅ Concluído | `docs/ARQUITETURA.md` | Decisões justificadas, ambiente diagnosticado |
 | 2 | Criar estrutura de pastas | ✅ Concluído | Scaffold Next.js + Prisma schema + design tokens | ✅ `typecheck`, `prisma generate`, `test` (3/3), `build` e health check em runtime passaram; `npm audit`: 0 vulnerabilidades |
-| 3 | Autenticação | ⬜ A fazer | better-auth, login/cadastro/recuperação, organizações, RBAC | Usuário consegue entrar; dados de uma org não aparecem para outra |
+| 3 | Autenticação | ✅ Concluído | better-auth + Prisma, login/cadastro/recuperação/reset, organizações, convites, RBAC, proxy | ✅ Fluxo HTTP real validado (cadastro → org → painel); testes de isolamento cross-tenant passaram; build limpo |
 | 4 | Dashboard com dados fictícios | ⬜ A fazer | KPIs, gráficos, tabelas, tema escuro, responsivo | Banner "DEMONSTRAÇÃO" visível; zero chamadas reais à Meta |
 | 5 | Módulo de IA | ⬜ A fazer | Insights estruturados + chat com tools | Respostas usam apenas métricas persistidas; sem números inventados |
 | 6 | Integração Meta Ads | ⬜ A fazer | OAuth, sync, webhooks, criptografia de token | Conexão real somente com credenciais fornecidas |

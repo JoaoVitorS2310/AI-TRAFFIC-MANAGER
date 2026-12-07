@@ -35,14 +35,15 @@ model User {
 }
 
 model Session {
-  id        String   @id @default(cuid())
-  userId    String
-  token     String   @unique
-  expiresAt DateTime
-  ipAddress String?
-  userAgent String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                   String   @id @default(cuid())
+  userId               String
+  token                String   @unique
+  expiresAt            DateTime
+  activeOrganizationId String? // plugin organization do better-auth
+  ipAddress            String?
+  userAgent            String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -128,15 +129,15 @@ model Invitation {
   id             String   @id @default(cuid())
   organizationId String
   email          String
-  role           String?
+  role           String   @default("member")
   status         String   @default("pending")
   expiresAt      DateTime
-  inviterId      String?
+  inviterId      String
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  inviter      User?        @relation("Inviter", fields: [inviterId], references: [id], onDelete: SetNull)
+  inviter      User        @relation("Inviter", fields: [inviterId], references: [id], onDelete: Cascade)
 
   @@index([organizationId])
   @@index([email])

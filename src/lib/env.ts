@@ -17,6 +17,14 @@ const serverEnvSchema = z.object({
   OPENAI_API_KEY: z.string().default(""),
   AI_MODEL: z.string().default("gpt-5-mini"),
   CRON_SECRET: z.string().default(""),
+  NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
+  SMTP_HOST: z.string().default(""),
+  SMTP_PORT: z.string().default("587"),
+  SMTP_USER: z.string().default(""),
+  SMTP_PASS: z.string().default(""),
+  EMAIL_FROM: z.string().default(""),
+  // Somente para staging/testes locais rodando com NODE_ENV=production.
+  DEV_MAIL_FALLBACK: z.enum(["true", "false"]).default("false"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 

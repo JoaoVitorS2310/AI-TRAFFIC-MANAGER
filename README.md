@@ -6,32 +6,35 @@ Plataforma SaaS de gestão de tráfego pago com IA. **Projeto em construção** 
 
 ## Status atual
 
-- ✅ Arquitetura e modelo de domínio definidos
-- ✅ Estrutura de pastas e configuração base criadas e validadas (`typecheck`, 3 testes, `build`, health check e `npm audit` limpo)
-- ⬜ Autenticação, dashboard de dados, IA, integração Meta, otimizações, relatórios e cobrança: **ainda não implementados**
+- ✅ Arquitetura, modelo de domínio e estrutura validados
+- ✅ Autenticação real: cadastro, login, recuperação/reset de senha, organizações, convites, RBAC e isolamento por tenant
+- ⬜ Dashboard com dados, IA, Meta Ads, otimizações, relatórios e cobrança: **ainda não implementados**
 
 Nenhuma métrica de campanha é exibida nesta versão. Não há conexão com a Meta Ads.
 
-## Requisitos
+## Ambiente local
 
-- Node.js 20.19+ (ambiente atual: 26.13.1)
-- npm 11+
-- PostgreSQL (necessário para `migrate dev`, seed e testes de integração)
-- Git (recomendado; não instalado no ambiente atual)
+- Node 26.13.1 / npm 11.20.0
+- Git 2.56.1.2 (winget) — repositório já inicializado
+- PostgreSQL 17.12 (winget), serviço `postgresql-x64-17` ativo
+- Bancos locais: `ai_traffic_manager` (dev) e `ai_traffic_manager_test` (testes)
+- Produção: instância gerenciada (Neon/Supabase/RDS) — aguardando `DATABASE_URL`
 
 ## Começando
 
 ```bash
 cd ai-traffic-manager
 npm install
-cp .env.example .env   # já existe um .env local de desenvolvimento
-# edite .env com DATABASE_URL e BETTER_AUTH_SECRET reais
-npm run db:generate
+# .env local já contém valores de desenvolvimento; ajuste se necessário
+npx prisma migrate dev
 npm run dev
 ```
 
-Rotas disponíveis agora: `/` (landing), `/login` e `/dashboard` (estrutura visual, sem funcionalidade),
-`/api/health` (liveness real).
+Abra `http://localhost:3000`. Cadastre-se, crie uma organização na tela de boas-vindas e você
+terá acesso ao painel.
+
+Sem SMTP configurado, links de verificação/reset/convite são impressos no console do servidor
+apenas porque `DEV_MAIL_FALLBACK=true` no `.env` local. **Nunca habilite isso em produção.**
 
 ## Scripts
 
@@ -40,15 +43,18 @@ Rotas disponíveis agora: `/` (landing), `/login` e `/dashboard` (estrutura visu
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` | Gera client Prisma e builda o Next.js |
 | `npm run typecheck` | Checagem de tipos sem emitir arquivos |
-| `npm test` | Testes Vitest |
+| `npm test` | Testes Vitest (unitários + integração com banco de teste) |
 | `npm run db:generate` | Gera o client Prisma a partir do schema |
 | `npm run db:migrate` | Cria/aplica migrations (exige PostgreSQL) |
+| `npm run db:deploy` | Aplica migrations em produção (Use `DATABASE_URL` do provedor gerenciado) |
+| `npm run db:studio` | Prisma Studio |
 
 ## Segurança
 
 - Credenciais ficam apenas em variáveis de ambiente (`.env` está no `.gitignore`).
 - Tokens da Meta serão cifrados em repouso quando a integração for implementada.
-- Toda tabela de domínio possui `organizationId`; as queries serão escopadas por organização.
+- Toda tabela de domínio possui `organizationId`; membership é checada no banco em `requireTenant()`.
+- Ações sensíveis passam por matriz RBAC (`owner`/`admin`/`member`/`viewer`).
 - Otimizações serão **propostas** pela IA e executadas somente após aprovação humana.
 
 ## Aviso

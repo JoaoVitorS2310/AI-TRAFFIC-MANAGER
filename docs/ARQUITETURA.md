@@ -1,6 +1,6 @@
 # AI Traffic Manager — Arquitetura técnica (v1)
 
-> Documento vivo. Última atualização: 07/12/2026 — Etapas 1 e 2 concluídas e validadas (typecheck, testes, build, health check e auditoria limpa).
+> Documento vivo. Última atualização: 07/12/2026 — Etapas 1, 2 e 3 concluídas e validadas (typecheck, 12 testes, build, health check, fluxo HTTP de auth e auditoria limpa).
 
 ## 1. Diagnóstico do ambiente
 
@@ -8,8 +8,8 @@
 |---|---|---|
 | Sistema | Windows 11, unidade D com ~1,9 TB livres | Sem restrição de espaço |
 | Node / npm | v26.13.1 / v11.20.0 | Compatível com Next.js 16 e Prisma 7 |
-| Git | **não instalado** | Não há como versionar/inicializar repositório ainda; recomendável instalar Git for Windows |
-| PostgreSQL / Docker | **não instalados/localizados** | `prisma generate` funciona sem banco; `migrate dev`, seed e testes de integração exigirão um PostgreSQL (local, Docker ou instância gerenciada) |
+| Git | ✅ **Git 2.56.1.2 instalado** via winget | Repositório inicializado em `ai-traffic-manager/` com commit inicial |
+| PostgreSQL | ✅ **PostgreSQL 17.12 instalado** via winget, serviço ativo | Bancos locais `ai_traffic_manager` (dev) e `ai_traffic_manager_test` (testes) criados; migrations aplicados em ambos. Instância gerenciada continua sendo o destino de produção — falta a `DATABASE_URL` fornecida pelo usuário |
 | Outros projetos no workspace | `aurora-template` (Astro), sites de clínicas, scripts Python, CSVs de leads | **Não serão alterados.** O novo produto vive em `D:\OpenCode\ai-traffic-manager\`, isolado |
 
 Consequência prática: a Etapa 3 (autenticação) e a Etapa 4 (dashboard) podem ser escritas e validadas por tipo/build, mas a validação funcional com banco real depende de provisionar o PostgreSQL. Até lá, nenhum dado será apresentado como "real".
@@ -159,7 +159,8 @@ Ver `docs/ROADMAP.md`. Regra: ao final de cada etapa, informar entregues, arquiv
 
 ## 8. Riscos e pendências
 
-1. **PostgreSQL não disponível** — bloqueia migrate/seed e testes de integração. Precisa ser provisionado antes da Etapa 3 funcional.
-2. **Git não instalado** — impossibilita commits; instalar Git for Windows é recomendado.
-3. **Credenciais Meta/IA ausentes** — Etapas 5 e 6 ficam com contratos e código preparados, mas sem chamadas reais até o usuário fornecer as credenciais.
-4. **Políticas da Meta** — escopo `ads_management` sujeito a revisão; por isso a Etapa 7 ficará com execução desabilitada por configuração até aprovação explícita.
+1. ~~PostgreSQL/Git não disponíveis~~ — resolvido na Etapa 3: ambos instalados, repositório versionado e migrations aplicadas localmente.
+2. **Instância gerenciada de produção pendente** — o usuário escolheu Neon/Supabase/RDS; falta fornecer `DATABASE_URL` de produção para `prisma migrate deploy`.
+3. **SMTP não configurado** — recuperação de senha, verificação e convites dependem de `SMTP_HOST`/`EMAIL_FROM` em produção. Em dev/teste, `DEV_MAIL_FALLBACK=true` imprime o link no console (nunca em produção real).
+4. **Credenciais Meta/IA ausentes** — Etapas 5 e 6 ficam com contratos e código preparados, mas sem chamadas reais até o usuário fornecer as credenciais.
+5. **Políticas da Meta** — escopo `ads_management` sujeito a revisão; por isso a Etapa 7 ficará com execução desabilitada por configuração até aprovação explícita.

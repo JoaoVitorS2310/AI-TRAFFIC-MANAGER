@@ -1,32 +1,39 @@
 import Link from "next/link";
 import { ArrowLeft, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { StagePlaceholder } from "@/components/layout/stage-placeholder";
+import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata = { title: "Entrar" };
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ callbackUrl?: string }>;
+}) {
+  const { callbackUrl } = await searchParams;
+  const safeCallback =
+    callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/dashboard";
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-6 px-6 py-12">
-      <div className="flex items-center gap-2 font-semibold">
-        <BarChart3 className="size-5 text-primary" />
-        AI Traffic Manager
+    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-8 px-6 py-12">
+      <div>
+        <div className="flex items-center gap-2 font-semibold">
+          <BarChart3 className="size-5 text-primary" />
+          AI Traffic Manager
+        </div>
+        <h1 className="mt-8 text-3xl font-semibold tracking-tight">Bem-vindo de volta</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Entre com sua conta para acessar o painel da sua organização.
+        </p>
       </div>
-      <StagePlaceholder
-        title="Login em implementação"
-        stage="Etapa 3 de 10 · Autenticação"
-        description="O formulário de acesso, cadastro, recuperação de senha e as organizações serão implementados na próxima etapa. Nenhuma conta pode ser criada ainda."
-      />
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <Button variant="ghost" size="sm" asChild>
-          <Link href="/">
-            <ArrowLeft className="size-4" /> Voltar
-          </Link>
-        </Button>
-        <Link href="/recuperar-senha" className="underline underline-offset-4">
-          Esqueci minha senha
+
+      <LoginForm callbackUrl={safeCallback} />
+
+      <Button variant="ghost" size="sm" asChild className="w-fit">
+        <Link href="/">
+          <ArrowLeft className="size-4" /> Voltar
         </Link>
-      </div>
+      </Button>
     </main>
   );
 }

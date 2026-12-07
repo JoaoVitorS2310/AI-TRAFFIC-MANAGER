@@ -9,7 +9,10 @@ import {
   SlidersHorizontal,
   Target,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { requireTenant } from "@/server/auth/tenant";
+import { prisma } from "@/server/db/prisma";
+import { OrgSwitcher } from "@/components/auth/org-switcher";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 
 const navigation = [
   { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
@@ -20,7 +23,16 @@ const navigation = [
   { href: "/reports", label: "Relatórios", icon: FileText },
 ];
 
-export default function DashboardLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function DashboardLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  const tenant = await requireTenant();
+  const memberships = await prisma.member.findMany({
+    where: { userId: tenant.userId },
+    select: { organization: { select: { id: true, name: true } } },
+    orderBy: { createdAt: "asc" },
+  });
+
   return (
     <div className="flex min-h-screen bg-background">
       <aside className="hidden w-64 shrink-0 border-r border-border bg-sidebar p-4 text-sidebar-foreground lg:flex lg:flex-col">
@@ -48,19 +60,25 @@ export default function DashboardLayout({ children }: Readonly<{ children: React
           Configurações
         </Link>
         <div className="mt-4 rounded-lg border border-border bg-background/60 p-3 text-xs text-muted-foreground">
-          Estrutura visual · Etapa 2 de 10
+          Organização: <strong className="text-foreground">{tenant.organizationName}</strong>
+          <br />
+          Papel: {tenant.role}
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-border px-6 py-4">
+        <header className="flex items-center gap-4 border-b border-border px-6 py-4">
           <div className="flex items-center gap-2 lg:hidden">
             <BarChart3 className="size-5 text-primary" />
             <span className="font-semibold">AI Traffic Manager</span>
           </div>
           <div className="ml-auto flex items-center gap-3 text-sm text-muted-foreground">
-            <span className="hidden sm:inline">Nenhuma conta conectada</span>
-            <div className={cn("size-8 rounded-full bg-accent", "ring-1 ring-border")} />
+            <OrgSwitcher
+              organizations={memberships.map((item) => item.organization)}
+              activeId={tenant.organizationId}
+            />
+            <span className="hidden sm:inline">{tenant.userEmail}</span>
+            <SignOutButton />
           </div>
         </header>
         <main className="atm-animate-in flex-1 p-6">{children}</main>
