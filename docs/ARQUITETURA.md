@@ -1,6 +1,6 @@
 # AI Traffic Manager — Arquitetura técnica (v1)
 
-> Documento vivo. Última atualização: 07/12/2026 — Etapas 1, 2 e 3 concluídas e validadas (typecheck, 12 testes, build, health check, fluxo HTTP de auth e auditoria limpa).
+> Documento vivo. Última atualização: 07/12/2026 — Etapas 1 a 4 concluídas e validadas (typecheck, 16 testes, build, fluxo HTTP de auth e dashboard, auditoria limpa).
 
 ## 1. Diagnóstico do ambiente
 

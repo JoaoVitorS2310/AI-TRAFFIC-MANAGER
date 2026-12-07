@@ -13,6 +13,7 @@ import { requireTenant } from "@/server/auth/tenant";
 import { prisma } from "@/server/db/prisma";
 import { OrgSwitcher } from "@/components/auth/org-switcher";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 const navigation = [
   { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
@@ -78,6 +79,7 @@ export default async function DashboardLayout({
               activeId={tenant.organizationId}
             />
             <span className="hidden sm:inline">{tenant.userEmail}</span>
+            <ThemeToggle />
             <SignOutButton />
           </div>
         </header>
