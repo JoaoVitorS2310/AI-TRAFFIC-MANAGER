@@ -17,6 +17,8 @@ const serverEnvSchema = z.object({
   OPENAI_API_KEY: z.string().default(""),
   AI_MODEL: z.string().default("gpt-4o-mini"),
   CRON_SECRET: z.string().default(""),
+  // Nunca execute alterações reais sem aprovação da Meta para ads_management e opted-in do usuário.
+  OPTIMIZATION_EXECUTION_ENABLED: z.enum(["true", "false"]).default("false"),
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
   SMTP_HOST: z.string().default(""),
   SMTP_PORT: z.string().default("587"),

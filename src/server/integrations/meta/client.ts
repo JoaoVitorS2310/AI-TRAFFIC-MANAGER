@@ -42,6 +42,21 @@ export async function graphGet<T>(pathOrUrl: string, accessToken: string, params
   throw lastError ?? new MetaApiError("Falha ao consultar Meta API", 500);
 }
 
+/** Escrita na Graph API. Chamada apenas após aprovação humana e liberação por configuração. */
+export async function graphPost<T>(path: string, accessToken: string, body: Record<string, string | number>) {
+  const config = metaConfig();
+  const url = `${config.graphBase}${path}`;
+  const form = new URLSearchParams();
+  for (const [key, value] of Object.entries(body)) form.set(key, String(value));
+  form.set("access_token", accessToken);
+
+  const response = await fetch(url, { method: "POST", body: form, cache: "no-store" });
+  if (!response.ok) {
+    throw new MetaApiError(`Falha ao aplicar alteração na Meta (${response.status})`, response.status);
+  }
+  return (await response.json()) as T;
+}
+
 /** Percorre todas as páginas usando cursor, com limite de segurança. */
 export async function graphGetAll<T>(
   path: string,
