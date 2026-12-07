@@ -1,13 +1,22 @@
-import { StagePlaceholder } from "@/components/layout/stage-placeholder";
+import { requireTenant } from "@/server/auth/tenant";
+import { listReports, readSnapshot } from "@/server/reports/service";
+import { ReportsPanel, type ReportView } from "@/components/reports/reports-panel";
 
 export const metadata = { title: "Relatórios" };
 
-export default function ReportsPage() {
-  return (
-    <StagePlaceholder
-      title="Relatórios em implementação"
-      stage="Etapa 8 de 10 · Relatórios automáticos"
-      description="Relatórios semanais e mensais com snapshot imutável das métricas e exportação em PDF."
-    />
-  );
+export default async function ReportsPage() {
+  const tenant = await requireTenant();
+  const reports = await listReports(tenant.organizationId);
+
+  const items: ReportView[] = reports.map((report) => ({
+    id: report.id,
+    type: report.type,
+    status: report.status,
+    periodStart: report.periodStart.toISOString().slice(0, 10),
+    periodEnd: report.periodEnd.toISOString().slice(0, 10),
+    createdAt: report.createdAt.toISOString(),
+    source: readSnapshot(report.snapshotJson)?.source ?? null,
+  }));
+
+  return <ReportsPanel initialReports={items} />;
 }

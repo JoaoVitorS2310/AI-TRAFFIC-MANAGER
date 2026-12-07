@@ -1,6 +1,6 @@
 # Roadmap de execução — AI Traffic Manager
 
-Status atual: **Etapas 1 a 7 concluídas e validadas.** Próxima: Etapa 8 (relatórios automáticos com PDF). A conexão real com a Meta depende das credenciais do usuário.
+Status atual: **Etapas 1 a 8 concluídas e validadas.** Próxima: Etapa 9 (planos e cobrança). A conexão real com a Meta depende das credenciais do usuário.
 
 | # | Etapa | Status | Entregável | Critério de aceite |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Status atual: **Etapas 1 a 7 concluídas e validadas.** Próxima: Etapa 8 (relat
 | 5 | Módulo de IA | ✅ Concluído | Motor determinístico de insights, refinamento opcional via LLM com validação de números, chat com histórico e feedback, rate limit | ✅ 23 testes; fluxo HTTP validado (analyze → insights → chat → histórico); modo LLM só com `OPENAI_API_KEY`; dados demo rotulados |
 | 6 | Integração Meta Ads | ✅ Código pronto | OAuth com state+PKCE, tokens cifrados, sync de contas/campanhas/anúncios/métricas/geo, webhooks, UI de status | ✅ 33 testes (inclui crypto, parsing e OAuth URL); build 23 rotas; validado que sem credenciais a API responde 503 e **nenhuma conexão é simulada**. Conexão real ainda não testada: faltam credenciais |
 | 7 | Otimizações | ✅ Concluído | Motor de propostas, limites por plano, estados PENDING→APPROVED→APPLIED→ROLLED_BACK, registro do aprovador, rollback, audit log, UI de diff | ✅ 41 testes; fluxo HTTP validado (insight → proposta rotulada demo → aprovação → execução bloqueada 403); `OPTIMIZATION_EXECUTION_ENABLED=false` por padrão |
-| 8 | Relatórios | ⬜ A fazer | Semanal/mensal + exportação PDF | Snapshot imutável; PDF com acentos corretos |
+| 8 | Relatórios | ✅ Concluído | Agregação semanal/mensal, snapshot imutável, PDF via @react-pdf/renderer, endpoint de cron protegido | ✅ 43 testes; PDF real gerado (`%PDF`, 5.488 bytes); cron gerou 2 relatórios; origem demo rotulada no PDF e na UI |
 | 9 | Cobrança e planos | ⬜ A fazer | Planos, limites, gateway abstraído | Limites aplicados antes de ações caras |
 | 10 | Testes e correções | ⬜ A fazer | Unit, integração, E2E, RLS, segurança | Cross-tenant testado; build limpo |
 

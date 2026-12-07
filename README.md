@@ -12,7 +12,8 @@ Plataforma SaaS de gestão de tráfego pago com IA. **Projeto em construção** 
 - ✅ IA: insights determinísticos com evidências, refinamento opcional por LLM (com validação de números), chat com histórico e registro de feedback
 - ✅ Código da integração Meta Ads: OAuth/PKCE, tokens cifrados, sync e webhook — **sem conexão real até você fornecer as credenciais**
 - ✅ Otimizações: propostas da IA, aprovação obrigatória, limites por plano, histórico/audit log e rollback; execução desabilitada por padrão
-- ⬜ Relatórios e cobrança: **ainda não implementados**
+- ✅ Relatórios semanais/mensais com snapshot imutável, exportação PDF e endpoint agendável protegido
+- ⬜ Cobrança e planos: **ainda não implementados**
 
 Nenhuma métrica de campanha é exibida nesta versão. Não há conexão com a Meta Ads.
 
