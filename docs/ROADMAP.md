@@ -1,6 +1,6 @@
 # Roadmap de execução — AI Traffic Manager
 
-Status atual: **Etapas 1 a 5 concluídas e validadas.** Próxima: Etapa 6 (integração real com Meta Ads).
+Status atual: **Etapas 1 a 6 (código) concluídas e validadas.** Próxima: Etapa 7 (otimizações com aprovação). A conexão real com a Meta depende das credenciais do usuário.
 
 | # | Etapa | Status | Entregável | Critério de aceite |
 |---|---|---|---|---|
@@ -9,7 +9,7 @@ Status atual: **Etapas 1 a 5 concluídas e validadas.** Próxima: Etapa 6 (integ
 | 3 | Autenticação | ✅ Concluído | better-auth + Prisma, login/cadastro/recuperação/reset, organizações, convites, RBAC, proxy | ✅ Fluxo HTTP real validado (cadastro → org → painel); testes de isolamento cross-tenant passaram; build limpo |
 | 4 | Dashboard com dados fictícios | ✅ Concluído | KPIs, gráficos (Recharts), ranking de anúncios, tabela de campanhas, tema claro/escuro, responsivo | ✅ Banner "DEMONSTRAÇÃO" no painel; 16 testes passando; build e fluxo HTTP validados; zero chamadas à Meta |
 | 5 | Módulo de IA | ✅ Concluído | Motor determinístico de insights, refinamento opcional via LLM com validação de números, chat com histórico e feedback, rate limit | ✅ 23 testes; fluxo HTTP validado (analyze → insights → chat → histórico); modo LLM só com `OPENAI_API_KEY`; dados demo rotulados |
-| 6 | Integração Meta Ads | ⬜ A fazer | OAuth, sync, webhooks, criptografia de token | Conexão real somente com credenciais fornecidas |
+| 6 | Integração Meta Ads | ✅ Código pronto | OAuth com state+PKCE, tokens cifrados, sync de contas/campanhas/anúncios/métricas/geo, webhooks, UI de status | ✅ 33 testes (inclui crypto, parsing e OAuth URL); build 23 rotas; validado que sem credenciais a API responde 503 e **nenhuma conexão é simulada**. Conexão real ainda não testada: faltam credenciais |
 | 7 | Otimizações | ⬜ A fazer | Propostas, aprovação, limites, histórico, rollback | Nenhuma alteração sem aprovação; audit log completo |
 | 8 | Relatórios | ⬜ A fazer | Semanal/mensal + exportação PDF | Snapshot imutável; PDF com acentos corretos |
 | 9 | Cobrança e planos | ⬜ A fazer | Planos, limites, gateway abstraído | Limites aplicados antes de ações caras |

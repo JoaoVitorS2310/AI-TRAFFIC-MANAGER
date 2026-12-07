@@ -1,6 +1,6 @@
 # AI Traffic Manager — Arquitetura técnica (v1)
 
-> Documento vivo. Última atualização: 07/12/2026 — Etapas 1 a 5 concluídas e validadas (typecheck, 23 testes, build, fluxo HTTP de auth, dashboard, analyze e chat, auditoria limpa).
+> Documento vivo. Última atualização: 07/12/2026 — Etapas 1 a 6 (código) concluídas e validadas (typecheck, 33 testes, build, fluxo HTTP de auth, dashboard, IA e endpoints Meta, auditoria limpa). Integração Meta real aguarda credenciais.
 
 ## 1. Diagnóstico do ambiente
 
@@ -19,6 +19,7 @@ Notas de configuração já resolvidas na Etapa 2:
 - Scripts de instalação de `prisma` e `@prisma/engines` foram aprovados via `npm install-scripts approve`.
 - `npm audit` apontou ReDoS transitivo em `effect@3.20.0` (via `@prisma/config`); resolvido com override para `effect@3.22.6` (mesmo major, sem quebrar API), resultando em 0 vulnerabilidades.
 - IA (Etapa 5): sem `OPENAI_API_KEY`, o sistema roda em **modo determinístico** (regras explícitas sobre métricas) e diz isso ao usuário. Com chave, o LLM apenas reescreve explicações de insights já calculados; valores monetários introduzidos pelo modelo são rejeitados e o texto original é mantido. Nunca há execução de alterações.
+- Meta (Etapa 6): sem `META_APP_ID`/`META_APP_SECRET`/redirect URI, `/api/integrations/meta/oauth/start` responde 503 e a UI diz que não há conexão — **não existe modo de demonstração que finja uma conta conectada**. O sync usa janelas de até 90 dias e grava somente linhas com `source: META`.
 
 ## 2. Decisões arquiteturais e justificativas
 

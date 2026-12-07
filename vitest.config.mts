@@ -16,6 +16,11 @@ export default defineConfig({
       BETTER_AUTH_SECRET: "test-only-secret-with-at-least-32-characters",
       BETTER_AUTH_URL: "http://localhost:3000",
       NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+      META_APP_ID: "test-app-id",
+      META_APP_SECRET: "test-app-secret",
+      META_OAUTH_REDIRECT_URI: "http://localhost:3000/api/integrations/meta/oauth/callback",
+      META_WEBHOOK_VERIFY_TOKEN: "test-verify-token",
+      TOKEN_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
     },
   },
 });
