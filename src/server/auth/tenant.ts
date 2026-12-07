@@ -43,6 +43,26 @@ export async function requireTenant(): Promise<TenantContext> {
   };
 }
 
+/** Versão para Route Handlers: retorna null em vez de redirecionar. */
+export async function getTenantFromRequest(request: Request) {
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (!session) return null;
+
+  const organizationId = session.session.activeOrganizationId;
+  if (!organizationId) return null;
+
+  const membership = await getMembership(organizationId, session.user.id);
+  if (!membership) return null;
+
+  return {
+    userId: session.user.id,
+    userEmail: session.user.email,
+    organizationId,
+    organizationName: membership.organization.name,
+    role: membership.role,
+  };
+}
+
 /** Para ações sensíveis: lança em vez de redirecionar (uso em API/server actions). */
 export async function requirePermission(organizationId: string, userId: string, permission: Permission) {
   const membership = await getMembership(organizationId, userId);

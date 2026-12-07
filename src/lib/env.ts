@@ -15,7 +15,7 @@ const serverEnvSchema = z.object({
   META_WEBHOOK_VERIFY_TOKEN: z.string().default(""),
   TOKEN_ENCRYPTION_KEY: z.string().default(""),
   OPENAI_API_KEY: z.string().default(""),
-  AI_MODEL: z.string().default("gpt-5-mini"),
+  AI_MODEL: z.string().default("gpt-4o-mini"),
   CRON_SECRET: z.string().default(""),
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
   SMTP_HOST: z.string().default(""),

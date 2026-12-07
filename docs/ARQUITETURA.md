@@ -1,6 +1,6 @@
 # AI Traffic Manager — Arquitetura técnica (v1)
 
-> Documento vivo. Última atualização: 07/12/2026 — Etapas 1 a 4 concluídas e validadas (typecheck, 16 testes, build, fluxo HTTP de auth e dashboard, auditoria limpa).
+> Documento vivo. Última atualização: 07/12/2026 — Etapas 1 a 5 concluídas e validadas (typecheck, 23 testes, build, fluxo HTTP de auth, dashboard, analyze e chat, auditoria limpa).
 
 ## 1. Diagnóstico do ambiente
 
@@ -18,6 +18,7 @@ Notas de configuração já resolvidas na Etapa 2:
 - Prisma 7 com `prisma.config.ts` exige carregar `.env` explicitamente (`import "dotenv/config"`); `prisma generate` foi validado.
 - Scripts de instalação de `prisma` e `@prisma/engines` foram aprovados via `npm install-scripts approve`.
 - `npm audit` apontou ReDoS transitivo em `effect@3.20.0` (via `@prisma/config`); resolvido com override para `effect@3.22.6` (mesmo major, sem quebrar API), resultando em 0 vulnerabilidades.
+- IA (Etapa 5): sem `OPENAI_API_KEY`, o sistema roda em **modo determinístico** (regras explícitas sobre métricas) e diz isso ao usuário. Com chave, o LLM apenas reescreve explicações de insights já calculados; valores monetários introduzidos pelo modelo são rejeitados e o texto original é mantido. Nunca há execução de alterações.
 
 ## 2. Decisões arquiteturais e justificativas
 
