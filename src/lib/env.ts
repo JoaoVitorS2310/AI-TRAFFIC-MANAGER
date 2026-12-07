@@ -1,0 +1,45 @@
+import { z } from "zod";
+
+/**
+ * Validação preguiçosa: o build não deve quebrar por variáveis de serviços
+ * que só serão usados em etapas futuras. Cada módulo chama getServerEnv()
+ * somente quando precisa realmente da configuração.
+ */
+const serverEnvSchema = z.object({
+  DATABASE_URL: z.string().url(),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: z.string().url(),
+  META_APP_ID: z.string().default(""),
+  META_APP_SECRET: z.string().default(""),
+  META_OAUTH_REDIRECT_URI: z.string().default(""),
+  META_WEBHOOK_VERIFY_TOKEN: z.string().default(""),
+  TOKEN_ENCRYPTION_KEY: z.string().default(""),
+  OPENAI_API_KEY: z.string().default(""),
+  AI_MODEL: z.string().default("gpt-5-mini"),
+  CRON_SECRET: z.string().default(""),
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+});
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+let cached: ServerEnv | null = null;
+
+export function getServerEnv(): ServerEnv {
+  if (cached) return cached;
+
+  const result = serverEnvSchema.safeParse(process.env);
+  if (!result.success) {
+    const issues = result.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`);
+    throw new Error(`Configuração de ambiente inválida:\n${issues.join("\n")}`);
+  }
+
+  cached = result.data;
+  return cached;
+}
+
+/** Chamado por módulos que exigem uma credencial específica. */
+export function requireEnv<K extends keyof ServerEnv>(key: K): ServerEnv[K] {
+  const value = getServerEnv()[key];
+  if (!value) throw new Error(`Variável de ambiente obrigatória não configurada: ${key}`);
+  return value;
+}
