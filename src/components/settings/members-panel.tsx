@@ -5,12 +5,7 @@ import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { hasPermission } from "@/server/auth/permissions";
-
-type Member = {
-  id: string;
-  role: string;
-  user: { id: string; name: string; email: string };
-};
+import { parseMembersResponse, type MemberView } from "@/lib/organization-members";
 
 export function MembersPanel({
   organizationId,
@@ -19,7 +14,7 @@ export function MembersPanel({
   organizationId: string;
   role: string;
 }) {
-  const [members, setMembers] = useState<Member[]>([]);
+  const [members, setMembers] = useState<MemberView[]>([]);
   const [email, setEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<"member" | "admin" | "owner">("member");
   const [message, setMessage] = useState<string | null>(null);
@@ -29,7 +24,7 @@ export function MembersPanel({
     const result = await authClient.organization.listMembers({
       query: { organizationId },
     });
-    if (result.data) setMembers(result.data as unknown as Member[]);
+    setMembers(parseMembersResponse(result.data));
   }, [organizationId]);
 
   useEffect(() => {

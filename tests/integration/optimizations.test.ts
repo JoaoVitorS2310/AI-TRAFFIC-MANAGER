@@ -120,3 +120,19 @@ describe("ciclo de vida das propostas de otimização", () => {
     expect(proposal?.status).toBe("APPROVED");
   });
 });
+
+describe("geração sem conta de anúncios", () => {
+  it("retorna motivo amigável em vez de erro 500", async () => {
+    const org = await prisma.organization.create({
+      data: { name: "Org Sem Conta", slug: `org-sem-conta-${suffix}` },
+      select: { id: true },
+    });
+    try {
+      const result = await generateProposalsFromInsights(org.id);
+      expect(result.created).toBe(0);
+      expect(result.reason).toContain("Conecte uma conta de anúncios");
+    } finally {
+      await prisma.organization.delete({ where: { id: org.id } });
+    }
+  });
+});

@@ -172,7 +172,7 @@ Ver `docs/ROADMAP.md`. Regra: ao final de cada etapa, informar entregues, arquiv
 ## 9. Validação final (07/12/2026)
 
 - `npm run typecheck`: limpo.
-- `npm test`: 51 testes unitários/de integração passando + 4 smoke E2E executados contra servidor real.
+- `npm test`: 55 testes unitários/de integração passando + 4 smoke E2E executados contra servidor real.
 - `npm run build`: 30 rotas, compilação e checagem de tipos OK.
 - `npm audit`: 0 vulnerabilidades.
 - Fluxos HTTP validados: cadastro → organização → dashboard; IA (analyze/chat); Meta (503 sem credenciais, webhook 200/403/401); otimizações (aprovação e bloqueio 403); relatórios (PDF `%PDF`); planos (BASIC→PRO); headers de segurança.

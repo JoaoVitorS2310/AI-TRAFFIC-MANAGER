@@ -167,6 +167,14 @@ export async function generateProposalsFromInsights(organizationId: string) {
     return { created: 0, reason: "Limite de propostas do plano atingido" };
   }
 
+  const anyAccount = await prisma.adAccount.findFirst({
+    where: { organizationId },
+    select: { id: true },
+  });
+  if (!anyAccount) {
+    return { created: 0, reason: "Conecte uma conta de anúncios antes de gerar propostas" };
+  }
+
   const insights = await prisma.aIInsight.findMany({
     where: { organizationId, status: "OPEN" },
     orderBy: { createdAt: "desc" },

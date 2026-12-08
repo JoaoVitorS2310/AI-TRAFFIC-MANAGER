@@ -60,7 +60,7 @@ E2E_BASE_URL=http://localhost:3000 npm test
 ## Validação final
 
 - `npm run typecheck`: limpo
-- `npm test`: 51 testes unitários/de integração + 4 smoke E2E passando
+- `npm test`: 55 testes unitários/de integração + 4 smoke E2E passando
 - `npm run build`: 30 rotas, compilação e checagem de tipos OK
 - `npm audit`: 0 vulnerabilidades
 

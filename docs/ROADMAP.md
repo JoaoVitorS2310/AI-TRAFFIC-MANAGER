@@ -13,7 +13,7 @@ Status final: **Etapas 1 a 10 concluídas e validadas.** Funcionalidades que dep
 | 7 | Otimizações | ✅ Concluído | Motor de propostas, limites por plano, estados PENDING→APPROVED→APPLIED→ROLLED_BACK, registro do aprovador, rollback, audit log, UI de diff | ✅ 41 testes; fluxo HTTP validado (insight → proposta rotulada demo → aprovação → execução bloqueada 403); `OPTIMIZATION_EXECUTION_ENABLED=false` por padrão |
 | 8 | Relatórios | ✅ Concluído | Agregação semanal/mensal, snapshot imutável, PDF via @react-pdf/renderer, endpoint de cron protegido | ✅ 43 testes; PDF real gerado (`%PDF`, 5.488 bytes); cron gerou 2 relatórios; origem demo rotulada no PDF e na UI |
 | 9 | Cobrança e planos | ✅ Concluído | Catálogo sem preços inventados, assinatura por org, troca com auditoria, limites aplicados, gateway abstraído | ✅ 50 testes no momento da entrega; HTTP validado (401 anônimo, BASIC→PRO, aviso honesto no painel) |
-| 10 | Testes e correções | ✅ Concluído | Headers de segurança, smoke E2E opcional, auditoria e build final | ✅ 51 testes unit/integração + 4 E2E reais; `npm audit` 0 vulnerabilidades; typecheck/build limpos |
+| 10 | Testes e correções | ✅ Concluído | Headers de segurança, smoke E2E opcional, correções de bugs encontrados em uso real, auditoria e build final | ✅ 55 testes unit/integração + 4 E2E reais; `npm audit` 0 vulnerabilidades; typecheck/build limpos |
 
 ## Disciplina de entrega
 
