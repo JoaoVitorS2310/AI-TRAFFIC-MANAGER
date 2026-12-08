@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/server/db/prisma";
 import { generateReport } from "@/server/reports/service";
 
-function authorized(secret: string | null, request: Request) {
+function authorized(secret: string | null) {
   const configured = process.env.CRON_SECRET;
   if (!secret || !configured) return false;
   const a = Buffer.from(secret);
@@ -15,7 +15,7 @@ function authorized(secret: string | null, request: Request) {
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const secret = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? url.searchParams.get("secret");
-  if (!authorized(secret, request)) {
+  if (!authorized(secret)) {
     return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
   }
 

@@ -1,8 +1,10 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { organization } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { getServerEnv } from "@/lib/env";
+import { getPlanLimits } from "@/lib/plans/limits";
 import { prisma } from "@/server/db/prisma";
 import { sendMail } from "./mailer";
 
@@ -46,6 +48,25 @@ export const auth = betterAuth({
     organization({
       allowUserToCreateOrganization: true,
       requireEmailVerificationOnInvitation: true,
+      organizationHooks: {
+        beforeCreateInvitation: async ({ organization: org }) => {
+          const subscription = await prisma.subscription.findUnique({
+            where: { organizationId: org.id },
+          });
+          const limits = getPlanLimits(subscription?.planCode);
+          const [members, pending] = await Promise.all([
+            prisma.member.count({ where: { organizationId: org.id } }),
+            prisma.invitation.count({
+              where: { organizationId: org.id, status: "pending" },
+            }),
+          ]);
+          if (members + pending >= limits.maxUsers) {
+            throw new APIError("BAD_REQUEST", {
+              message: `Limite de ${limits.maxUsers} usuário(s) do plano atingido`,
+            });
+          }
+        },
+      },
       sendInvitationEmail: async ({ email, inviter, organization: org, id }) => {
         await sendMail({
           to: email,

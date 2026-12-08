@@ -1,6 +1,6 @@
 # AI Traffic Manager — Arquitetura técnica (v1)
 
-> Documento vivo. Última atualização: 07/12/2026 — Etapas 1 a 8 concluídas e validadas (typecheck, 43 testes, build, fluxo HTTP de auth, dashboard, IA, Meta, otimizações e relatórios, auditoria limpa). Integração Meta real aguarda credenciais.
+> Documento vivo. Última atualização: 07/12/2026 — Todas as 10 etapas concluídas e validadas (typecheck, 51 testes + 4 E2E, build, auditoria limpa). Integração Meta real aguarda credenciais.
 
 ## 1. Diagnóstico do ambiente
 
@@ -165,4 +165,14 @@ Ver `docs/ROADMAP.md`. Regra: ao final de cada etapa, informar entregues, arquiv
 2. **Instância gerenciada de produção pendente** — o usuário escolheu Neon/Supabase/RDS; falta fornecer `DATABASE_URL` de produção para `prisma migrate deploy`.
 3. **SMTP não configurado** — recuperação de senha, verificação e convites dependem de `SMTP_HOST`/`EMAIL_FROM` em produção. Em dev/teste, `DEV_MAIL_FALLBACK=true` imprime o link no console (nunca em produção real).
 4. **Credenciais Meta/IA ausentes** — Etapas 5 e 6 ficam com contratos e código preparados, mas sem chamadas reais até o usuário fornecer as credenciais.
-5. **Políticas da Meta** — escopo `ads_management` sujeito a revisão; por isso a Etapa 7 ficará com execução desabilitada por configuração até aprovação explícita.
+5. **Políticas da Meta** — escopo `ads_management` sujeito a revisão; por isso a Etapa 7 ficou com execução desabilitada por configuração até aprovação explícita.
+6. **Gateway e preços** — nenhum valor comercial foi inventado: catálogo diz "Preço a definir" e o gateway falha explicitamente até ser configurado.
+7. **Row Level Security** — o isolamento é feito na camada de aplicação (`organizationId` + membership) e testado contra vazamento cross-tenant. RLS do PostgreSQL com role não-superusuário ainda não foi aplicado; recomendado antes de escalar para múltiplas instâncias.
+
+## 9. Validação final (07/12/2026)
+
+- `npm run typecheck`: limpo.
+- `npm test`: 51 testes unitários/de integração passando + 4 smoke E2E executados contra servidor real.
+- `npm run build`: 30 rotas, compilação e checagem de tipos OK.
+- `npm audit`: 0 vulnerabilidades.
+- Fluxos HTTP validados: cadastro → organização → dashboard; IA (analyze/chat); Meta (503 sem credenciais, webhook 200/403/401); otimizações (aprovação e bloqueio 403); relatórios (PDF `%PDF`); planos (BASIC→PRO); headers de segurança.

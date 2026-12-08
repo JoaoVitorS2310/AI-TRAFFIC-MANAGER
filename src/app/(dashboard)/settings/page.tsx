@@ -3,6 +3,8 @@ import { prisma } from "@/server/db/prisma";
 import { getServerEnv } from "@/lib/env";
 import { MembersPanel } from "@/components/settings/members-panel";
 import { MetaConnectionPanel } from "@/components/settings/meta-connection";
+import { PlansPanel } from "@/components/settings/plans-panel";
+import { hasPermission } from "@/server/auth/permissions";
 
 export const metadata = { title: "Configurações" };
 
@@ -55,22 +57,11 @@ export default async function SettingsPage({
         </p>
       </div>
 
-      <section className="rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold">Plano e conta</h2>
-        <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-muted-foreground">Plano atual</dt>
-            <dd className="mt-1 font-medium">{subscription?.planCode ?? "BASIC"}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Status</dt>
-            <dd className="mt-1 font-medium">{subscription?.status ?? "Sem assinatura"}</dd>
-          </div>
-        </dl>
-        <p className="mt-4 text-xs text-muted-foreground">
-          Cobrança e limites por plano serão implementados na Etapa 9.
-        </p>
-      </section>
+      <PlansPanel
+        currentPlan={subscription?.planCode ?? "BASIC"}
+        status={subscription?.status ?? "Sem assinatura"}
+        canManage={hasPermission(tenant.role, "BILLING_MANAGE")}
+      />
 
       <MetaConnectionPanel
         configured={Boolean(env.META_APP_ID && env.META_APP_SECRET && env.META_OAUTH_REDIRECT_URI)}
