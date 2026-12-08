@@ -43,14 +43,11 @@ export function PlansPanel({
   }
 
   return (
-    <section className="rounded-xl border border-border bg-card p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">Planos e assinatura</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Plano atual: <strong>{plan}</strong> · status: {status}
-          </p>
-        </div>
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          Plano atual: <strong>{plan}</strong> · status: {status}
+        </p>
         <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
           Cobrança real não implementada
         </span>

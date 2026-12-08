@@ -18,7 +18,7 @@ export function SignOutButton() {
   }
 
   return (
-    <Button variant="ghost" size="sm" onClick={handleSignOut} disabled={loading}>
+    <Button variant="ghost" size="sm" onClick={handleSignOut} disabled={loading} aria-label="Sair da conta">
       <LogOut className="size-4" />
       <span className="hidden sm:inline">{loading ? "Saindo..." : "Sair"}</span>
     </Button>

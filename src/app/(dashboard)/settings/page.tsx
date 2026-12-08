@@ -1,10 +1,15 @@
+import { CreditCard, PlugZap, Users } from "lucide-react";
 import { requireTenant } from "@/server/auth/tenant";
+import { hasPermission } from "@/server/auth/permissions";
 import { prisma } from "@/server/db/prisma";
 import { getServerEnv } from "@/lib/env";
+import { PageHeader } from "@/components/ui/page-header";
+import { PageTransition } from "@/components/ui/page-transition";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { StatusPill } from "@/components/ui/status-pill";
 import { MembersPanel } from "@/components/settings/members-panel";
 import { MetaConnectionPanel } from "@/components/settings/meta-connection";
 import { PlansPanel } from "@/components/settings/plans-panel";
-import { hasPermission } from "@/server/auth/permissions";
 
 export const metadata = { title: "Configurações" };
 
@@ -22,6 +27,7 @@ export default async function SettingsPage({
 }) {
   const [tenant, query] = await Promise.all([requireTenant(), searchParams]);
   const env = getServerEnv();
+  const configured = Boolean(env.META_APP_ID && env.META_APP_SECRET && env.META_OAUTH_REDIRECT_URI);
 
   const [subscription, connections, accounts] = await Promise.all([
     prisma.subscription.findUnique({
@@ -32,14 +38,7 @@ export default async function SettingsPage({
       where: { organizationId: tenant.organizationId },
       orderBy: { connectedAt: "desc" },
       take: 5,
-      select: {
-        id: true,
-        metaUserId: true,
-        scopes: true,
-        status: true,
-        connectedAt: true,
-        tokenExpiresAt: true,
-      },
+      select: { id: true, metaUserId: true, scopes: true, status: true, connectedAt: true, tokenExpiresAt: true },
     }),
     prisma.adAccount.findMany({
       where: { organizationId: tenant.organizationId },
@@ -49,35 +48,75 @@ export default async function SettingsPage({
   ]);
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Configurações</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Organização <strong>{tenant.organizationName}</strong> · papel <strong>{tenant.role}</strong>
-        </p>
+    <PageTransition>
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          title="Configurações"
+          description={`Organização ${tenant.organizationName} · seu papel: ${tenant.role}.`}
+          breadcrumb={[{ label: "Painel" }, { label: "Conta" }, { label: "Configurações" }]}
+        />
+
+        <Card>
+          <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+            <div className="flex gap-3">
+              <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><CreditCard aria-hidden className="size-4" /></span>
+              <div>
+                <CardTitle>Planos e assinatura</CardTitle>
+                <CardDescription>Limites da organização. Nenhum preço é exibido sem definição comercial.</CardDescription>
+              </div>
+            </div>
+            <StatusPill label={subscription?.planCode ?? "BASIC"} tone="primary" />
+          </CardHeader>
+          <CardContent>
+            <PlansPanel
+              currentPlan={subscription?.planCode ?? "BASIC"}
+              status={subscription?.status ?? "Sem assinatura"}
+              canManage={hasPermission(tenant.role, "BILLING_MANAGE")}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+            <div className="flex gap-3">
+              <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><PlugZap aria-hidden className="size-4" /></span>
+              <div>
+                <CardTitle>Integração com Meta Ads</CardTitle>
+                <CardDescription>OAuth oficial e tokens cifrados no servidor.</CardDescription>
+              </div>
+            </div>
+            <StatusPill label={configured ? "Configurada" : "Não configurada"} tone={configured ? "success" : "warning"} />
+          </CardHeader>
+          <CardContent>
+            <MetaConnectionPanel
+              configured={configured}
+              connections={connections.map((connection) => ({
+                ...connection,
+                connectedAt: connection.connectedAt.toISOString(),
+                tokenExpiresAt: connection.tokenExpiresAt?.toISOString() ?? null,
+              }))}
+              accounts={accounts.map((account) => ({
+                ...account,
+                lastSyncedAt: account.lastSyncedAt?.toISOString() ?? null,
+              }))}
+              statusMessage={query.meta ? (statusMessages[query.meta] ?? null) : null}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex gap-3">
+            <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><Users aria-hidden className="size-4" /></span>
+            <div>
+              <CardTitle>Membros e permissões</CardTitle>
+              <CardDescription>Convites respeitam o limite de usuários do plano.</CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <MembersPanel organizationId={tenant.organizationId} role={tenant.role} />
+          </CardContent>
+        </Card>
       </div>
-
-      <PlansPanel
-        currentPlan={subscription?.planCode ?? "BASIC"}
-        status={subscription?.status ?? "Sem assinatura"}
-        canManage={hasPermission(tenant.role, "BILLING_MANAGE")}
-      />
-
-      <MetaConnectionPanel
-        configured={Boolean(env.META_APP_ID && env.META_APP_SECRET && env.META_OAUTH_REDIRECT_URI)}
-        connections={connections.map((connection) => ({
-          ...connection,
-          connectedAt: connection.connectedAt.toISOString(),
-          tokenExpiresAt: connection.tokenExpiresAt?.toISOString() ?? null,
-        }))}
-        accounts={accounts.map((account) => ({
-          ...account,
-          lastSyncedAt: account.lastSyncedAt?.toISOString() ?? null,
-        }))}
-        statusMessage={query.meta ? (statusMessages[query.meta] ?? null) : null}
-      />
-
-      <MembersPanel organizationId={tenant.organizationId} role={tenant.role} />
-    </div>
+    </PageTransition>
   );
 }

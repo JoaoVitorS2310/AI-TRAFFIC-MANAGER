@@ -1,5 +1,11 @@
+import { Coins, Target, Users, Wallet } from "lucide-react";
 import { getDemoDashboardData, DEMO_LABEL } from "@/lib/demo/dashboard";
 import { formatCents, formatDate, formatNumber } from "@/lib/format";
+import { PageHeader } from "@/components/ui/page-header";
+import { PageTransition } from "@/components/ui/page-transition";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { SectionTitle } from "@/components/ui/section-title";
 import { DemoBanner } from "@/components/dashboard/demo-banner";
 import { KpiCard } from "@/components/dashboard/kpi-card";
 import { TrendChart } from "@/components/dashboard/trend-chart";
@@ -11,84 +17,64 @@ export const metadata = { title: "Visão geral" };
 
 export default function DashboardPage() {
   const data = getDemoDashboardData();
+  const leadsSpark = data.timeseries.slice(-14).map((day) => day.leads);
+  const spendSpark = data.timeseries.slice(-14).map((day) => day.spendCents);
+  const cplSpark = data.timeseries.slice(-14).map((day) => day.cplCents);
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Visão geral</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Período de {formatDate(data.period.start)} a {formatDate(data.period.end)} ·{" "}
-            <span className="font-medium text-foreground">{DEMO_LABEL}</span>
-          </p>
-        </div>
-        <span className="rounded-full border border-warning/50 bg-warning/10 px-3 py-1 text-xs font-semibold text-warning">
-          {DEMO_LABEL}
-        </span>
-      </header>
-
-      <DemoBanner />
-
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard
-          label="Investimento no período"
-          value={formatCents(data.current.spendCents)}
-          variationPct={data.variation.spendPct}
-          hint="vs. período anterior"
+    <PageTransition>
+      <div className="flex flex-col gap-8">
+        <PageHeader
+          title="Visão geral"
+          description={`Período de ${formatDate(data.period.start)} a ${formatDate(data.period.end)} · métricas consolidadas da demonstração.`}
+          breadcrumb={[{ label: "Painel" }, { label: "Visão geral" }]}
+          badge={<Badge variant="warning">{DEMO_LABEL}</Badge>}
         />
-        <KpiCard
-          label="Leads"
-          value={formatNumber(data.current.leads)}
-          variationPct={data.variation.leadsPct}
-          hint="vs. período anterior"
-        />
-        <KpiCard
-          label="Custo por lead"
-          value={formatCents(data.current.cplCents)}
-          variationPct={data.variation.cplPct}
-          lowerIsBetter
-          hint="quanto menor, melhor"
-        />
-        <KpiCard label="Gasto hoje" value={formatCents(data.current.todaySpendCents)} hint="último dia do período" />
-      </section>
 
-      <section className="grid gap-6 lg:grid-cols-3">
-        <div className="rounded-xl border border-border bg-card p-5 lg:col-span-2">
-          <h2 className="font-semibold">Evolução: investimento e leads</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Últimos 30 dias · dados de demonstração</p>
-          <div className="mt-4">
-            <TrendChart data={data.timeseries} />
-          </div>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-5">
-          <h2 className="font-semibold">Distribuição geográfica</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Leads por localização</p>
-          <div className="mt-4">
-            <GeoChart data={data.geo} />
-          </div>
-        </div>
-      </section>
+        <DemoBanner />
 
-      <section className="flex flex-col gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">Desempenho das campanhas</h2>
-          <p className="text-sm text-muted-foreground">Ordenado por nome · {DEMO_LABEL}</p>
-        </div>
-        <CampaignsTable campaigns={data.campaigns} />
-      </section>
+        <section aria-label="Indicadores principais" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <KpiCard index={0} icon={Wallet} label="Investimento no período" value={formatCents(data.current.spendCents)} variationPct={data.variation.spendPct} hint="vs. período anterior" sparkline={spendSpark} />
+          <KpiCard index={1} icon={Users} label="Leads" value={formatNumber(data.current.leads)} variationPct={data.variation.leadsPct} hint="vs. período anterior" sparkline={leadsSpark} />
+          <KpiCard index={2} icon={Target} label="Custo por lead" value={formatCents(data.current.cplCents)} variationPct={data.variation.cplPct} lowerIsBetter hint="quanto menor, melhor" sparkline={cplSpark} />
+          <KpiCard index={3} icon={Coins} label="Gasto hoje" value={formatCents(data.current.todaySpendCents)} hint="último dia do período" />
+        </section>
 
-      <section className="flex flex-col gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">Melhores e piores anúncios</h2>
-          <p className="text-sm text-muted-foreground">Ranking por custo por lead · {DEMO_LABEL}</p>
-        </div>
-        <AdsRanking ads={data.ads} />
-      </section>
+        <section className="grid gap-4 lg:grid-cols-3">
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle>Evolução: investimento e leads</CardTitle>
+              <CardDescription>Últimos 30 dias · dois eixos, mesma escala temporal</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <TrendChart data={data.timeseries} />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Distribuição geográfica</CardTitle>
+              <CardDescription>Leads por localização</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <GeoChart data={data.geo} />
+            </CardContent>
+          </Card>
+        </section>
 
-      <p className="pb-4 text-xs text-muted-foreground">
-        Fonte: gerador local de dados fictícios (<code>src/lib/demo/dashboard.ts</code>). Nenhuma
-        requisição foi feita à Meta Marketing API. A integração real virá na Etapa 6.
-      </p>
-    </div>
+        <section className="flex flex-col gap-4">
+          <SectionTitle title="Desempenho das campanhas" description={`Clique nos cabeçalhos para ordenar · ${DEMO_LABEL}`} />
+          <CampaignsTable campaigns={data.campaigns} />
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <SectionTitle title="Melhores e piores anúncios" description="Ranking por custo por lead" />
+          <AdsRanking ads={data.ads} />
+        </section>
+
+        <p className="pb-2 text-xs text-muted-foreground">
+          Fonte: gerador local de dados fictícios. Nenhuma requisição foi feita à Meta Marketing API.
+        </p>
+      </div>
+    </PageTransition>
   );
 }

@@ -52,9 +52,8 @@ export function MembersPanel({
   }
 
   return (
-    <section className="rounded-xl border border-border bg-card p-6">
-      <h2 className="text-lg font-semibold">Membros da organização</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
+    <section className="flex flex-col gap-5">
+      <p className="text-sm text-muted-foreground">
         {members.length} membro(s) · seu papel: <strong>{role}</strong>
       </p>
       <ul className="mt-4 divide-y divide-border rounded-lg border border-border">

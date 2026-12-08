@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Download, FileText, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, Circle, Clock3, Download, FileText, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert } from "@/components/ui/alert";
+import { EmptyState } from "@/components/ui/empty-state";
+import { StatusPill, metaStatusTone } from "@/components/ui/status-pill";
 import { cn } from "@/lib/utils";
 
 export type ReportView = {
@@ -16,24 +21,15 @@ export type ReportView = {
 };
 
 export function ReportsPanel({ initialReports }: { initialReports: ReportView[] }) {
+  const router = useRouter();
   const [reports, setReports] = useState(initialReports);
   const [loading, setLoading] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   async function refresh() {
     const response = await fetch("/api/reports");
-    if (response.ok) {
-      const payload = await response.json();
-      setReports(
-        payload.reports.map((report: Record<string, string>) => ({
-          ...report,
-          periodStart: String(report.periodStart).slice(0, 10),
-          periodEnd: String(report.periodEnd).slice(0, 10),
-          createdAt: String(report.createdAt),
-          source: (report as { source?: string }).source ?? null,
-        })),
-      );
-    }
+    if (response.ok) setReports((await response.json()).reports);
+    router.refresh();
   }
 
   async function generate(type: "WEEKLY" | "MONTHLY") {
@@ -47,7 +43,7 @@ export function ReportsPanel({ initialReports }: { initialReports: ReportView[] 
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "Falha ao gerar relatório");
-      setMessage(`Relatório ${type === "WEEKLY" ? "semanal" : "mensal"} gerado e salvo com snapshot imutável.`);
+      setMessage(`Relatório ${type === "WEEKLY" ? "semanal" : "mensal"} gerado com snapshot imutável.`);
       await refresh();
     } catch (cause) {
       setMessage(cause instanceof Error ? cause.message : "Não foi possível gerar o relatório.");
@@ -57,90 +53,75 @@ export function ReportsPanel({ initialReports }: { initialReports: ReportView[] 
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Relatórios</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Relatórios congelam as métricas no momento da geração e podem ser exportados em PDF.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button onClick={() => generate("WEEKLY")} disabled={loading !== null}>
-            {loading === "WEEKLY" ? <Loader2 className="size-4 animate-spin" /> : <FileText className="size-4" />}
-            Gerar semanal
-          </Button>
-          <Button variant="outline" onClick={() => generate("MONTHLY")} disabled={loading !== null}>
-            {loading === "MONTHLY" ? <Loader2 className="size-4 animate-spin" /> : <FileText className="size-4" />}
-            Gerar mensal
-          </Button>
-        </div>
-      </header>
-
-      {message && <p className="rounded-lg bg-accent px-4 py-3 text-sm">{message}</p>}
-
-      <div className="overflow-x-auto rounded-xl border border-border bg-card">
-        <table className="w-full min-w-[640px] text-sm">
-          <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-            <tr>
-              <th className="px-5 py-3 font-medium">Tipo</th>
-              <th className="px-5 py-3 font-medium">Período</th>
-              <th className="px-5 py-3 font-medium">Origem</th>
-              <th className="px-5 py-3 font-medium">Status</th>
-              <th className="px-5 py-3 text-right font-medium">PDF</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {reports.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-5 py-10 text-center text-muted-foreground">
-                  Nenhum relatório gerado ainda.
-                </td>
-              </tr>
-            )}
-            {reports.map((report) => (
-              <tr key={report.id}>
-                <td className="px-5 py-3 font-medium">
-                  {report.type === "WEEKLY" ? "Semanal" : "Mensal"}
-                </td>
-                <td className="px-5 py-3 tabular-nums">
-                  {report.periodStart} a {report.periodEnd}
-                </td>
-                <td className="px-5 py-3">
-                  {report.source === "demo" ? (
-                    <span className="rounded-full bg-warning/15 px-2.5 py-1 text-xs font-medium text-warning">
-                      DEMONSTRAÇÃO
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Meta Ads</span>
-                  )}
-                </td>
-                <td className="px-5 py-3">
-                  <span
-                    className={cn(
-                      "rounded-full px-2.5 py-1 text-xs font-medium",
-                      report.status === "GENERATED" ? "bg-success/15 text-success" : "bg-muted text-muted-foreground",
-                    )}
-                  >
-                    {report.status}
-                  </span>
-                </td>
-                <td className="px-5 py-3 text-right">
-                  <Button variant="ghost" size="sm" asChild>
-                    <a href={`/api/reports/${report.id}/pdf`}>
-                      <Download className="size-4" /> Baixar
-                    </a>
-                  </Button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => generate("WEEKLY")} loading={loading === "WEEKLY"}>
+          {!loading && <FileText aria-hidden />} Gerar semanal
+        </Button>
+        <Button variant="outline" onClick={() => generate("MONTHLY")} loading={loading === "MONTHLY"}>
+          Gerar mensal
+        </Button>
       </div>
 
-      <p className="pb-4 text-xs text-muted-foreground">
-        Agendamento externo: chame <code>GET /api/cron/reports</code> com{" "}
-        <code>Authorization: Bearer $CRON_SECRET</code> (Vercel Cron ou n8n).
+      {message && <Alert variant="info" role="status">{message}</Alert>}
+
+      {reports.length === 0 ? (
+        <EmptyState icon={FileText} title="Nenhum relatório gerado" description="Gere um relatório semanal ou mensal para congelar as métricas e exportar em PDF." />
+      ) : (
+        <ol className="relative space-y-4 border-l border-border pl-6">
+          {reports.map((report, index) => {
+            const steps = [
+              { label: "Solicitado", icon: Clock3, done: true },
+              { label: "Snapshot congelado", icon: Circle, done: report.status !== "PENDING" },
+              { label: "Disponível", icon: Check, done: report.status === "GENERATED" },
+            ];
+            return (
+              <li key={report.id} className="atm-stagger relative" style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
+                <span aria-hidden className="absolute -left-[31px] top-5 size-3 rounded-full border-2 border-primary bg-background" />
+                <Card>
+                  <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <CardTitle>{report.type === "WEEKLY" ? "Relatório semanal" : "Relatório mensal"}</CardTitle>
+                      <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                        {report.periodStart} a {report.periodEnd} · gerado em {new Date(report.createdAt).toLocaleString("pt-BR")}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <StatusPill label={report.status} tone={metaStatusTone(report.status)} />
+                      {report.source === "demo" && <StatusPill label="DEMONSTRAÇÃO" tone="warning" />}
+                    </div>
+                  </CardHeader>
+                  <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <ol className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+                      {steps.map((step) => (
+                        <li key={step.label} className={cn("flex items-center gap-1.5", step.done && "text-foreground")}>
+                          <step.icon aria-hidden className="size-3.5" /> {step.label}
+                        </li>
+                      ))}
+                    </ol>
+                    {report.status === "GENERATED" ? (
+                      <a
+                        href={`/api/reports/${report.id}/pdf`}
+                        onClick={() => setMessage("Download do PDF iniciado.")}
+                        className="inline-flex h-9 shrink-0 items-center gap-2 rounded-sm border border-border-strong bg-card px-3 text-xs font-medium shadow-sm hover:bg-accent"
+                      >
+                        <Download aria-hidden className="size-4" /> Baixar PDF
+                      </a>
+                    ) : (
+                      <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Loader2 aria-hidden className="size-3.5 animate-spin" /> Aguardando
+                      </span>
+                    )}
+                  </CardContent>
+                </Card>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      <p className="text-xs text-muted-foreground">
+        Agendamento externo: <code>GET /api/cron/reports</code> com <code>Authorization: Bearer $CRON_SECRET</code>.
       </p>
     </div>
   );

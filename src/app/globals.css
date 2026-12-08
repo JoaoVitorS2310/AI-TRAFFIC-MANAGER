@@ -2,60 +2,122 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* --------------------------------------------------------------------------
+   1. Tokens semânticos — cores em oklch, ajustadas para contraste WCAG AA
+   -------------------------------------------------------------------------- */
 :root {
-  --background: oklch(0.99 0.003 260);
-  --foreground: oklch(0.21 0.025 260);
+  --background: oklch(0.985 0.003 260);
+  --foreground: oklch(0.20 0.025 260);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.025 260);
+  --card-foreground: oklch(0.20 0.025 260);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.025 260);
-  --primary: oklch(0.55 0.19 265);
+  --popover-foreground: oklch(0.20 0.025 260);
+  --primary: oklch(0.50 0.18 265);
   --primary-foreground: oklch(0.99 0 0);
+  --primary-soft: oklch(0.95 0.035 265);
   --secondary: oklch(0.96 0.008 260);
-  --secondary-foreground: oklch(0.25 0.02 260);
+  --secondary-foreground: oklch(0.24 0.02 260);
   --muted: oklch(0.965 0.006 260);
-  --muted-foreground: oklch(0.54 0.02 260);
+  --muted-foreground: oklch(0.45 0.02 260);
   --accent: oklch(0.95 0.02 265);
-  --accent-foreground: oklch(0.28 0.06 265);
-  --destructive: oklch(0.58 0.21 25);
+  --accent-foreground: oklch(0.26 0.06 265);
+  --destructive: oklch(0.52 0.19 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.62 0.13 155);
-  --warning: oklch(0.75 0.14 75);
-  --border: oklch(0.91 0.008 260);
-  --input: oklch(0.91 0.008 260);
-  --ring: oklch(0.55 0.19 265);
+  --success: oklch(0.52 0.12 155);
+  --success-soft: oklch(0.95 0.04 155);
+  --warning: oklch(0.58 0.13 70);
+  --warning-soft: oklch(0.96 0.045 80);
+  --border: oklch(0.89 0.008 260);
+  --border-strong: oklch(0.84 0.01 260);
+  --input: oklch(0.89 0.008 260);
+  --ring: oklch(0.50 0.18 265);
   --sidebar: oklch(0.975 0.005 260);
-  --sidebar-foreground: oklch(0.29 0.02 260);
-  --radius: 0.75rem;
+  --sidebar-foreground: oklch(0.24 0.02 260);
+  --sidebar-accent: oklch(0.94 0.02 265);
+
+  /* Tipografia */
+  --font-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+  --font-size-4xl: 2.75rem;
+  --font-size-5xl: 3.5rem;
+  --leading-tight: 1.2;
+  --leading-normal: 1.55;
+  --tracking-tight: -0.025em;
+
+  /* Espaçamento: 4 / 8 / 12 / 16 / 24 / 32 / 48 */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Raios, elevação, tempo e camadas */
+  --atm-radius-xs: 0.375rem;
+  --atm-radius-sm: 0.5rem;
+  --atm-radius-md: 0.75rem;
+  --atm-radius-lg: 1rem;
+  --atm-radius-xl: 1.5rem;
+  --atm-shadow-sm: 0 1px 2px oklch(0.2 0.03 260 / 0.06), 0 1px 3px oklch(0.2 0.03 260 / 0.04);
+  --atm-shadow-md: 0 4px 12px oklch(0.2 0.03 260 / 0.08), 0 2px 4px oklch(0.2 0.03 260 / 0.04);
+  --atm-shadow-lg: 0 18px 40px oklch(0.2 0.03 260 / 0.12), 0 4px 12px oklch(0.2 0.03 260 / 0.06);
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --duration-slow: 420ms;
+  --atm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-toast: 60;
 }
 
 .dark {
-  --background: oklch(0.16 0.015 260);
-  --foreground: oklch(0.95 0.006 260);
-  --card: oklch(0.20 0.015 260);
-  --card-foreground: oklch(0.95 0.006 260);
-  --popover: oklch(0.20 0.015 260);
-  --popover-foreground: oklch(0.95 0.006 260);
-  --primary: oklch(0.68 0.16 265);
+  --background: oklch(0.155 0.014 260);
+  --foreground: oklch(0.96 0.006 260);
+  --card: oklch(0.205 0.015 260);
+  --card-foreground: oklch(0.96 0.006 260);
+  --popover: oklch(0.22 0.015 260);
+  --popover-foreground: oklch(0.96 0.006 260);
+  --primary: oklch(0.73 0.13 265);
   --primary-foreground: oklch(0.16 0.02 260);
-  --secondary: oklch(0.25 0.015 260);
-  --secondary-foreground: oklch(0.93 0.008 260);
+  --primary-soft: oklch(0.27 0.045 265);
+  --secondary: oklch(0.26 0.015 260);
+  --secondary-foreground: oklch(0.94 0.008 260);
   --muted: oklch(0.24 0.012 260);
-  --muted-foreground: oklch(0.68 0.015 260);
-  --accent: oklch(0.28 0.03 265);
-  --accent-foreground: oklch(0.96 0.005 260);
-  --destructive: oklch(0.65 0.19 25);
+  --muted-foreground: oklch(0.74 0.018 260);
+  --accent: oklch(0.29 0.035 265);
+  --accent-foreground: oklch(0.97 0.005 260);
+  --destructive: oklch(0.72 0.17 25);
   --destructive-foreground: oklch(0.16 0.02 260);
-  --success: oklch(0.70 0.13 155);
-  --warning: oklch(0.80 0.13 75);
-  --border: oklch(0.30 0.012 260);
-  --input: oklch(0.30 0.012 260);
-  --ring: oklch(0.68 0.16 265);
-  --sidebar: oklch(0.19 0.015 260);
-  --sidebar-foreground: oklch(0.93 0.008 260);
+  --success: oklch(0.76 0.13 155);
+  --success-soft: oklch(0.28 0.045 155);
+  --warning: oklch(0.82 0.12 75);
+  --warning-soft: oklch(0.31 0.045 75);
+  --border: oklch(0.32 0.012 260);
+  --border-strong: oklch(0.39 0.014 260);
+  --input: oklch(0.33 0.012 260);
+  --ring: oklch(0.73 0.13 265);
+  --sidebar: oklch(0.185 0.014 260);
+  --sidebar-foreground: oklch(0.94 0.008 260);
+  --sidebar-accent: oklch(0.27 0.035 265);
+  --atm-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+  --atm-shadow-md: 0 4px 14px oklch(0 0 0 / 0.35);
+  --atm-shadow-lg: 0 18px 40px oklch(0 0 0 / 0.45);
 }
 
+/* --------------------------------------------------------------------------
+   2. Ponte com Tailwind 4
+   -------------------------------------------------------------------------- */
 @theme inline {
+  --font-sans: var(--font-body);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -64,6 +126,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -73,48 +136,201 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar-accent: var(--sidebar-accent);
+
+  --text-xs: var(--font-size-xs);
+  --text-sm: var(--font-size-sm);
+  --text-base: var(--font-size-base);
+  --text-lg: var(--font-size-lg);
+  --text-xl: var(--font-size-xl);
+  --text-2xl: var(--font-size-2xl);
+  --text-3xl: var(--font-size-3xl);
+  --text-4xl: var(--font-size-4xl);
+  --text-5xl: var(--font-size-5xl);
+  --tracking-tight: var(--tracking-tight);
+
+  --spacing: 0.25rem;
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-6: var(--space-6);
+  --spacing-8: var(--space-8);
+  --spacing-12: var(--space-12);
+
+  --radius-xs: var(--atm-radius-xs);
+  --radius-sm: var(--atm-radius-sm);
+  --radius-md: var(--atm-radius-md);
+  --radius-lg: var(--atm-radius-lg);
+  --radius-xl: var(--atm-radius-xl);
+  --shadow-sm: var(--atm-shadow-sm);
+  --shadow-md: var(--atm-shadow-md);
+  --shadow-lg: var(--atm-shadow-lg);
+  --ease-out: var(--atm-ease-out);
 }
 
+/* --------------------------------------------------------------------------
+   3. Base
+   -------------------------------------------------------------------------- */
 @layer base {
   * {
     border-color: var(--border);
   }
 
+  html {
+    scroll-padding-top: 5.5rem;
+    scroll-behavior: smooth;
+  }
+
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: var(--font-body);
+    font-size: var(--font-size-base);
+    line-height: var(--leading-normal);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--foreground);
   }
 }
 
+/* --------------------------------------------------------------------------
+   4. Movimento com propósito
+   -------------------------------------------------------------------------- */
 @keyframes atm-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes atm-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes atm-scale-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes atm-shimmer {
+  100% { transform: translateX(100%); }
+}
+
+@keyframes atm-progress {
+  from { transform: scaleX(0.08); }
+  to { transform: scaleX(0.92); }
 }
 
 .atm-animate-in {
-  animation: atm-fade-in 0.35s ease-out both;
+  animation: atm-rise var(--duration-base) var(--ease-out) both;
+}
+
+.atm-stagger > * {
+  animation: atm-rise var(--duration-base) var(--ease-out) both;
+  animation-delay: calc(var(--stagger-index, 0) * 55ms);
+}
+
+.atm-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.atm-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--card), transparent);
+  animation: atm-shimmer 1.4s infinite;
+}
+
+.atm-progress {
+  transform-origin: left;
+  animation: atm-progress 1.1s var(--ease-out) infinite alternate;
+}
+
+/* View transitions direcionais (guia Next 16.5 / React 19.3) */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(app-header) {
+  animation: none;
+  z-index: var(--z-sticky);
+}
+::view-transition-old(app-header) { display: none; }
+::view-transition-new(app-header) { animation: none; }
+
+@keyframes atm-vt-fade {
+  from { opacity: 0; filter: blur(3px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+@keyframes atm-vt-slide {
+  from { translate: var(--slide-offset); }
+  to { translate: 0; }
+}
+
+::view-transition-old(.nav-forward) {
+  --slide-offset: -36px;
+  animation:
+    var(--duration-fast) ease-in both atm-vt-fade reverse,
+    var(--duration-slow) ease-in-out both atm-vt-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 36px;
+  animation:
+    var(--duration-base) ease-out var(--duration-fast) both atm-vt-fade,
+    var(--duration-slow) ease-in-out both atm-vt-slide;
+}
+::view-transition-old(.nav-back) {
+  --slide-offset: 36px;
+  animation:
+    var(--duration-fast) ease-in both atm-vt-fade reverse,
+    var(--duration-slow) ease-in-out both atm-vt-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -36px;
+  animation:
+    var(--duration-base) ease-out var(--duration-fast) both atm-vt-fade,
+    var(--duration-slow) ease-in-out both atm-vt-slide;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .atm-animate-in {
-    animation: none;
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

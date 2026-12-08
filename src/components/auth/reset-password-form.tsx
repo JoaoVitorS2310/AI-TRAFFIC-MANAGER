@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Alert } from "@/components/ui/alert";
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const router = useRouter();
@@ -15,12 +16,10 @@ export function ResetPasswordForm({ token }: { token: string }) {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
-
     if (!token) {
       setError("Link inválido ou expirado. Solicite um novo link de redefinição.");
       return;
     }
-
     setLoading(true);
     const result = await authClient.resetPassword({ newPassword: password, token });
     if (result.error) {
@@ -32,27 +31,13 @@ export function ResetPasswordForm({ token }: { token: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <div className="space-y-1.5">
-        <label htmlFor="new-password" className="text-sm font-medium">
-          Nova senha
-        </label>
-        <Input
-          id="new-password"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
+        <label htmlFor="new-password" className="text-sm font-medium">Nova senha</label>
+        <Input id="new-password" type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </div>
-      {error && (
-        <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
-      )}
-      <Button type="submit" disabled={loading} className="w-full">
+      {error && <Alert variant="destructive" role="alert">{error}</Alert>}
+      <Button type="submit" loading={loading} className="w-full">
         {loading ? "Salvando..." : "Salvar nova senha"}
       </Button>
     </form>

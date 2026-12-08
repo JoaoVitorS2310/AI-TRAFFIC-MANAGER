@@ -1,0 +1,111 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BarChart3,
+  Bot,
+  FileText,
+  LayoutDashboard,
+  MessageSquare,
+  Settings,
+  SlidersHorizontal,
+  Target,
+  type LucideIcon,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Tooltip } from "@/components/ui/tooltip";
+
+type NavItem = { href: string; label: string; icon: LucideIcon };
+type NavGroup = { label: string; items: NavItem[] };
+
+export const navGroups: NavGroup[] = [
+  {
+    label: "Monitoramento",
+    items: [
+      { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
+      { href: "/campaigns", label: "Campanhas", icon: Target },
+    ],
+  },
+  {
+    label: "Inteligência",
+    items: [
+      { href: "/ai", label: "Insights da IA", icon: Bot },
+      { href: "/chat", label: "Conversas", icon: MessageSquare },
+      { href: "/optimizations", label: "Otimizações", icon: SlidersHorizontal },
+      { href: "/reports", label: "Relatórios", icon: FileText },
+    ],
+  },
+  {
+    label: "Conta",
+    items: [{ href: "/settings", label: "Configurações", icon: Settings }],
+  },
+];
+
+export function SidebarNav({
+  collapsed = false,
+  onNavigate,
+  className,
+}: {
+  collapsed?: boolean;
+  onNavigate?: () => void;
+  className?: string;
+}) {
+  const pathname = usePathname();
+
+  return (
+    <nav className={cn("flex flex-1 flex-col gap-6 overflow-y-auto", className)} aria-label="Navegação principal">
+      {navGroups.map((group) => (
+        <div key={group.label}>
+          {!collapsed && (
+            <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
+              {group.label}
+            </p>
+          )}
+          <ul className="space-y-1">
+            {group.items.map((item) => {
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const link = (
+                <Link
+                  href={item.href}
+                  transitionTypes={["nav-forward"]}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "group flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm font-medium transition-all duration-200",
+                    collapsed && "justify-center px-0",
+                    active
+                      ? "bg-primary-soft text-primary shadow-sm"
+                      : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
+                  )}
+                >
+                  <item.icon aria-hidden className={cn("size-4 shrink-0", active && "text-primary")} />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                  {active && !collapsed && <span aria-hidden className="ml-auto size-1.5 rounded-full bg-primary" />}
+                </Link>
+              );
+              return (
+                <li key={item.href}>
+                  {collapsed ? <Tooltip label={item.label}>{link}</Tooltip> : link}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+      <div className="mt-auto hidden lg:block">
+        <Link
+          href="/"
+          transitionTypes={["nav-back"]}
+          className={cn(
+            "flex items-center gap-2 rounded-sm px-3 py-2 text-xs text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
+            collapsed && "justify-center px-0",
+          )}
+        >
+          <BarChart3 aria-hidden className="size-4" />
+          {!collapsed && "Voltar ao site"}
+        </Link>
+      </div>
+    </nav>
+  );
+}

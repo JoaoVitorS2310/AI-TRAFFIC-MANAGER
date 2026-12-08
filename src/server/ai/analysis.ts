@@ -31,7 +31,7 @@ function model() {
   return openai(env.AI_MODEL || "gpt-4o-mini");
 }
 
-function hasLlmCredentials() {
+export function hasLlmCredentials() {
   return Boolean(getServerEnv().OPENAI_API_KEY);
 }
 

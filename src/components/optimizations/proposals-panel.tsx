@@ -2,8 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, CircleSlash, Loader2, Play, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Check, CircleSlash, Play, RotateCcw, ShieldCheck, Sparkles, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert } from "@/components/ui/alert";
+import { EmptyState } from "@/components/ui/empty-state";
+import { StatusPill, metaStatusTone } from "@/components/ui/status-pill";
 import { cn } from "@/lib/utils";
 
 export type ProposalView = {
@@ -17,7 +21,6 @@ export type ProposalView = {
   proposedValueJson: unknown;
   limitsCheckJson: unknown;
   failureReason: string | null;
-  createdAt: string;
   decidedByName: string | null;
   appliedByName: string | null;
 };
@@ -32,21 +35,13 @@ const actionLabels: Record<string, string> = {
   REALLOCATE_BUDGET: "Redistribuir investimento",
 };
 
-const statusStyles: Record<string, string> = {
-  PENDING: "bg-warning/15 text-warning",
-  APPROVED: "bg-accent text-accent-foreground",
-  REJECTED: "bg-muted text-muted-foreground",
-  APPLIED: "bg-success/15 text-success",
-  FAILED: "bg-destructive/15 text-destructive",
-  ROLLED_BACK: "bg-muted text-muted-foreground",
-};
-
 function formatValue(value: unknown) {
   if (value === null || value === undefined) return "—";
   if (typeof value === "object") {
     return Object.entries(value as Record<string, unknown>)
+      .filter(([key]) => key !== "executable" && key !== "demo")
       .map(([key, item]) => `${key}: ${String(item)}`)
-      .join(" · ");
+      .join(" · ") || "—";
   }
   return String(value);
 }
@@ -65,6 +60,12 @@ export function ProposalsPanel({
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  async function refresh() {
+    const response = await fetch("/api/optimizations");
+    if (response.ok) setItems((await response.json()).proposals);
+    router.refresh();
+  }
+
   async function call(id: string, action: string, body?: unknown) {
     setLoadingId(id);
     setMessage(null);
@@ -77,9 +78,7 @@ export function ProposalsPanel({
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "Falha na operação");
       setMessage(`Operação concluída: ${payload.status ?? "atualizado"}.`);
-      const refreshed = await (await fetch("/api/optimizations")).json();
-      setItems(refreshed.proposals);
-      router.refresh();
+      await refresh();
     } catch (cause) {
       setMessage(cause instanceof Error ? cause.message : "Não foi possível concluir.");
     } finally {
@@ -95,9 +94,7 @@ export function ProposalsPanel({
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "Falha ao gerar propostas");
       setMessage(payload.reason ?? `${payload.created} nova(s) proposta(s) gerada(s).`);
-      const refreshed = await (await fetch("/api/optimizations")).json();
-      setItems(refreshed.proposals);
-      router.refresh();
+      await refresh();
     } catch (cause) {
       setMessage(cause instanceof Error ? cause.message : "Não foi possível gerar propostas.");
     } finally {
@@ -106,113 +103,103 @@ export function ProposalsPanel({
   }
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Otimizações</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Toda alteração exige aprovação explícita e é registrada no histórico.
-          </p>
-        </div>
-        {canApprove && (
-          <Button onClick={generate} disabled={loadingId === "generate"}>
-            {loadingId === "generate" ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-            Gerar propostas dos insights
-          </Button>
-        )}
-      </header>
-
-      <div
-        className={cn(
-          "flex items-start gap-3 rounded-lg border px-4 py-3 text-sm",
-          executionEnabled
-            ? "border-warning/40 bg-warning/10"
-            : "border-border bg-card",
-        )}
-      >
-        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
-        <p>
-          {executionEnabled
-            ? "Execução habilitada por configuração, mas ainda exige aprovação e permissão ads_management."
-            : "Execução automática DESABILITADA (OPTIMIZATION_EXECUTION_ENABLED=false). Você pode revisar e aprovar propostas, mas nenhuma chamada de escrita será feita à Meta."}
-        </p>
-      </div>
-
-      {message && <p className="rounded-lg bg-accent px-4 py-3 text-sm">{message}</p>}
+    <div className="flex flex-col gap-6">
+      {message && <Alert variant="info" role="status">{message}</Alert>}
+      <Alert variant={executionEnabled ? "warning" : "info"} title={executionEnabled ? "Execução habilitada" : "Execução desabilitada"}>
+        {executionEnabled
+          ? "Ainda exige aprovação e permissão ads_management. Nenhuma alteração acontece sem sua confirmação."
+          : "OPTIMIZATION_EXECUTION_ENABLED=false. Você pode revisar e aprovar propostas, mas nenhuma chamada de escrita será feita à Meta."}
+      </Alert>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-card px-6 py-16 text-center">
-          <p className="font-medium">Nenhuma proposta ainda</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Gere propostas a partir dos insights ou aguarde uma nova análise.
-          </p>
-        </div>
+        <EmptyState
+          icon={SlidersHorizontal}
+          title="Nenhuma proposta ainda"
+          description="Gere propostas a partir dos insights salvos ou aguarde uma nova análise."
+          action={canApprove ? <Button onClick={generate} loading={loadingId === "generate"}>Gerar propostas</Button> : undefined}
+        />
       ) : (
-        <div className="flex flex-col gap-4">
-          {items.map((proposal) => (
-            <article key={proposal.id} className="rounded-xl border border-border bg-card p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold">{actionLabels[proposal.actionType] ?? proposal.actionType}</span>
-                  <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", statusStyles[proposal.status] ?? statusStyles.PENDING)}>
-                    {proposal.status}
-                  </span>
-                </div>
-                <span className="text-xs text-muted-foreground">Alvo: {proposal.targetMetaId}</span>
-              </div>
+        <>
+          {canApprove && (
+            <div className="flex justify-end">
+              <Button variant="outline" onClick={generate} loading={loadingId === "generate"}>
+                {loadingId !== "generate" && <Sparkles aria-hidden />}
+                Gerar propostas dos insights
+              </Button>
+            </div>
+          )}
+          <div className="flex flex-col gap-4">
+            {items.map((proposal, index) => {
+              const demo = proposal.reason.startsWith("[DEMONSTRAÇÃO]");
+              return (
+                <Card key={proposal.id} className={cn("atm-stagger")} style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
+                  <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <CardTitle>{actionLabels[proposal.actionType] ?? proposal.actionType}</CardTitle>
+                      <p className="mt-1 text-xs text-muted-foreground">Alvo: {proposal.targetMetaId}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <StatusPill label={proposal.status} tone={metaStatusTone(proposal.status)} />
+                      {demo && <StatusPill label="DEMONSTRAÇÃO" tone="warning" />}
+                    </div>
+                  </CardHeader>
+                  <CardContent className="flex flex-col gap-4">
+                    <p className="text-sm leading-relaxed text-muted-foreground">{proposal.reason}</p>
+                    {proposal.expectedImpact && <p className="text-sm">{proposal.expectedImpact}</p>}
 
-              <p className="mt-3 text-sm leading-relaxed">{proposal.reason}</p>
-              {proposal.expectedImpact && (
-                <p className="mt-2 text-sm text-muted-foreground">{proposal.expectedImpact}</p>
-              )}
+                    <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+                      <div className="rounded-sm border border-border bg-muted/50 p-4">
+                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Antes</p>
+                        <p className="mt-2 text-sm font-medium">{formatValue(proposal.currentValueJson)}</p>
+                      </div>
+                      <ArrowRight aria-hidden className="mx-auto size-4 rotate-90 text-primary sm:rotate-0" />
+                      <div className="rounded-sm border border-primary/30 bg-primary-soft p-4">
+                        <p className="text-xs font-medium uppercase tracking-wide text-primary">Depois</p>
+                        <p className="mt-2 text-sm font-medium">{formatValue(proposal.proposedValueJson)}</p>
+                      </div>
+                    </div>
 
-              <dl className="mt-4 grid gap-3 rounded-lg bg-muted/60 p-3 text-xs sm:grid-cols-2">
-                <div>
-                  <dt className="text-muted-foreground">Valor atual</dt>
-                  <dd className="mt-1 font-medium">{formatValue(proposal.currentValueJson)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted-foreground">Valor proposto</dt>
-                  <dd className="mt-1 font-medium">{formatValue(proposal.proposedValueJson)}</dd>
-                </div>
-              </dl>
+                    {proposal.failureReason && <Alert variant="destructive">{proposal.failureReason}</Alert>}
+                    <p className="text-xs text-muted-foreground">
+                      {proposal.decidedByName ? `Decidido por ${proposal.decidedByName}. ` : ""}
+                      {proposal.appliedByName ? `Executado por ${proposal.appliedByName}.` : ""}
+                    </p>
 
-              {proposal.failureReason && (
-                <p className="mt-3 text-sm text-destructive">{proposal.failureReason}</p>
-              )}
-              <p className="mt-3 text-xs text-muted-foreground">
-                {proposal.decidedByName ? `Aprovado/rejeitado por ${proposal.decidedByName}. ` : ""}
-                {proposal.appliedByName ? `Executado por ${proposal.appliedByName}.` : ""}
-              </p>
-
-              {canApprove && (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {proposal.status === "PENDING" && (
-                    <>
-                      <Button size="sm" onClick={() => call(proposal.id, "decide", { decision: "APPROVE" })} disabled={loadingId === proposal.id}>
-                        <Check className="size-4" /> Aprovar
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={() => call(proposal.id, "decide", { decision: "REJECT" })} disabled={loadingId === proposal.id}>
-                        <CircleSlash className="size-4" /> Rejeitar
-                      </Button>
-                    </>
-                  )}
-                  {proposal.status === "APPROVED" && (
-                    <Button size="sm" onClick={() => call(proposal.id, "apply")} disabled={loadingId === proposal.id}>
-                      <Play className="size-4" /> Aplicar
-                    </Button>
-                  )}
-                  {proposal.status === "APPLIED" && (
-                    <Button size="sm" variant="outline" onClick={() => call(proposal.id, "rollback")} disabled={loadingId === proposal.id}>
-                      <RotateCcw className="size-4" /> Desfazer
-                    </Button>
-                  )}
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
+                    {canApprove && (
+                      <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+                        {proposal.status === "PENDING" && (
+                          <>
+                            <Button size="sm" onClick={() => call(proposal.id, "decide", { decision: "APPROVE" })} loading={loadingId === proposal.id}>
+                              {loadingId !== proposal.id && <Check aria-hidden />} Aprovar
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={() => call(proposal.id, "decide", { decision: "REJECT" })} disabled={loadingId === proposal.id}>
+                              <CircleSlash aria-hidden /> Rejeitar
+                            </Button>
+                          </>
+                        )}
+                        {proposal.status === "APPROVED" && (
+                          <Button size="sm" onClick={() => call(proposal.id, "apply")} loading={loadingId === proposal.id}>
+                            {loadingId !== proposal.id && <Play aria-hidden />} Aplicar
+                          </Button>
+                        )}
+                        {proposal.status === "APPLIED" && (
+                          <Button size="sm" variant="outline" onClick={() => call(proposal.id, "rollback")} disabled={loadingId === proposal.id}>
+                            <RotateCcw aria-hidden /> Desfazer
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </>
       )}
+      <p className="flex items-center gap-2 text-xs text-muted-foreground">
+        <ShieldCheck aria-hidden className="size-4 text-primary" />
+        Cada decisão é registrada com o responsável, antes/depois e resultado.
+      </p>
     </div>
   );
 }

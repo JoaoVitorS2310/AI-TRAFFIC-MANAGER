@@ -65,11 +65,10 @@ export function MetaConnectionPanel({
   }
 
   return (
-    <section className="rounded-xl border border-border bg-card p-6">
+    <section className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold">Integração com Meta Ads</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Conexão OAuth oficial. Tokens são cifrados no servidor e nunca exibidos aqui.
           </p>
         </div>

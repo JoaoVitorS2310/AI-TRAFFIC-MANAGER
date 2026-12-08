@@ -2,8 +2,11 @@
 
 Plataforma SaaS de gestão de tráfego pago com IA. As 10 etapas do roadmap foram executadas e
 validadas; itens que dependem de credenciais externas estão implementados em código, mas
-**não são apresentados como funcionando**. Consulte [`docs/ROADMAP.md`](docs/ROADMAP.md) e
-[`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+**não são apresentados como funcionando**. A interface foi redesenhada como um design system único:
+tokens semânticos claro/escuro, PageHeader, Cards, Badges, StatusPill, Alert, Skeletons, Tabs,
+EmptyState, sidebar agrupada com item ativo, drawer mobile, header sticky com busca (`/`),
+view transitions direcionais e motion respeitando `prefers-reduced-motion`.
+Consulte [`docs/ROADMAP.md`](docs/ROADMAP.md) e [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
 
 ## O que está implementado
 
@@ -34,6 +37,8 @@ npm run dev
 ```
 
 Abra `http://localhost:3000`. Cadastre-se, crie uma organização na tela de boas-vindas e entre no painel.
+No login, o botão **Entrar com conta demo** cria/usa a conta local `demo@atm.local` (senha
+`Demo@12345`) com a organização "Clínica Demonstração". Esse botão **não existe em produção**.
 
 Sem SMTP configurado, links de verificação/reset/convite são impressos no console **apenas** porque
 `DEV_MAIL_FALLBACK=true` no `.env` local. Nunca habilite isso em produção.
