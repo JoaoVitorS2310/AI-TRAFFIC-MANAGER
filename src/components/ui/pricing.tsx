@@ -16,6 +16,7 @@ interface PricingPlan {
   name: string;
   price: string;
   yearlyPrice: string;
+  annualDiscountPercent?: number;
   period: string;
   features: string[];
   description: string;
@@ -93,7 +94,7 @@ export function Pricing({
           </label>
           <span className={cn("whitespace-nowrap text-sm font-semibold", !isMonthly ? "text-primary" : "text-muted-foreground")}>Anual</span>
         </div>
-        <span className="text-center text-xs text-muted-foreground">12 parcelas, sem desconto</span>
+        <span className="text-center text-xs text-muted-foreground">12 meses cobrados de uma vez, com desconto</span>
       </div>
 
       <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -148,7 +149,9 @@ export function Pricing({
               </div>
 
               <p className="text-xs leading-5 text-muted-foreground">
-                {isMonthly ? "cobrança mensal via Stripe" : "12 parcelas mensais"}
+                {isMonthly
+                  ? "cobrança mensal via Stripe"
+                  : `cobrança anual única${plan.annualDiscountPercent ? ` · ${plan.annualDiscountPercent}% de desconto` : ""}`}
               </p>
 
               <ul className="mt-5 flex flex-col gap-2">

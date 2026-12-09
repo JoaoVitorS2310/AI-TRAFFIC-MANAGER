@@ -15,6 +15,8 @@ export function CheckoutPanel({
   planName,
   priceLabel,
   priceCents,
+  annualPriceCents,
+  annualDiscountPercent,
   configured,
   merchant,
   publishableKey,
@@ -23,13 +25,19 @@ export function CheckoutPanel({
   planName: string;
   priceLabel: string;
   priceCents: number;
+  annualPriceCents: number;
+  annualDiscountPercent: number;
   configured: boolean;
   merchant: string;
   publishableKey: string;
 }) {
   const router = useRouter();
+  const [cycle, setCycle] = useState<"monthly" | "annual">("monthly");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const money = (cents: number) =>
+    new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
 
   async function demoPay(_details: LiquidPayDetails) {
     await new Promise((resolve) => setTimeout(resolve, 1100));
@@ -67,14 +75,34 @@ export function CheckoutPanel({
         </Badge>
       </div>
 
+      <div className="ctrl-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex gap-2">
+          {(["monthly", "annual"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => setCycle(option)}
+              className={`rounded-full px-4 py-2 text-sm transition-transform hover:-translate-y-px ${cycle === option ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
+            >
+              {option === "monthly" ? "Mensal" : `Anual · ${annualDiscountPercent}% off`}
+            </button>
+          ))}
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {cycle === "monthly"
+            ? `${money(priceCents)} por mês`
+            : `${money(annualPriceCents)} uma vez por ano (12 meses)`}
+        </p>
+      </div>
+
       <Card className="atm-surface overflow-hidden">
         <CardContent className="p-4 sm:p-6">
           {configured ? (
-            <EmbeddedCheckoutPanel planCode={planCode} publishableKey={publishableKey} />
+            <EmbeddedCheckoutPanel planCode={planCode} cycle={cycle} publishableKey={publishableKey} />
           ) : (
             <div className="flex flex-col items-center gap-4">
               <LiquidCheckout
-                amount={priceCents / 100}
+                amount={(cycle === "annual" ? annualPriceCents : priceCents) / 100}
                 currency="BRL"
                 locale="pt-BR"
                 merchant={merchant}

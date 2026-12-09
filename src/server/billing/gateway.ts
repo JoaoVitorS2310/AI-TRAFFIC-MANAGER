@@ -7,6 +7,8 @@ export type CheckoutInput = {
   organizationId: string;
   userId: string;
   planCode: PlanCode;
+  /** Mensal cobra o valor do mês; anual cobra 12 meses de uma vez com desconto. */
+  cycle: "monthly" | "annual";
   successUrl: string;
   cancelUrl: string;
   customerEmail?: string;
@@ -48,8 +50,8 @@ export class StripeGateway implements PaymentGateway {
           quantity: 1,
           price_data: {
             currency: "brl",
-            unit_amount: plan.priceCents,
-            recurring: { interval: "month" },
+            unit_amount: input.cycle === "annual" ? plan.yearlyPriceCents : plan.priceCents,
+            recurring: { interval: input.cycle === "annual" ? "year" : "month" },
             product_data: {
               name: `AI Traffic Manager — ${plan.name}`,
               description: plan.description,
@@ -94,8 +96,8 @@ export class StripeGateway implements PaymentGateway {
           quantity: 1,
           price_data: {
             currency: "brl",
-            unit_amount: plan.priceCents,
-            recurring: { interval: "month" },
+            unit_amount: input.cycle === "annual" ? plan.yearlyPriceCents : plan.priceCents,
+            recurring: { interval: input.cycle === "annual" ? "year" : "month" },
             product_data: {
               name: `AI Traffic Manager — ${plan.name}`,
               description: plan.description,

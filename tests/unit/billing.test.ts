@@ -6,6 +6,7 @@ const checkoutInput = {
   organizationId: "org",
   userId: "user",
   planCode: "PRO" as const,
+  cycle: "monthly" as const,
   successUrl: "http://localhost:3000/settings",
   cancelUrl: "http://localhost:3000/settings",
 };

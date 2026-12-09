@@ -6,6 +6,7 @@ import { getPaymentGateway } from "@/server/billing/gateway";
 
 const schema = z.object({
   planCode: z.enum(["BASIC", "PRO", "PREMIUM"]),
+  cycle: z.enum(["monthly", "annual"]).default("monthly"),
   returnTo: z.string().regex(/^\/[a-z0-9-]*$/, "Destino inválido").default("/pagamento"),
 });
 
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
       organizationId: tenant.organizationId,
       userId: tenant.userId,
       planCode: parsed.data.planCode,
+      cycle: parsed.data.cycle,
       customerEmail: tenant.userEmail,
       successUrl: `${base}${parsed.data.returnTo}${separator}checkout=success`,
       cancelUrl: `${base}${parsed.data.returnTo}${separator}checkout=cancel`,

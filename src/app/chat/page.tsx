@@ -36,7 +36,8 @@ export default async function ChatPage() {
   const pricingPlans = PLANS.map((plan) => ({
     name: plan.name,
     price: (plan.priceCents / 100).toFixed(2),
-    yearlyPrice: ((plan.priceCents * 12) / 100).toFixed(2),
+    yearlyPrice: (plan.yearlyPriceCents / 100).toFixed(2),
+    annualDiscountPercent: plan.annualDiscountPercent,
     period: "per month",
     features: [
       `${plan.limits.maxAdAccounts} conta(s) de anúncios`,
@@ -115,7 +116,7 @@ export default async function ChatPage() {
           plans={pricingPlans}
           authenticated={authenticated}
           title="Planos por capacidade"
-          description={"Escolha o plano que acompanha o tamanho da sua operação.\nAssinaturas mensais em BRL, cobradas pelo Stripe."}
+          description={"Escolha o plano que acompanha o tamanho da sua operação.\nMensal em BRL ou anual com desconto, cobrada uma vez."}
         />
       }
       pricing={null}

@@ -7,8 +7,20 @@ export type PlanDefinition = {
   /** Valores definidos pelo proprietário do produto, em centavos por mês. */
   priceCents: number;
   priceLabel: string;
+  /** Desconto aplicado quando o cliente paga 12 meses de uma vez. */
+  annualDiscountPercent: number;
+  /** Total anual já com desconto, em centavos, cobrado uma única vez. */
+  yearlyPriceCents: number;
+  yearlyPriceLabel: string;
   limits: PlanLimits;
 };
+
+const money = (cents: number) =>
+  `R$ ${(cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+function yearly(monthlyCents: number, discountPercent: number) {
+  return Math.round(monthlyCents * 12 * (1 - discountPercent / 100));
+}
 
 export const PLANS: PlanDefinition[] = [
   {
@@ -17,6 +29,9 @@ export const PLANS: PlanDefinition[] = [
     description: "Para uma conta de anúncios e um pequeno time.",
     priceCents: 4999,
     priceLabel: "R$ 49,99/mês",
+    annualDiscountPercent: 10,
+    yearlyPriceCents: yearly(4999, 10),
+    yearlyPriceLabel: `${money(yearly(4999, 10))}/ano`,
     limits: getPlanLimits("BASIC"),
   },
   {
@@ -25,6 +40,9 @@ export const PLANS: PlanDefinition[] = [
     description: "Para gestores com múltiplas contas e equipe maior.",
     priceCents: 7999,
     priceLabel: "R$ 79,99/mês",
+    annualDiscountPercent: 15,
+    yearlyPriceCents: yearly(7999, 15),
+    yearlyPriceLabel: `${money(yearly(7999, 15))}/ano`,
     limits: getPlanLimits("PRO"),
   },
   {
@@ -33,6 +51,9 @@ export const PLANS: PlanDefinition[] = [
     description: "Para agências com muitas contas e operação ampliada.",
     priceCents: 13999,
     priceLabel: "R$ 139,99/mês",
+    annualDiscountPercent: 20,
+    yearlyPriceCents: yearly(13999, 20),
+    yearlyPriceLabel: `${money(yearly(13999, 20))}/ano`,
     limits: getPlanLimits("PREMIUM"),
   },
 ];

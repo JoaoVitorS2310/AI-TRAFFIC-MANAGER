@@ -43,6 +43,8 @@ export default async function PaymentPage({
           planName={plan.name}
           priceLabel={plan.priceLabel}
           priceCents={plan.priceCents}
+          annualPriceCents={plan.yearlyPriceCents}
+          annualDiscountPercent={plan.annualDiscountPercent}
           configured={configured}
           merchant={tenant.organizationName}
           publishableKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""}

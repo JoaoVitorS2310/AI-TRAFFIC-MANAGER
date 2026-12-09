@@ -8,9 +8,11 @@ import { Alert } from "@/components/ui/alert";
 
 export function EmbeddedCheckoutPanel({
   planCode,
+  cycle,
   publishableKey,
 }: {
   planCode: string;
+  cycle: "monthly" | "annual";
   publishableKey: string;
 }) {
   const [stripe, setStripe] = useState<Stripe | null>(null);
@@ -29,7 +31,7 @@ export function EmbeddedCheckoutPanel({
         const response = await fetch("/api/billing/checkout/embedded", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ planCode, returnTo: "/pagamento" }),
+          body: JSON.stringify({ planCode, cycle, returnTo: "/pagamento" }),
         });
         const payload = await response.json();
         if (!response.ok || !payload.clientSecret) {
@@ -42,7 +44,7 @@ export function EmbeddedCheckoutPanel({
     }
     if (publishableKey) void start();
     return () => { active = false; };
-  }, [planCode, publishableKey]);
+  }, [planCode, cycle, publishableKey]);
 
   if (!publishableKey) {
     return (
