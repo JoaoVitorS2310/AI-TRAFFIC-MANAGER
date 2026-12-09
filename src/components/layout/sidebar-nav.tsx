@@ -11,6 +11,7 @@ import {
   MessageSquare,
   Settings,
   SlidersHorizontal,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ export const navGroups: NavGroup[] = [
     label: "Monitoramento",
     items: [
       { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
+      { href: "/central", label: "Central de Campanhas", icon: Sparkles },
       { href: "/analytics", label: "Analytics", icon: Activity },
     ],
   },

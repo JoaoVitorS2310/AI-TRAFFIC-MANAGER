@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Building2, Check, CreditCard, Sparkles, Target } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Check, CreditCard, ExternalLink, Link2, Loader2, ShieldCheck, Sparkles, Target } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { slugify } from "@/lib/slugify";
 import { PLANS } from "@/lib/plans/catalog";
@@ -14,7 +15,9 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 const steps = [
+  { label: "Perfil", icon: Sparkles },
   { label: "Organização", icon: Building2 },
+  { label: "Meta Ads", icon: ShieldCheck },
   { label: "Plano", icon: CreditCard },
   { label: "Seu negócio", icon: Target },
 ];
@@ -30,13 +33,19 @@ export function OnboardingFlow({
   initialStep = 0,
   organizationReady = false,
   initialPlan,
+  initialProfile,
 }: {
   initialStep?: number;
   organizationReady?: boolean;
   initialPlan?: string;
+  initialProfile?: string | null;
 }) {
   const router = useRouter();
   const [step, setStep] = useState(initialStep);
+  const [trafficProfile, setTrafficProfile] = useState<"manager" | "beginner">(initialProfile === "beginner" ? "beginner" : "manager");
+  const [metaToken, setMetaToken] = useState("");
+  const [metaLoading, setMetaLoading] = useState(false);
+  const [metaMessage, setMetaMessage] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
@@ -80,8 +89,29 @@ export function OnboardingFlow({
       return;
     }
     await authClient.organization.setActive({ organizationId: result.data.id });
-    setStep(1);
+    setStep(2);
     setLoading(false);
+  }
+
+  async function saveMetaToken(event: FormEvent) {
+    event.preventDefault();
+    setMetaLoading(true);
+    setMetaMessage(null);
+    try {
+      const response = await fetch("/api/integrations/meta/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: metaToken.trim() }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Não foi possível salvar o token.");
+      setMetaMessage("Token validado e salvo com segurança no servidor.");
+      setMetaToken("");
+    } catch (cause) {
+      setMetaMessage(cause instanceof Error ? cause.message : "Não foi possível salvar o token.");
+    } finally {
+      setMetaLoading(false);
+    }
   }
 
   function choosePlan(nextPlan: string) {
@@ -100,6 +130,7 @@ export function OnboardingFlow({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          trafficProfile,
           industry,
           objective,
           cities: cities.split(",").map((item) => item.trim()).filter(Boolean),
@@ -148,6 +179,34 @@ export function OnboardingFlow({
       {error && <Alert variant="destructive" role="alert">{error}</Alert>}
 
       {step === 0 && (
+        <div className="atm-state-in flex flex-col gap-5">
+          <div>
+            <h2 className="text-xl font-semibold tracking-tight">Como você trabalha com tráfego pago?</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Sua resposta define a experiência que você verá daqui em diante.</p>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {([
+              { id: "manager" as const, title: "Sou gestor de tráfego", text: "Já gerencio campanhas para empresas ou clientes e quero acompanhar contas, resultados e insights." },
+              { id: "beginner" as const, title: "Quero começar no tráfego pago", text: "Nunca trabalhei com tráfego pago. Quero aprender e criar minhas primeiras campanhas com ajuda da IA." },
+            ]).map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => { setTrafficProfile(option.id); setStep(1); }}
+                className={cn(
+                  "flex flex-col rounded-xl border p-5 text-left transition-transform hover:-translate-y-px",
+                  trafficProfile === option.id ? "border-primary bg-primary-soft" : "border-border bg-card",
+                )}
+              >
+                <span className="text-base font-semibold">{option.title}</span>
+                <span className="mt-2 text-sm leading-relaxed text-muted-foreground">{option.text}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {step === 1 && (
         <form onSubmit={createOrganization} className="atm-state-in flex flex-col gap-5">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Crie sua organização</h2>
@@ -167,7 +226,37 @@ export function OnboardingFlow({
         </form>
       )}
 
-      {step === 1 && (
+      {step === 2 && (
+        <div className="atm-state-in flex flex-col gap-5">
+          <div>
+            <h2 className="text-xl font-semibold tracking-tight">Conecte sua conta do Meta Ads</h2>
+            <p className="mt-1 text-sm text-muted-foreground">A IA precisa dos dados das campanhas para explicar o que aconteceu. Token cifrado no servidor.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild>
+              <a href="/api/integrations/meta/oauth/start">Conectar conta <ExternalLink aria-hidden className="size-4" /></a>
+            </Button>
+            <Button asChild variant="ghost">
+              <Link href="/ajuda/meta-ads">Como fazer?</Link>
+            </Button>
+          </div>
+          <form onSubmit={saveMetaToken} className="flex flex-col gap-3">
+            <label htmlFor="onboarding-meta-token" className="text-sm font-medium">Ou informe um token de acesso</label>
+            <Input id="onboarding-meta-token" type="password" value={metaToken} onChange={(event) => setMetaToken(event.target.value)} placeholder="Token do Graph API" maxLength={4000} />
+            <Button type="submit" variant="outline" disabled={metaLoading || metaToken.trim().length < 20}>
+              {metaLoading ? <Loader2 aria-hidden className="animate-spin" /> : <Link2 aria-hidden className="size-4" />}
+              Salvar integração
+            </Button>
+          </form>
+          {metaMessage && <p role="status" className="text-sm text-muted-foreground">{metaMessage}</p>}
+          <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+            <Button onClick={() => setStep(3)}>Continuar para o plano</Button>
+            <Button variant="ghost" onClick={() => setStep(3)}>Pular por agora</Button>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
         <div className="atm-state-in flex flex-col gap-5">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Escolha seu plano</h2>
@@ -233,7 +322,7 @@ export function OnboardingFlow({
         </div>
       )}
 
-      {step === 2 && (
+      {step === 4 && (
         <form onSubmit={finish} className="atm-state-in flex flex-col gap-5">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Conte sobre o seu negócio</h2>

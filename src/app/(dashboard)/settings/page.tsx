@@ -1,13 +1,15 @@
-import { CreditCard, PlugZap, Users } from "lucide-react";
+import { AlertTriangle, CreditCard, PlugZap, Users } from "lucide-react";
 import { requireTenant } from "@/server/auth/tenant";
 import { hasPermission } from "@/server/auth/permissions";
 import { prisma } from "@/server/db/prisma";
 import { getServerEnv } from "@/lib/env";
+import { getPlan } from "@/lib/plans/catalog";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageTransition } from "@/components/ui/page-transition";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusPill } from "@/components/ui/status-pill";
 import { MembersPanel } from "@/components/settings/members-panel";
+import { CancelPanel } from "@/components/settings/cancel-panel";
 import { MetaConnectionPanel } from "@/components/settings/meta-connection";
 import { PlansPanel } from "@/components/settings/plans-panel";
 
@@ -126,6 +128,22 @@ export default async function SettingsPage({
           </CardHeader>
           <CardContent>
             <MembersPanel organizationId={tenant.organizationId} role={tenant.role} />
+          </CardContent>
+        </Card>
+
+        <Card className="atm-surface overflow-hidden">
+          <CardHeader className="flex gap-3">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-destructive/10 text-destructive"><AlertTriangle aria-hidden className="size-4" /></span>
+            <div>
+              <CardTitle>Cancelamento da assinatura</CardTitle>
+              <CardDescription>Revise as condições antes de cancelar. Esta é a última seção das configurações.</CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <CancelPanel
+              planName={getPlan(subscription?.planCode ?? "BASIC")?.name ?? "Básico"}
+              currentPeriodEnd={subscription?.currentPeriodEnd?.toISOString() ?? null}
+            />
           </CardContent>
         </Card>
       </div>

@@ -29,7 +29,7 @@ export default async function WelcomePage({
       })
     : null;
   const profile = organizationId
-    ? await prisma.companyProfile.findUnique({ where: { organizationId }, select: { id: true } })
+    ? await prisma.companyProfile.findUnique({ where: { organizationId }, select: { id: true, trafficProfile: true } })
     : null;
 
   const organizationReady = Boolean(membership);
@@ -39,7 +39,7 @@ export default async function WelcomePage({
     ? 0
     : Number.isInteger(requestedStep) && requestedStep >= 0 && requestedStep <= 2
       ? requestedStep
-      : !organizationReady ? 0 : profile ? 2 : paid ? 2 : 1;
+      : !organizationReady ? 0 : profile ? 4 : paid ? 4 : 2;
 
   return (
     <PageTransition>
@@ -79,6 +79,7 @@ export default async function WelcomePage({
                 initialStep={initialStep}
                 organizationReady={organizationReady}
                 initialPlan={query.plano}
+                initialProfile={profile?.trafficProfile ?? null}
               />
             </CardContent>
           </Card>

@@ -7,7 +7,6 @@ import { ArrowRight, Check, CreditCard, Loader2, Sparkles } from "lucide-react";
 import { PLANS, PREMIUM_FEATURES } from "@/lib/plans/catalog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CancelPanel } from "@/components/settings/cancel-panel";
 import { cn } from "@/lib/utils";
 
 export function PlansPanel({
@@ -24,31 +23,15 @@ export function PlansPanel({
   const router = useRouter();
   const [plan, setPlan] = useState(currentPlan);
   const [loading, setLoading] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
   const [showPayment, setShowPayment] = useState(false);
 
   const active = PLANS.find((item) => item.code === plan) ?? PLANS[0];
 
-  async function select(code: string) {
+  function select(code: string) {
     setLoading(code);
-    setMessage(null);
-    try {
-      const response = await fetch("/api/billing/plan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planCode: code }),
-      });
-      const payload = await response.json();
-      if (!response.ok && !payload.unchanged) throw new Error(payload.error ?? "Não foi possível trocar de plano.");
-      setPlan(code);
-      setMessage(`Plano ${PLANS.find((item) => item.code === code)?.name} selecionado. A troca passa a valer a partir do próximo mês.`);
-      setShowPayment(false);
-      router.refresh();
-    } catch (cause) {
-      setMessage(cause instanceof Error ? cause.message : "Não foi possível trocar de plano.");
-    } finally {
-      setLoading(null);
-    }
+    setShowPayment(false);
+    // Fluxo direto: a troca é concluída na página de pagamento.
+    router.push(`/pagamento?plano=${code}`);
   }
 
   return (
@@ -139,15 +122,6 @@ export function PlansPanel({
           );
         })}
       </div>
-
-      {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
-
-      {canManage && (
-        <CancelPanel
-          planName={active.name}
-          currentPeriodEnd={currentPeriodEnd}
-        />
-      )}
 
       <p className="text-xs leading-relaxed text-muted-foreground">
         Valores em reais, por mês, cobrados pelo Stripe quando configurado. A execução automática de otimizações continua exigindo aprovação humana.

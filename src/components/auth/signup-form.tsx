@@ -22,8 +22,8 @@ export function SignupForm({ plan }: { plan?: string }) {
     setLoading(true);
 
     const destination = plan
-      ? `/boas-vindas?plano=${encodeURIComponent(plan)}&etapa=1`
-      : "/boas-vindas?etapa=1";
+      ? `/boas-vindas?plano=${encodeURIComponent(plan)}&etapa=2`
+      : "/boas-vindas?etapa=2";
     const result = await authClient.signUp.email({
       name, email, password, callbackURL: destination,
     });

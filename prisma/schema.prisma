@@ -184,6 +184,7 @@ model CompanyProfile {
   competitors         String?
   whatsappFlow        String?
   notes               String?
+  trafficProfile      String   @default("manager") // manager | beginner
   completedAt         DateTime?
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt

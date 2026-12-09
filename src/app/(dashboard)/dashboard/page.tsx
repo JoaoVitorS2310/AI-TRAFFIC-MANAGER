@@ -20,7 +20,7 @@ export default async function DashboardPage() {
   const tenant = await requireTenant();
   const profile = await prisma.companyProfile.findUnique({
     where: { organizationId: tenant.organizationId },
-    select: { id: true },
+    select: { id: true, trafficProfile: true },
   });
   const data = getDemoDashboardData();
 
@@ -60,6 +60,18 @@ export default async function DashboardPage() {
         )}
 
         <DemoBanner />
+
+        {profile?.trafficProfile === "beginner" && (
+          <div className="ctrl-card flex flex-wrap items-center justify-between gap-3 border-primary/30 bg-primary-soft p-5">
+            <div>
+              <p className="font-semibold">Comece por aqui</p>
+              <p className="mt-1 text-sm text-muted-foreground">Crie sua primeira campanha com ajuda da IA, passo a passo.</p>
+            </div>
+            <Button asChild>
+              <Link href="/central" transitionTypes={["nav-forward"]}>Abrir Central de Campanhas <ArrowUpRight aria-hidden /></Link>
+            </Button>
+          </div>
+        )}
 
         <SignalHero data={data} />
 

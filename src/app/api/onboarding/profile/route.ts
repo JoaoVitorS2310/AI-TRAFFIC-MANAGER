@@ -4,6 +4,7 @@ import { getTenantFromRequest } from "@/server/auth/tenant";
 import { prisma } from "@/server/db/prisma";
 
 const schema = z.object({
+  trafficProfile: z.enum(["manager", "beginner"]).default("manager"),
   industry: z.string().trim().min(2).max(120),
   objective: z.string().trim().min(2).max(120),
   cities: z.array(z.string().trim().min(1).max(80)).min(1).max(20),

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ExternalLink, Loader2, RefreshCw, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,9 +35,30 @@ export function MetaConnectionPanel({
 }) {
   const [accountId, setAccountId] = useState("");
   const [loading, setLoading] = useState(false);
+  const [disconnecting, setDisconnecting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const active = connections.find((connection) => connection.status === "ACTIVE");
+
+  async function disconnect() {
+    if (!active) return;
+    setDisconnecting(true);
+    setMessage(null);
+    try {
+      const response = await fetch("/api/integrations/meta/disconnect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ connectionId: active.id }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Não foi possível desconectar.");
+      setMessage("Integração desconectada. Você pode voltar a conectar quando quiser.");
+      window.location.reload();
+    } catch (cause) {
+      setMessage(cause instanceof Error ? cause.message : "Não foi possível desconectar.");
+      setDisconnecting(false);
+    }
+  }
 
   async function sync() {
     if (!active || !accountId.trim()) return;
@@ -72,13 +94,25 @@ export function MetaConnectionPanel({
             Conexão OAuth oficial. Tokens são cifrados no servidor e nunca exibidos aqui.
           </p>
         </div>
-        {configured && !active && (
-          <Button asChild>
-            <a href="/api/integrations/meta/oauth/start">
-              Conectar conta <ExternalLink className="size-4" />
-            </a>
+        <div className="flex flex-wrap gap-2">
+          {configured && !active && (
+            <Button asChild>
+              <a href="/api/integrations/meta/oauth/start">
+                Conectar conta <ExternalLink className="size-4" />
+              </a>
+            </Button>
+          )}
+          {configured && active && (
+            <Button asChild variant="outline">
+              <a href="/api/integrations/meta/oauth/start">
+                Trocar token <ExternalLink className="size-4" />
+              </a>
+            </Button>
+          )}
+          <Button asChild variant="ghost">
+            <Link href="/ajuda/meta-ads">Como fazer?</Link>
           </Button>
-        )}
+        </div>
       </div>
 
       {!configured && (
@@ -134,6 +168,12 @@ export function MetaConnectionPanel({
             <Button onClick={sync} disabled={loading || !accountId.trim()} className="shrink-0">
               {loading ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
               Sincronizar 30 dias
+            </Button>
+          </div>
+          <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+            <Button variant="outline" onClick={() => void disconnect()} disabled={disconnecting}>
+              {disconnecting ? <Loader2 className="size-4 animate-spin" /> : null}
+              Desconectar integração
             </Button>
           </div>
           {message && <p className="text-sm text-muted-foreground">{message}</p>}
