@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { auth } from "@/server/auth/auth";
 import { getDemoDashboardData, DEMO_LABEL } from "@/lib/demo/dashboard";
 import { PLANS, PREMIUM_FEATURES } from "@/lib/plans/catalog";
 import TealTreasuryLanding, { type TtlPaletteInput } from "@/components/ui/teal-treasury-landing";
@@ -25,7 +27,9 @@ const BLUE_PALETTE: TtlPaletteInput = {
   glow: ["#cfe6fb", "#bcd9f5", "#dbeafe"],
 };
 
-export default function ChatPage() {
+export default async function ChatPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  const authenticated = Boolean(session);
   const data = getDemoDashboardData();
   const date = data.period.end.slice(0, 10);
 
@@ -64,8 +68,8 @@ export default function ChatPage() {
           { label: "Planos", href: "#pricing" },
           { label: "Perguntas", href: "#faq" },
         ],
-        login: { label: "Entrar", href: "/login" },
-        cta: { label: "Criar conta", href: "/cadastro" },
+        login: authenticated ? { label: "Painel", href: "/dashboard" } : { label: "Entrar", href: "/login" },
+        cta: authenticated ? { label: "Escolher plano", href: "#pricing" } : { label: "Criar conta", href: "/cadastro" },
       }}
       hero={{
         title: "Tráfego pago,\n*uma* leitura clara",
@@ -108,6 +112,7 @@ export default function ChatPage() {
       pricingSlot={
         <Pricing
           plans={pricingPlans}
+          authenticated={authenticated}
           title="Planos por capacidade"
           description={"Escolha o plano que acompanha o tamanho da sua operação.\nAssinaturas mensais em BRL, cobradas pelo Stripe."}
         />

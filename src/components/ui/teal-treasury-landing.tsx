@@ -1828,6 +1828,7 @@ export default function TealTreasuryLanding({
     const q = gsap.utils.selector(root)
     const one = (s: string) => q(s)[0] as Element | undefined
     const mm = gsap.matchMedia()
+    const timers: number[] = []
     mm.add({ motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 900px)" }, (ctx) => {
       const { motion, wide } = ctx.conditions as { motion: boolean; wide: boolean }
       if (!motion) return
@@ -1850,8 +1851,8 @@ export default function TealTreasuryLanding({
           { rotateX: wide ? 24 : 12, scale: wide ? 0.9 : 0.96, y: wide ? -10 : 0 },
           { rotateX: 0, scale: 1, y: 0, ease: "none", scrollTrigger: { trigger: one(".ttl-device-wrap"), start: "top 96%", end: wide ? "top 18%" : "top 40%", scrub: 0.7 } },
         )
-      if (wide) q(".ttl-float-in").forEach((el, i) =>
-        gsap.to(el, { y: -70 - i * 60, rotate: i ? 2 : -2, ease: "none", scrollTrigger: { trigger: one(".ttl-hero"), start: "top top", end: "bottom top", scrub: true } }),
+      q(".ttl-float-in").forEach((el, i) =>
+        gsap.to(el, { y: wide ? -70 - i * 60 : -30 - i * 24, rotate: i ? 2 : -2, ease: "none", scrollTrigger: { trigger: one(".ttl-hero"), start: "top top", end: "bottom top", scrub: true } }),
       )
       gsap.to(q(".ttl-hero-glow"), { yPercent: 30, scale: 1.25, ease: "none", scrollTrigger: { trigger: one(".ttl-hero"), start: "top top", end: "bottom top", scrub: true } })
 
@@ -1872,14 +1873,26 @@ export default function TealTreasuryLanding({
       )
 
       // anything marked to rise does so once, in batches
-      const rise = q("[data-ttl-rise]")
+      const rise = q("[data-ttl-rise]") as HTMLElement[]
       if (rise.length) {
-        gsap.set(rise, { y: 34, autoAlpha: 0 })
+        gsap.set(rise, { y: 24, autoAlpha: 0 })
         ScrollTrigger.batch(rise, {
-          start: "top 90%",
+          start: "top 98%",
           once: true,
-          onEnter: (els) => gsap.to(els, { y: 0, autoAlpha: 1, duration: 0.95, ease: "power3.out", stagger: 0.07, overwrite: true }),
+          onEnter: (els) => gsap.to(els, { y: 0, autoAlpha: 1, duration: 0.8, ease: "power3.out", stagger: 0.06, overwrite: true }),
         })
+        // No mobile, mudanças de altura podem impedir o ScrollTrigger de disparar.
+        // Watchdog: nada fica invisível ou sem clique por causa da animação.
+        timers.push(window.setTimeout(() => ScrollTrigger.refresh(), 300))
+        timers.push(window.setTimeout(() => ScrollTrigger.refresh(), 1200))
+        timers.push(window.setTimeout(() => {
+          rise.forEach((el) => {
+            const style = window.getComputedStyle(el)
+            if (style.visibility === "hidden" || Number(style.opacity) < 0.1) {
+              gsap.set(el, { y: 0, autoAlpha: 1, opacity: 1, visibility: "visible" })
+            }
+          })
+        }, 2200))
       }
       if (q(".ttl-price-check path").length)
         gsap.fromTo(q(".ttl-price-check path"), { strokeDashoffset: 26 }, { strokeDashoffset: 0, duration: 0.7, ease: "power2.out", stagger: 0.15, scrollTrigger: { trigger: one(".ttl-price-list"), start: "top 80%", once: true } })
@@ -1911,6 +1924,7 @@ export default function TealTreasuryLanding({
     return () => {
       ro?.disconnect()
       clearTimeout(t)
+      timers.forEach(clearTimeout)
       mm.revert()
     }
   }, [])

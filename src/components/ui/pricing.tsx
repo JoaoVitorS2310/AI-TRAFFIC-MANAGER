@@ -28,10 +28,13 @@ interface PricingProps {
   plans: PricingPlan[];
   title?: string;
   description?: string;
+  /** Usuário já autenticado vai direto para o pagamento do plano escolhido. */
+  authenticated?: boolean;
 }
 
 export function Pricing({
   plans,
+  authenticated = false,
   title = "Planos simples e transparentes",
   description = "Escolha o plano que acompanha o tamanho da sua operação.\nTodos incluem acesso à plataforma, análise de tráfego e suporte.",
 }: PricingProps) {
@@ -159,7 +162,7 @@ export function Pricing({
               <hr className="my-4 w-full" />
 
               <Link
-                href={plan.href}
+                href={authenticated ? plan.href.replace("/cadastro?", "/pagamento?") : plan.href}
                 className={cn(
                   buttonVariants({ variant: "default" }),
                   "w-full text-base font-semibold",
