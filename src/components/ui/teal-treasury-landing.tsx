@@ -2057,7 +2057,13 @@ export default function TealTreasuryLanding({
         />
       ) : null}
 
-      {pricing ? <Pricing p={{ addon: { title: "Execução automática de otimizações", text: "Disponível no Premium, mediante aprovação e configuração explícita da integração com a Meta. Nenhuma alteração é aplicada sem autorização." }, ...pricing }} slot={pricingSlot} /> : null}
+      {pricing ? (
+        <Pricing p={{ addon: { title: "Execução automática de otimizações", text: "Disponível no Premium, mediante aprovação e configuração explícita da integração com a Meta. Nenhuma alteração é aplicada sem autorização." }, ...pricing }} slot={pricingSlot} />
+      ) : pricingSlot ? (
+        <section className="ttl-sec ttl-price ttl-price-only" data-sec="pricing">
+          <div className="ttl-wrap">{pricingSlot}</div>
+        </section>
+      ) : null}
 
       {faq ? <Faq f={faq} /> : null}
 

@@ -27,7 +27,6 @@ const BLUE_PALETTE: TtlPaletteInput = {
 
 export default function ChatPage() {
   const data = getDemoDashboardData();
-  const featured = PLANS.find((plan) => plan.code === "PRO") ?? PLANS[1];
   const date = data.period.end.slice(0, 10);
 
   const pricingPlans = PLANS.map((plan) => ({
@@ -45,7 +44,7 @@ export default function ChatPage() {
     ],
     description: plan.description,
     buttonText: "Começar",
-    href: "/cadastro",
+    href: `/cadastro?plano=${plan.code}`,
     isPopular: plan.code === "PRO",
   }));
 
@@ -105,40 +104,15 @@ export default function ChatPage() {
           { title: "Decida", text: "Aprovar, rejeitar ou ajustar. Nenhuma alteração acontece sem a sua confirmação." },
         ],
       }}
-      coverage={{
-        title: "Controle de orçamento, com aprovação",
-        limit: 40000,
-        perBank: 250,
-        items: [
-          { title: "Limites por campanha", text: "Cada campanha tem seu próprio teto diário e alertas de desvio." },
-          { title: "Aprovação humana", text: "Nenhuma otimização é aplicada sem um usuário autorizado." },
-          { title: "Rastreabilidade", text: "Cada decisão fica registrada no histórico da conta." },
-          { title: "Origem dos números", text: `Os valores desta demonstração vêm de um gerador local (${DEMO_LABEL.toLowerCase()}).` },
-        ],
-      }}
+      coverage={null}
       pricingSlot={
         <Pricing
           plans={pricingPlans}
           title="Planos por capacidade"
-          description="Escolha o plano que acompanha o tamanho da sua operação.\nAssinaturas mensais em BRL, cobradas pelo Stripe."
+          description={"Escolha o plano que acompanha o tamanho da sua operação.\nAssinaturas mensais em BRL, cobradas pelo Stripe."}
         />
       }
-      pricing={{
-        label: "Planos",
-        price: featured.priceLabel.replace("/mês", ""),
-        unit: "por mês",
-        intro: "Assinaturas mensais em BRL, cobradas pelo Stripe. A diferença é operacional: contas, equipe, propostas e limites de alteração.",
-        items: [
-          `${featured.limits.maxAdAccounts} conta(s) de anúncios`,
-          `${featured.limits.maxUsers} usuário(s) na equipe`,
-          `${featured.limits.maxProposalsPerMonth} propostas/mês`,
-          `${featured.limits.maxReportsPerMonth} relatórios/mês`,
-          `${featured.limits.chatHistoryRetentionDays} dias de histórico`,
-          PREMIUM_FEATURES[0].label,
-        ],
-        annual: null,
-        note: "Não anunciamos descontos ou garantias. A execução automática exige aprovação e configuração explícita.",
-      }}
+      pricing={null}
       faq={{
         title: "Perguntas diretas",
         items: [

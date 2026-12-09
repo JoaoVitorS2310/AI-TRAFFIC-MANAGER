@@ -13,7 +13,7 @@ export const metadata = { title: "Configurar conta" };
 export default async function WelcomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ checkout?: string }>;
+  searchParams: Promise<{ checkout?: string; plano?: string }>;
 }) {
   const [session, query] = await Promise.all([
     auth.api.getSession({ headers: await headers() }),
@@ -70,7 +70,11 @@ export default async function WelcomePage({
           )}
           <Card className="shadow-md">
             <CardContent className="p-6 pt-6">
-              <OnboardingFlow initialStep={initialStep} organizationReady={organizationReady} />
+              <OnboardingFlow
+                initialStep={initialStep}
+                organizationReady={organizationReady}
+                initialPlan={query.plano}
+              />
             </CardContent>
           </Card>
           <p className="mt-6 flex items-center gap-2 text-xs text-muted-foreground">

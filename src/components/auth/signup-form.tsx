@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
 
-export function SignupForm() {
+export function SignupForm({ plan }: { plan?: string }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -20,15 +20,16 @@ export function SignupForm() {
     setError(null);
     setLoading(true);
 
+    const destination = plan ? `/boas-vindas?plano=${encodeURIComponent(plan)}` : "/boas-vindas";
     const result = await authClient.signUp.email({
-      name, email, password, callbackURL: "/boas-vindas",
+      name, email, password, callbackURL: destination,
     });
     if (result.error) {
       setError(result.error.message ?? "Não foi possível criar a conta.");
       setLoading(false);
       return;
     }
-    router.replace("/boas-vindas");
+    router.replace(destination);
     router.refresh();
   }
 

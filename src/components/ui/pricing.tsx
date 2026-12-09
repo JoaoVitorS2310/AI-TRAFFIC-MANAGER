@@ -64,7 +64,8 @@ export function Pricing({
   };
 
   return (
-    <div className="container py-16">
+    <div className="mx-auto w-full max-w-6xl px-4 py-14">
+      <style>{`.ttl-price-only button[role="switch"],.ttl-price-slot button[role="switch"]{background:#c9d6e4 !important}.ttl-price-only button[role="switch"][data-state="checked"],.ttl-price-slot button[role="switch"][data-state="checked"]{background:#0f5bb3 !important}.ttl-price-only button[role="switch"] span,.ttl-price-slot button[role="switch"] span{background:#fff !important}`}</style>
       <div className="mb-12 space-y-4 text-center">
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
           {title}
@@ -90,39 +91,17 @@ export function Pricing({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {plans.map((plan, index) => (
           <motion.div
             key={index}
-            initial={{ y: 50, opacity: 1 }}
-            whileInView={
-              isDesktop
-                ? {
-                    y: plan.isPopular ? -20 : 0,
-                    opacity: 1,
-                    x: index === 2 ? -30 : index === 0 ? 30 : 0,
-                    scale: index === 0 || index === 2 ? 0.94 : 1.0,
-                  }
-                : {}
-            }
+            initial={isDesktop ? { y: 24, opacity: 0 } : false}
+            whileInView={isDesktop ? { y: 0, opacity: 1 } : undefined}
             viewport={{ once: true }}
-            transition={{
-              duration: 1.6,
-              type: "spring",
-              stiffness: 100,
-              damping: 30,
-              delay: 0.4,
-              opacity: { duration: 0.5 },
-            }}
+            transition={{ duration: 0.6, ease: "easeOut", delay: index * 0.08 }}
             className={cn(
-              "relative flex flex-col rounded-2xl border-[1px] bg-background p-6 text-center lg:flex lg:flex-col lg:justify-center",
+              "relative flex min-w-0 flex-col rounded-2xl border bg-card p-5 text-center shadow-sm",
               plan.isPopular ? "border-2 border-primary" : "border-border",
-              !plan.isPopular && "mt-5",
-              index === 0 || index === 2
-                ? "z-0 transform translate-x-0 translate-y-0 -translate-z-[50px] rotate-y-[10deg]"
-                : "z-10",
-              index === 0 && "origin-right",
-              index === 2 && "origin-left"
             )}
           >
             {plan.isPopular && (
@@ -138,7 +117,7 @@ export function Pricing({
                 {plan.name}
               </p>
               <div className="mt-6 flex items-center justify-center gap-x-2">
-                <span className="text-5xl font-bold tracking-tight text-foreground">
+                <span className="text-[2rem] font-bold tracking-tight text-foreground sm:text-4xl">
                   <NumberFlow
                     value={Number(isMonthly ? plan.price : plan.yearlyPrice)}
                     locales="pt-BR"
@@ -157,7 +136,7 @@ export function Pricing({
                   />
                 </span>
                 {plan.period !== "Next 3 months" && (
-                  <span className="text-sm font-semibold leading-6 tracking-wide text-muted-foreground">
+                  <span className="whitespace-nowrap text-sm font-semibold leading-6 tracking-wide text-muted-foreground">
                     / {plan.period === "per month" ? "mês" : plan.period}
                   </span>
                 )}
@@ -181,12 +160,8 @@ export function Pricing({
               <Link
                 href={plan.href}
                 className={cn(
-                  buttonVariants({ variant: "outline" }),
-                  "group relative w-full gap-2 overflow-hidden text-lg font-semibold tracking-tighter",
-                  "transform-gpu ring-offset-current transition-all duration-300 ease-out hover:bg-primary hover:text-primary-foreground hover:ring-2 hover:ring-primary hover:ring-offset-1",
-                  plan.isPopular
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-background text-foreground"
+                  buttonVariants({ variant: "default" }),
+                  "w-full text-base font-semibold",
                 )}
               >
                 {plan.buttonText}

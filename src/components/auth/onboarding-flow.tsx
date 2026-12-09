@@ -29,16 +29,18 @@ const objectives = [
 export function OnboardingFlow({
   initialStep = 0,
   organizationReady = false,
+  initialPlan,
 }: {
   initialStep?: number;
   organizationReady?: boolean;
+  initialPlan?: string;
 }) {
   const router = useRouter();
   const [step, setStep] = useState(initialStep);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
-  const [plan, setPlan] = useState("PRO");
+  const [plan, setPlan] = useState(initialPlan ?? "PRO");
   const [industry, setIndustry] = useState("");
   const [objective, setObjective] = useState(objectives[0]);
   const [cities, setCities] = useState("Goiânia, GO");
@@ -82,35 +84,11 @@ export function OnboardingFlow({
     setLoading(false);
   }
 
-  async function choosePlan(nextPlan: string) {
+  function choosePlan(nextPlan: string) {
     setPlan(nextPlan);
     setError(null);
-    setLoading(true);
-    try {
-      if (checkoutConfigured) {
-        const response = await fetch("/api/billing/checkout", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ planCode: nextPlan, returnTo: "/boas-vindas" }),
-        });
-        const payload = await response.json();
-        if (!response.ok || !payload.url) throw new Error(payload.error ?? "Não foi possível iniciar o pagamento.");
-        window.location.assign(payload.url);
-        return;
-      }
-      const response = await fetch("/api/billing/plan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planCode: nextPlan }),
-      });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error ?? "Não foi possível selecionar o plano.");
-      setStep(2);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível selecionar o plano.");
-    } finally {
-      setLoading(false);
-    }
+    // O plano só é ativado depois do pagamento, na página /pagamento.
+    router.push(`/pagamento?plano=${nextPlan}`);
   }
 
   async function finish(event: FormEvent) {

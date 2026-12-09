@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Activity,
   BarChart3,
   Bot,
   FileText,
@@ -24,6 +25,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
       { href: "/chat", label: "Painel visual", icon: BarChart3 },
+      { href: "/analytics", label: "Analytics", icon: Activity },
     ],
   },
   {

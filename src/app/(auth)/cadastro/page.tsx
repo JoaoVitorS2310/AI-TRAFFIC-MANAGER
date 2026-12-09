@@ -1,17 +1,27 @@
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SignupForm } from "@/components/auth/signup-form";
+import { isPlanCode } from "@/lib/plans/catalog";
 
 export const metadata = { title: "Criar conta" };
 
-export default function SignupPage() {
+export default async function SignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ plano?: string }>;
+}) {
+  const { plano } = await searchParams;
+  const plan = plano && isPlanCode(plano) ? plano : undefined;
+
   return (
     <AuthShell
       title="Crie sua conta"
-      description="Depois você criará a organização que reunirá suas contas de anúncios e sua equipe."
+      description={plan
+        ? "Crie sua conta com e-mail e senha. Na próxima etapa você confirma o plano e finaliza o pagamento."
+        : "Depois você criará a organização que reunirá suas contas de anúncios e sua equipe."}
       backHref="/login"
       backLabel="Já tenho conta"
     >
-      <SignupForm />
+      <SignupForm plan={plan} />
     </AuthShell>
   );
 }
