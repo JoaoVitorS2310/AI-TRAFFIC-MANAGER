@@ -23,16 +23,17 @@ const statusMessages: Record<string, string> = {
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ meta?: string }>;
+  searchParams: Promise<{ meta?: string; checkout?: string }>;
 }) {
   const [tenant, query] = await Promise.all([requireTenant(), searchParams]);
   const env = getServerEnv();
   const configured = Boolean(env.META_APP_ID && env.META_APP_SECRET && env.META_OAUTH_REDIRECT_URI);
+  const checkoutConfigured = Boolean(env.STRIPE_SECRET_KEY);
 
   const [subscription, connections, accounts] = await Promise.all([
     prisma.subscription.findUnique({
       where: { organizationId: tenant.organizationId },
-      select: { planCode: true, status: true },
+      select: { planCode: true, status: true, externalCustomerId: true },
     }),
     prisma.metaConnection.findMany({
       where: { organizationId: tenant.organizationId },
@@ -56,13 +57,24 @@ export default async function SettingsPage({
           breadcrumb={[{ label: "Painel" }, { label: "Conta" }, { label: "Configurações" }]}
         />
 
-        <Card className="transition-shadow duration-200 hover:shadow-md">
+        {query.checkout === "success" && (
+          <div className="rounded-lg border border-success/30 bg-success-soft p-4 text-sm text-success" role="status">
+            Pagamento aprovado. A assinatura será atualizada quando o Stripe confirmar o evento por webhook.
+          </div>
+        )}
+        {query.checkout === "cancel" && (
+          <div className="rounded-lg border border-warning/30 bg-warning-soft p-4 text-sm text-warning" role="status">
+            Checkout cancelado. Nenhuma cobrança foi feita.
+          </div>
+        )}
+
+        <Card className="atm-surface atm-lift overflow-hidden">
           <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
             <div className="flex gap-3">
-              <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><CreditCard aria-hidden className="size-4" /></span>
+              <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm"><CreditCard aria-hidden className="size-[18px]" /></span>
               <div>
                 <CardTitle>Planos e assinatura</CardTitle>
-                <CardDescription>Limites da organização. Nenhum preço é exibido sem definição comercial.</CardDescription>
+                <CardDescription>Assinaturas mensais em BRL, cobradas pelo Stripe.</CardDescription>
               </div>
             </div>
             <StatusPill label={subscription?.planCode ?? "BASIC"} tone="primary" />
@@ -72,11 +84,13 @@ export default async function SettingsPage({
               currentPlan={subscription?.planCode ?? "BASIC"}
               status={subscription?.status ?? "Sem assinatura"}
               canManage={hasPermission(tenant.role, "BILLING_MANAGE")}
+              checkoutConfigured={checkoutConfigured}
+              hasStripeCustomer={Boolean(subscription?.externalCustomerId)}
             />
           </CardContent>
         </Card>
 
-        <Card className="transition-shadow duration-200 hover:shadow-md">
+        <Card className="atm-surface atm-lift overflow-hidden">
           <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
             <div className="flex gap-3">
               <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><PlugZap aria-hidden className="size-4" /></span>
@@ -104,7 +118,7 @@ export default async function SettingsPage({
           </CardContent>
         </Card>
 
-        <Card className="transition-shadow duration-200 hover:shadow-md">
+        <Card className="atm-surface atm-lift overflow-hidden">
           <CardHeader className="flex gap-3">
             <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><Users aria-hidden className="size-4" /></span>
             <div>

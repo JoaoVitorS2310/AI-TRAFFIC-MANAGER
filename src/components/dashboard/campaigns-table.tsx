@@ -23,6 +23,8 @@ export function CampaignsTable({ campaigns }: { campaigns: DemoCampaign[] }) {
     [campaigns, sort],
   );
 
+  const maxCpl = Math.max(...campaigns.map((campaign) => campaign.cplCents), 1);
+
   function toggle(key: Key) {
     setSort((current) => ({ key, desc: current.key === key ? !current.desc : true }));
   }
@@ -35,7 +37,11 @@ export function CampaignsTable({ campaigns }: { campaigns: DemoCampaign[] }) {
         <button
           type="button"
           onClick={() => toggle(sortKey)}
-          className={cn("inline-flex items-center gap-1.5 transition-colors hover:text-foreground", align === "right" && "flex-row-reverse")}
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-xs px-1 py-0.5 transition-colors hover:bg-accent hover:text-foreground",
+            active && "text-primary",
+            align === "right" && "flex-row-reverse",
+          )}
           aria-label={`Ordenar por ${label}`}
         >
           {label} <Icon aria-hidden className="size-3" />
@@ -45,8 +51,8 @@ export function CampaignsTable({ campaigns }: { campaigns: DemoCampaign[] }) {
   }
 
   return (
-    <div className="overflow-auto rounded-lg border border-border bg-card shadow-sm">
-      <table className="w-full min-w-[760px] text-sm">
+    <div className="overflow-auto rounded-xl border border-border bg-card shadow-sm">
+      <table className="w-full min-w-[780px] text-sm">
         <thead className="sticky top-0 z-10 border-b border-border bg-muted/95 text-xs uppercase tracking-wide text-muted-foreground backdrop-blur">
           <tr>
             <Header label="Campanha" sortKey="name" />
@@ -54,19 +60,35 @@ export function CampaignsTable({ campaigns }: { campaigns: DemoCampaign[] }) {
             <Header label="Investimento" sortKey="spendCents" align="right" />
             <Header label="Leads" sortKey="leads" align="right" />
             <Header label="CPL" sortKey="cplCents" align="right" />
+            <th scope="col" className="px-5 py-3 font-medium">Eficiência</th>
             <Header label="CTR" sortKey="ctr" align="right" />
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
           {rows.map((campaign) => (
-            <tr key={campaign.id} className="transition-colors hover:bg-accent/40">
-              <th scope="row" className="px-5 py-3 text-left font-medium">{campaign.name}</th>
+            <tr key={campaign.id} className="group transition-colors hover:bg-accent/40">
+              <th scope="row" className="px-5 py-3 text-left font-medium">
+                <span className="flex items-center gap-3">
+                  <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-soft text-[11px] font-bold text-primary">
+                    {campaign.name.slice(0, 1).toUpperCase()}
+                  </span>
+                  <span className="truncate" title={campaign.name}>{campaign.name}</span>
+                </span>
+              </th>
               <td className="px-5 py-3">
                 <StatusPill label={campaign.status === "ACTIVE" ? "Ativa" : "Pausada"} tone={campaign.status === "ACTIVE" ? "success" : "neutral"} />
               </td>
               <td className="px-5 py-3 text-right tabular-nums">{formatCents(campaign.spendCents)}</td>
               <td className="px-5 py-3 text-right tabular-nums">{formatNumber(campaign.leads)}</td>
-              <td className="px-5 py-3 text-right font-medium tabular-nums">{formatCents(campaign.cplCents)}</td>
+              <td className="px-5 py-3 text-right font-semibold tabular-nums">{formatCents(campaign.cplCents)}</td>
+              <td className="px-5 py-3">
+                <span className="block h-1.5 w-full min-w-24 overflow-hidden rounded-full bg-muted">
+                  <span
+                    className="block h-full rounded-full bg-primary transition-[width] duration-300"
+                    style={{ width: `${Math.max(8, (campaign.cplCents / maxCpl) * 100)}%` }}
+                  />
+                </span>
+              </td>
               <td className="px-5 py-3 text-right tabular-nums">{formatPercent(campaign.ctr)}</td>
             </tr>
           ))}

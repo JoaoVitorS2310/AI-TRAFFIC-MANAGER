@@ -110,6 +110,21 @@ export function ProposalsPanel({
 
   return (
     <div className="flex flex-col gap-6">
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[
+          { label: "Pendentes", value: items.filter((item) => item.status === "PENDING").length, tone: "bg-warning" },
+          { label: "Aprovadas", value: items.filter((item) => item.status === "APPROVED" || item.status === "APPLIED").length, tone: "bg-success" },
+          { label: "Rejeitadas", value: items.filter((item) => item.status === "REJECTED").length, tone: "bg-destructive" },
+        ].map((item, index) => (
+          <div key={item.label} className="atm-surface atm-lift flex items-center gap-3 rounded-lg border border-border p-4" style={{ "--stagger-index": index } as React.CSSProperties}>
+            <span aria-hidden className={`size-2 shrink-0 rounded-full ${item.tone}`} />
+            <span>
+              <span className="block text-xs text-muted-foreground">{item.label}</span>
+              <span className="mt-0.5 block text-xl font-semibold tabular-nums">{item.value}</span>
+            </span>
+          </div>
+        ))}
+      </div>
       {message && <Alert variant="info" role="status">{message}</Alert>}
       {insight && (
         <Alert variant="info" title={`Propostas do insight: ${insight.title}`}>
@@ -143,11 +158,22 @@ export function ProposalsPanel({
             {items.map((proposal, index) => {
               const demo = proposal.reason.startsWith("[DEMONSTRAÇÃO]");
               return (
-                <Card key={proposal.id} className="atm-stagger transition-shadow duration-200 hover:shadow-md" style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
+                <Card key={proposal.id} className="atm-stagger atm-surface relative overflow-hidden transition-shadow duration-200 hover:shadow-md" style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
+                  <span aria-hidden className={`absolute inset-x-0 top-0 h-0.5 ${
+                    proposal.status === "APPLIED" ? "bg-success"
+                      : proposal.status === "REJECTED" ? "bg-destructive"
+                        : proposal.status === "APPROVED" ? "bg-primary"
+                          : "bg-warning"
+                  }`} />
                   <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <CardTitle>{actionLabels[proposal.actionType] ?? proposal.actionType}</CardTitle>
-                      <p className="mt-1 text-xs text-muted-foreground">Alvo: {proposal.targetMetaId}</p>
+                    <div className="flex items-start gap-3">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                        <SlidersHorizontal aria-hidden className="size-4" />
+                      </span>
+                      <div>
+                        <CardTitle>{actionLabels[proposal.actionType] ?? proposal.actionType}</CardTitle>
+                        <p className="mt-1 text-xs text-muted-foreground">Alvo: {proposal.targetMetaId}</p>
+                      </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <StatusPill label={proposal.status} tone={metaStatusTone(proposal.status)} />
@@ -159,14 +185,20 @@ export function ProposalsPanel({
                     {proposal.expectedImpact && <p className="text-sm">{proposal.expectedImpact}</p>}
 
                     <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-                      <div className="rounded-sm border border-border bg-muted/50 p-4">
-                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Antes</p>
-                        <p className="mt-2 text-sm font-medium">{formatValue(proposal.currentValueJson)}</p>
+                      <div className="rounded-lg border border-border bg-muted/50 p-4">
+                        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          <span aria-hidden className="size-1.5 rounded-full bg-muted-foreground" /> Antes
+                        </p>
+                        <p className="mt-2 text-sm font-semibold tabular-nums">{formatValue(proposal.currentValueJson)}</p>
                       </div>
-                      <ArrowRight aria-hidden className="mx-auto size-4 rotate-90 text-primary sm:rotate-0" />
-                      <div className="rounded-sm border border-primary/30 bg-primary-soft p-4">
-                        <p className="text-xs font-medium uppercase tracking-wide text-primary">Depois</p>
-                        <p className="mt-2 text-sm font-medium">{formatValue(proposal.proposedValueJson)}</p>
+                      <span className="mx-auto flex size-8 items-center justify-center rounded-full border border-primary/30 bg-primary-soft text-primary">
+                        <ArrowRight aria-hidden className="size-4 rotate-90 sm:rotate-0" />
+                      </span>
+                      <div className="rounded-lg border border-primary/30 bg-primary-soft p-4">
+                        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
+                          <span aria-hidden className="size-1.5 rounded-full bg-primary" /> Depois
+                        </p>
+                        <p className="mt-2 text-sm font-semibold tabular-nums">{formatValue(proposal.proposedValueJson)}</p>
                       </div>
                     </div>
 

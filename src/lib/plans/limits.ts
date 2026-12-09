@@ -7,6 +7,10 @@ export type PlanLimits = {
   maxBudgetChangePct: number;
   maxDailyBudgetCents: number;
   allowAutoExecution: boolean;
+  /** Relatórios criados por mês; null = sem limite (recurso Premium). */
+  maxReportsPerMonth: number | null;
+  /** Dias de histórico de conversas; null = sem limite (recurso Premium). */
+  chatHistoryRetentionDays: number | null;
 };
 
 export const PLAN_LIMITS: Record<PlanCode, PlanLimits> = {
@@ -17,6 +21,8 @@ export const PLAN_LIMITS: Record<PlanCode, PlanLimits> = {
     maxBudgetChangePct: 20,
     maxDailyBudgetCents: 100_000,
     allowAutoExecution: false,
+    maxReportsPerMonth: 4,
+    chatHistoryRetentionDays: 7,
   },
   PRO: {
     maxAdAccounts: 5,
@@ -25,6 +31,8 @@ export const PLAN_LIMITS: Record<PlanCode, PlanLimits> = {
     maxBudgetChangePct: 35,
     maxDailyBudgetCents: 500_000,
     allowAutoExecution: false,
+    maxReportsPerMonth: 20,
+    chatHistoryRetentionDays: 30,
   },
   PREMIUM: {
     maxAdAccounts: 20,
@@ -32,7 +40,9 @@ export const PLAN_LIMITS: Record<PlanCode, PlanLimits> = {
     maxProposalsPerMonth: 1000,
     maxBudgetChangePct: 50,
     maxDailyBudgetCents: 2_000_000,
-    allowAutoExecution: false,
+    allowAutoExecution: true,
+    maxReportsPerMonth: null,
+    chatHistoryRetentionDays: null,
   },
 };
 

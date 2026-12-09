@@ -3,6 +3,7 @@ import { openai } from "@ai-sdk/openai";
 import { google } from "@ai-sdk/google";
 import { z } from "zod";
 import { getServerEnv } from "@/lib/env";
+import { formatCents, formatNumber, formatPercent } from "@/lib/format";
 import { contextSummary, filterContextByCampaign, getAnalyticsContext, type AnalyticsContext } from "@/server/services/metrics";
 import { generateInsights, type InsightDraft } from "./insights-engine";
 import { buildChatPrompt, buildRefinePrompt, SYSTEM_PROMPT } from "./prompt";
@@ -164,30 +165,87 @@ function buildDeterministicAnswer(
   message: string,
   insightContext?: ChatInsightContext | null,
 ) {
-  const origin = context.source === "demo" ? "Os números são de DEMONSTRAÇÃO." : "Os números vêm de métricas persistidas da Meta Ads.";
+  const origin =
+    context.source === "demo"
+      ? "Os números são de DEMONSTRAÇÃO."
+      : "Os números vêm de métricas persistidas da Meta Ads.";
   const normalizada = message.toLowerCase();
+  const summary = contextSummary(context);
+  const spend = context.totals.spendCents;
+  const leads = context.totals.leads;
+  const clicks = summary.clicks;
+  const impressions = summary.impressions;
+  const base = `${origin} Analisei ${context.campaigns.length} campanha(s): investimento de ${formatCents(spend)}, ${formatNumber(leads)} leads e CPL de ${formatCents(context.totals.cplCents)}.`;
+
   const sobreQualidade =
     normalizada.includes("whatsapp") ||
     normalizada.includes("não respondem") ||
     normalizada.includes("nao respondem") ||
     normalizada.includes("poucas pessoas respondem") ||
-    normalizada.includes("qualidade");
+    normalizada.includes("qualidade") ||
+    normalizada.includes("qualificado");
+  const sobreCtr = normalizada.includes("ctr") || normalizada.includes("clique");
+  const sobreCpc = normalizada.includes("cpc") || normalizada.includes("custo por clique");
+  const sobreCpm = normalizada.includes("cpm") || normalizada.includes("mil impressões");
+  const sobreCriativo =
+    normalizada.includes("criativo") || normalizada.includes("fadiga") || normalizada.includes("anúncio");
+  const sobreGeo =
+    normalizada.includes("cidade") ||
+    normalizada.includes("região") ||
+    normalizada.includes("regiao") ||
+    normalizada.includes("segmenta") ||
+    normalizada.includes("público") ||
+    normalizada.includes("publico");
+  const sobreAprovacao =
+    normalizada.includes("aprova") ||
+    normalizada.includes("altera") ||
+    normalizada.includes("muda") ||
+    normalizada.includes("execut");
 
-  let resposta = `${origin} Analisei ${context.campaigns.length} campanha(s), ${context.totals.leads} leads e CPL de R$ ${(context.totals.cplCents / 100).toFixed(2).replace(".", ",")}.`;
+  let resposta = base;
+  let especifico = "";
+
+  if (sobreQualidade) {
+    especifico =
+      " Volume de leads, por si só, não explica respostas no WhatsApp: isso depende do comportamento pós-captura, que ainda não está integrado. Antes de mexer no público, revise a mensagem do formulário, a rapidez de contato e acompanhe a qualidade por campanha e por criativo.";
+  } else if (sobreCtr) {
+    especifico = impressions > 0
+      ? ` CTR é cliques ÷ impressões. Nos dados disponíveis são ${formatNumber(clicks)} cliques em ${formatNumber(impressions)} impressões, o que resulta em ${formatPercent(clicks / impressions)}. CTR baixo aponta para criativo, copy ou oferta pouco relevantes; para confirmar fadiga falta a evolução do CTR por dia e a frequência.`
+      : " Não há impressões registradas para calcular CTR.";
+  } else if (sobreCpc) {
+    especifico = clicks > 0
+      ? ` CPC é investimento ÷ cliques: ${formatCents(spend)} ÷ ${formatNumber(clicks)} = ${formatCents(Math.round(spend / clicks))}. Para saber se está caro, compare com o CPC de períodos anteriores e com o custo por lead.`
+      : " Não há cliques registrados para calcular CPC.";
+  } else if (sobreCpm) {
+    especifico = impressions > 0
+      ? ` CPM é investimento ÷ impressões × 1000: ${formatCents(spend)} para ${formatNumber(impressions)} impressões resulta em ${formatCents(Math.round((spend / impressions) * 1000))} por mil. CPM alto encarece a entrega antes mesmo do clique.`
+      : " Não há impressões registradas para calcular CPM.";
+  } else if (sobreCriativo) {
+    const ranked = [...context.ads].sort((a, b) => a.cplCents - b.cplCents);
+    const best = ranked[0];
+    const worst = ranked[ranked.length - 1];
+    especifico = best && worst
+      ? ` Entre os anúncios, "${best.name}" tem o menor CPL (${formatCents(best.cplCents)}) e "${worst.name}" o maior (${formatCents(worst.cplCents)}). Antes de mexer no orçamento, teste variações do formato vencedor; se houver queda de CTR ao longo do tempo, considere rodízio de criativo. Isso é hipótese até você validar a frequência.`
+      : " Não há anúncios suficientes para comparar criativos.";
+  } else if (sobreGeo) {
+    const topGeo = [...context.geo].sort((a, b) => b.leads - a.leads).slice(0, 3);
+    especifico = topGeo.length
+      ? ` Por localização, os maiores volumes de leads são ${topGeo.map((item) => `${item.location} (${formatNumber(item.leads)})`).join(", ")}. Compare isso com o perfil da empresa antes de mudar a segmentação: o painel não mostra leads qualificados por cidade.`
+      : " Não há dados geográficos disponíveis.";
+  } else if (sobreAprovacao) {
+    especifico =
+      " A IA apenas diagnostica e propõe. Toda alteração precisa de revisão e aprovação de um usuário autorizado; a execução depende de configuração explícita e da permissão ads_management. Nenhuma mudança foi aplicada.";
+  }
 
   if (insightContext) {
     resposta += ` Você está falando do insight "${insightContext.title}"${insightContext.campaignName ? `, da campanha ${insightContext.campaignName}` : ""}. Evidência: ${JSON.stringify(insightContext.evidence)}. Diagnóstico: ${insightContext.description}. Recomendação calculada: ${insightContext.recommendation}.`;
   }
-
-  if (sobreQualidade) {
-    resposta +=
-      " A quantidade de leads por si só não explica respostas no WhatsApp: esse dado depende do comportamento pós-captura, que ainda não está integrado. Antes de mexer no público, vale revisar a mensagem do formulário, a rapidez de contato e a qualidade do lead por campanha/com criativo.";
-  }
+  resposta += especifico;
 
   if (insights.length === 0) {
     return `${resposta} Não encontrei padrões problemáticos nos indicadores disponíveis.`;
   }
 
   const top = insights.slice(0, 3).map((item, index) => `${index + 1}) ${item.description} Recomendação: ${item.recommendation}`);
-  return `${resposta} Modo determinístico (sem modelo configurado):\n\n${top.join("\n\n")}\n\nEsta é uma sugestão; nenhuma alteração foi executada.`;
+  return `${resposta} Modo determinístico (Gemini sem chave):\n\n${top.join("\n\n")}\n\nEsta é uma sugestão; nenhuma alteração foi executada.`;
 }

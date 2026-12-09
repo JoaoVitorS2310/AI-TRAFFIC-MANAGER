@@ -1,6 +1,9 @@
 import { prisma } from "@/server/db/prisma";
+import { getPlanLimits } from "@/lib/plans/limits";
 import type { ReportType } from "@/generated/prisma/enums";
 import { buildReportSnapshot, type ReportSnapshot } from "./aggregate";
+
+export class PlanLimitError extends Error {}
 
 export async function generateReport(organizationId: string, type: ReportType) {
   const snapshot = await buildReportSnapshot(organizationId, type);
@@ -15,6 +18,26 @@ export async function generateReport(organizationId: string, type: ReportType) {
     },
     select: { id: true },
   });
+
+  if (!existing) {
+    const subscription = await prisma.subscription.findUnique({
+      where: { organizationId },
+      select: { planCode: true },
+    });
+    const limits = getPlanLimits(subscription?.planCode);
+    if (limits.maxReportsPerMonth !== null) {
+      const now = new Date();
+      const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+      const count = await prisma.report.count({
+        where: { organizationId, createdAt: { gte: monthStart } },
+      });
+      if (count >= limits.maxReportsPerMonth) {
+        throw new PlanLimitError(
+          `Limite do plano: ${limits.maxReportsPerMonth} relatórios por mês. Relatórios ilimitados estão no Premium.`,
+        );
+      }
+    }
+  }
 
   const data = {
     snapshotJson: snapshot as unknown as never,

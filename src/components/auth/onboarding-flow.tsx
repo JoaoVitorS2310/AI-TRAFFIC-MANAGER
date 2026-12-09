@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Building2, Check, CreditCard, Sparkles, Target } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
@@ -51,6 +51,18 @@ export function OnboardingFlow({
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [checkoutConfigured, setCheckoutConfigured] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/billing/config")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { configured?: boolean } | null) => {
+        if (active && payload) setCheckoutConfigured(Boolean(payload.configured));
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   async function createOrganization(event: FormEvent) {
     event.preventDefault();
@@ -75,6 +87,17 @@ export function OnboardingFlow({
     setError(null);
     setLoading(true);
     try {
+      if (checkoutConfigured) {
+        const response = await fetch("/api/billing/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ planCode: nextPlan, returnTo: "/boas-vindas" }),
+        });
+        const payload = await response.json();
+        if (!response.ok || !payload.url) throw new Error(payload.error ?? "Não foi possível iniciar o pagamento.");
+        window.location.assign(payload.url);
+        return;
+      }
       const response = await fetch("/api/billing/plan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -170,11 +193,16 @@ export function OnboardingFlow({
         <div className="atm-state-in flex flex-col gap-5">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Escolha seu plano</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Os limites abaixo entram em vigor imediatamente. Nenhum valor é cobrado agora.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {checkoutConfigured
+                ? "Você será levado ao checkout seguro do Stripe. Os limites entram em vigor após a confirmação do pagamento."
+                : "Modo de demonstração: os limites entram em vigor imediatamente, sem cobrança."}
+            </p>
           </div>
-          <Alert variant="warning" title="Pagamento ainda não disponível">
-            O gateway de pagamento não foi configurado. Você pode selecionar o plano para definir os
-            limites da conta; a cobrança real depende do proprietário do produto.
+          <Alert variant={checkoutConfigured ? "info" : "warning"} title={checkoutConfigured ? "Assinatura mensal" : "Pagamento não configurado"}>
+            {checkoutConfigured
+              ? "O pagamento é processado pelo Stripe em BRL. O acesso ao plano começa quando o webhook confirmar a assinatura."
+              : "Sem chave do Stripe, a seleção apenas define os limites da conta para demonstração."}
           </Alert>
           <div className="grid gap-3 md:grid-cols-3">
             {PLANS.map((item) => (
@@ -193,12 +221,25 @@ export function OnboardingFlow({
                   {item.code === "PRO" && <Badge variant="primary">Recomendado</Badge>}
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">{item.description}</p>
-                <p className="mt-4 text-sm font-medium">{item.priceLabel}</p>
+                <p className="mt-4 text-lg font-semibold tracking-tight">{item.priceLabel}</p>
                 <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
                   <li>{item.limits.maxAdAccounts} conta(s) de anúncios</li>
                   <li>{item.limits.maxUsers} usuário(s)</li>
                   <li>{item.limits.maxProposalsPerMonth} propostas/mês</li>
+                  <li>
+                    {item.limits.maxReportsPerMonth === null
+                      ? "Relatórios ilimitados"
+                      : `${item.limits.maxReportsPerMonth} relatórios/mês`}
+                  </li>
+                  <li>
+                    {item.limits.chatHistoryRetentionDays === null
+                      ? "Histórico ilimitado"
+                      : `Histórico de ${item.limits.chatHistoryRetentionDays} dias`}
+                  </li>
                 </ul>
+                {item.code === "PREMIUM" && (
+                  <Badge variant="primary" className="mt-3 w-fit">Execução de otimizações inclusa</Badge>
+                )}
                 {plan === item.code && <span className="mt-4 text-xs font-semibold text-primary">Selecionado</span>}
               </button>
             ))}

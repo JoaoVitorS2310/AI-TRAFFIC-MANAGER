@@ -54,13 +54,58 @@ export function ReportsPanel({ initialReports }: { initialReports: ReportView[] 
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={() => generate("WEEKLY")} loading={loading === "WEEKLY"}>
-          {!loading && <FileText aria-hidden />} Gerar semanal
-        </Button>
-        <Button variant="outline" onClick={() => generate("MONTHLY")} loading={loading === "MONTHLY"}>
-          Gerar mensal
-        </Button>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {[
+          {
+            type: "WEEKLY" as const,
+            title: "Relatório semanal",
+            text: "Congela 7 dias de métricas e gera um PDF com o recorte completo.",
+            primary: true,
+          },
+          {
+            type: "MONTHLY" as const,
+            title: "Relatório mensal",
+            text: "Congela o mês inteiro para acompanhamento e comparação.",
+            primary: false,
+          },
+        ].map((option, index) => (
+          <Card key={option.type} className="atm-surface atm-lift relative overflow-hidden p-5" style={{ "--stagger-index": index } as React.CSSProperties}>
+            <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-primary/60" />
+            <div className="flex items-start gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                <FileText aria-hidden className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-semibold">{option.title}</h2>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{option.text}</p>
+              </div>
+            </div>
+            <Button
+              className="mt-5 w-full sm:w-auto"
+              variant={option.primary ? "default" : "outline"}
+              onClick={() => generate(option.type)}
+              loading={loading === option.type}
+            >
+              {loading !== option.type && <FileText aria-hidden />}
+              Gerar {option.type === "WEEKLY" ? "semanal" : "mensal"}
+            </Button>
+          </Card>
+        ))}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[
+          { label: "Relatórios gerados", value: reports.length },
+          { label: "Disponíveis em PDF", value: reports.filter((report) => report.status === "GENERATED").length },
+          { label: "Aguardando", value: reports.filter((report) => report.status === "PENDING").length },
+        ].map((item, index) => (
+          <div key={item.label} className="flex items-center gap-3 rounded-lg border border-border bg-card/70 p-4" style={{ "--stagger-index": index } as React.CSSProperties}>
+            <span className="min-w-0">
+              <span className="block text-xs text-muted-foreground">{item.label}</span>
+              <span className="mt-0.5 block text-xl font-semibold tabular-nums">{item.value}</span>
+            </span>
+          </div>
+        ))}
       </div>
 
       {message && <Alert variant="info" role="status">{message}</Alert>}

@@ -54,6 +54,13 @@ const chain = [
   { icon: CheckCircle2, label: "Aprovação humana" },
 ];
 
+function evidenceLabel(key: string) {
+  return key
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/[_-]/g, " ")
+    .toLowerCase();
+}
+
 export function InsightsPanel({
   insights,
   campaigns,
@@ -126,16 +133,22 @@ export function InsightsPanel({
       )}
       <Alert variant="info">
         {mode === "llm"
-          ? `Modelo Gemini gratuito (cotas do nível free) com validação dos números de evidência.`
+          ? `Gemini grátis (nível Free), especializado em tráfego pago, com validação dos números de evidência.`
           : "Modo determinístico: regras explícitas sobre as métricas. Configure GEMINI_API_KEY para ativar o modelo gratuito."}
       </Alert>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Analisar campanhas</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Escolha uma campanha ou analise o conjunto completo. Cada análise fica salva no histórico.
-          </p>
+      <Card className="atm-surface relative overflow-hidden">
+        <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-success to-transparent" />
+        <CardHeader className="flex-row flex-wrap items-start justify-between gap-4">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles aria-hidden className="size-4 text-primary" /> Analisar campanhas
+            </CardTitle>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+              Escolha uma campanha ou analise o conjunto completo. Cada análise fica salva no histórico.
+            </p>
+          </div>
+          <Badge variant="outline">{campaigns.length} campanha(s)</Badge>
         </CardHeader>
         <CardContent className="flex flex-wrap items-end gap-3">
           <div className="min-w-56 flex-1 space-y-1.5">
@@ -163,26 +176,33 @@ export function InsightsPanel({
 
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { label: "Insights salvos", value: insights.length },
-          { label: "Alta severidade", value: high },
-          { label: "Modo de análise", value: mode === "llm" ? "Gemini" : "Regras" },
+          { label: "Insights salvos", value: insights.length, icon: Bot },
+          { label: "Alta severidade", value: high, icon: Sparkles },
+          { label: "Modo de análise", value: mode === "llm" ? "Gemini" : "Regras", icon: ClipboardList },
         ].map((item, index) => (
-          <Card key={item.label} className="atm-stagger p-4" style={{ "--stagger-index": index } as React.CSSProperties}>
-            <p className="text-xs text-muted-foreground">{item.label}</p>
-            <p className="mt-1 text-xl font-semibold tabular-nums">{item.value}</p>
+          <Card key={item.label} className="atm-surface atm-lift flex items-center gap-4 p-4" style={{ "--stagger-index": index } as React.CSSProperties}>
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+              <item.icon aria-hidden className="size-4" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-xs text-muted-foreground">{item.label}</span>
+              <span className="mt-1 block text-xl font-semibold tabular-nums">{item.value}</span>
+            </span>
           </Card>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-3 rounded-xl border border-border bg-card/70 px-4 py-3 text-xs text-muted-foreground">
         {chain.map((step, index) => (
-          <span key={step.label} className="flex items-center gap-2">
-            {index > 0 && <span aria-hidden className="text-border-strong">→</span>}
-            <step.icon aria-hidden className="size-3.5 text-primary" />
-            {step.label}
-          </span>
+          <li key={step.label} className="flex items-center gap-2">
+            {index > 0 && <span aria-hidden className="mx-1 text-border-strong">→</span>}
+            <span className="flex size-6 items-center justify-center rounded-full bg-primary-soft text-primary">
+              <step.icon aria-hidden className="size-3.5" />
+            </span>
+            <span className="font-medium text-foreground">{step.label}</span>
+          </li>
         ))}
-      </div>
+      </ol>
 
       {insights.length === 0 ? (
         <EmptyState
@@ -201,22 +221,29 @@ export function InsightsPanel({
               ? insight.evidenceJson as Record<string, unknown>
               : {};
             return (
-              <Card key={insight.id} className="atm-stagger flex flex-col transition-shadow duration-200 hover:shadow-md" style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
-                <CardHeader>
+              <Card key={insight.id} className="atm-stagger atm-surface relative flex flex-col overflow-hidden transition-shadow duration-200 hover:shadow-md" style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
+                <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${
+                  insight.severity === "HIGH" || insight.severity === "CRITICAL"
+                    ? "bg-destructive"
+                    : insight.severity === "MEDIUM"
+                      ? "bg-warning"
+                      : "bg-success"
+                }`} />
+                <CardHeader className="pl-7">
                   <div className="flex flex-wrap gap-2">
                     <Badge variant={severityVariant[insight.severity as keyof typeof severityVariant] ?? "default"}>{insight.severity}</Badge>
                     <Badge variant="outline">{typeLabel[insight.type] ?? insight.type}</Badge>
                     {insight.campaignLabel && <Badge variant="primary">{insight.campaignLabel}</Badge>}
                   </div>
-                  <CardTitle className="mt-2">{insight.title}</CardTitle>
+                  <CardTitle className="mt-3 leading-snug">{insight.title}</CardTitle>
                 </CardHeader>
-                <CardContent className="flex flex-1 flex-col gap-4">
+                <CardContent className="flex flex-1 flex-col gap-4 pl-7">
                   <p className="text-sm leading-relaxed text-muted-foreground">{insight.description}</p>
-                  <dl className="grid grid-cols-2 gap-2 rounded-sm bg-muted/60 p-3 text-xs">
+                  <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-md border border-border/70 bg-muted/60 p-3 text-xs">
                     {Object.entries(evidence).slice(0, 6).map(([key, value]) => (
                       <div key={key} className="min-w-0">
-                        <dt className="truncate text-muted-foreground" title={key}>{key}</dt>
-                        <dd className="truncate font-medium tabular-nums" title={String(value)}>{String(value)}</dd>
+                        <dt className="truncate capitalize text-muted-foreground" title={key}>{evidenceLabel(key)}</dt>
+                        <dd className="truncate font-semibold tabular-nums" title={String(value)}>{String(value)}</dd>
                       </div>
                     ))}
                   </dl>

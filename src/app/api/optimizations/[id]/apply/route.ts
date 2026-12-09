@@ -15,7 +15,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const result = await applyProposal(tenant.organizationId, id, tenant.userId);
   if (result.error) {
-    const status = result.error.includes("desabilitada") || result.error.includes("permissão") ? 403 : 400;
+    const status =
+      result.error.includes("desabilitada") ||
+      result.error.includes("permissão") ||
+      result.error.includes("Premium")
+        ? 403
+        : 400;
     return NextResponse.json({ error: result.error }, { status });
   }
   return NextResponse.json({ status: result.status });

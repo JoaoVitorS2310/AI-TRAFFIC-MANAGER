@@ -15,9 +15,13 @@ export function isClientFeedback(message: string) {
   return QUALITY_SIGNALS.some((signal) => normalized.includes(signal));
 }
 
-export async function listConversations(organizationId: string, userId: string) {
+export async function listConversations(organizationId: string, userId: string, since?: Date) {
   return prisma.chatConversation.findMany({
-    where: { organizationId, userId },
+    where: {
+      organizationId,
+      userId,
+      ...(since ? { updatedAt: { gte: since } } : {}),
+    },
     orderBy: { updatedAt: "desc" },
     select: { id: true, title: true, updatedAt: true },
     take: 30,

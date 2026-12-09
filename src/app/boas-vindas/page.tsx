@@ -10,8 +10,15 @@ import { PageTransition } from "@/components/ui/page-transition";
 
 export const metadata = { title: "Configurar conta" };
 
-export default async function WelcomePage() {
-  const session = await auth.api.getSession({ headers: await headers() });
+export default async function WelcomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ checkout?: string }>;
+}) {
+  const [session, query] = await Promise.all([
+    auth.api.getSession({ headers: await headers() }),
+    searchParams,
+  ]);
   if (!session) redirect("/login");
 
   const organizationId = session.session.activeOrganizationId;
@@ -26,7 +33,8 @@ export default async function WelcomePage() {
     : null;
 
   const organizationReady = Boolean(membership);
-  const initialStep = !organizationReady ? 0 : profile ? 2 : 1;
+  const paid = query.checkout === "success";
+  const initialStep = !organizationReady ? 0 : profile ? 2 : paid ? 2 : 1;
 
   return (
     <PageTransition>
@@ -44,11 +52,22 @@ export default async function WelcomePage() {
                 {organizationReady ? `Configure ${membership?.organization.name ?? "sua organização"}` : "Vamos configurar sua conta"}
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                Organização, limites e contexto de negócio. Suas respostas alimentam a IA — e nada é
-                cobrado sem um gateway configurado.
+                Organização, assinatura mensal via Stripe e contexto de negócio. Suas respostas
+                alimentam a IA com informações do seu negócio.
               </p>
             </div>
           </div>
+          {paid && (
+            <div className="mb-5 rounded-lg border border-success/30 bg-success-soft p-4 text-sm text-success">
+              Pagamento confirmado. A assinatura será atualizada assim que o Stripe confirmar o evento;
+              você já pode concluir o perfil da empresa.
+            </div>
+          )}
+          {query.checkout === "cancel" && (
+            <div className="mb-5 rounded-lg border border-warning/30 bg-warning-soft p-4 text-sm text-warning">
+              Checkout cancelado. Nenhuma cobrança foi feita — escolha um plano quando quiser.
+            </div>
+          )}
           <Card className="shadow-md">
             <CardContent className="p-6 pt-6">
               <OnboardingFlow initialStep={initialStep} organizationReady={organizationReady} />

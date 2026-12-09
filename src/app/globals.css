@@ -526,6 +526,75 @@
   box-shadow: var(--atm-shadow-md);
 }
 
+/* Camada visual dos módulos: superfície com luz própria e ritmo editorial. */
+.atm-fade-in {
+  animation: atm-fade-in 240ms var(--ease-out) both;
+}
+
+.atm-surface {
+  background-image: linear-gradient(
+    155deg,
+    color-mix(in oklch, var(--primary) 7%, var(--card)) 0%,
+    var(--card) 46%
+  );
+}
+
+.atm-ambient {
+  position: relative;
+  isolation: isolate;
+}
+.atm-ambient::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22rem;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 100% at 12% 0%, color-mix(in oklch, var(--primary) 12%, transparent), transparent 70%),
+    radial-gradient(48% 90% at 92% 8%, color-mix(in oklch, var(--success) 9%, transparent), transparent 72%);
+}
+
+@keyframes atm-rail-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.atm-rail {
+  transform-origin: top;
+  animation: atm-rail-grow 260ms var(--ease-out) both;
+}
+
+@keyframes atm-count-in {
+  from { opacity: 0; transform: translateY(8px); filter: blur(2px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.atm-count-in {
+  animation: atm-count-in 280ms var(--ease-out) both;
+  animation-delay: calc(var(--stagger-index, 0) * 60ms);
+}
+
+.atm-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.atm-section-heading::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(to right, var(--border), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atm-fade-in,
+  .atm-rail,
+  .atm-count-in {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .atm-state-in,
   .dash-kpi,

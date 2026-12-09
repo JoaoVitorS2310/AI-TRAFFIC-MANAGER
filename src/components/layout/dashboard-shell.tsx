@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
+  ArrowLeft,
   BarChart3,
   ChevronsLeft,
   ChevronsRight,
+  Command,
   Menu,
   Search,
   X,
@@ -20,6 +22,15 @@ import { ThemeToggle } from "./theme-toggle";
 import { cn } from "@/lib/utils";
 
 type OrganizationOption = { id: string; name: string };
+
+function BrandMark({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary text-primary-foreground shadow-md">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-foreground/10" />
+      <BarChart3 aria-hidden className={cn("relative", compact ? "size-4" : "size-[18px]")} />
+    </span>
+  );
+}
 
 export function DashboardShell({
   children,
@@ -37,6 +48,7 @@ export function DashboardShell({
   organizations: OrganizationOption[];
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -55,6 +67,10 @@ export function DashboardShell({
         event.preventDefault();
         setSearchOpen(true);
       }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -66,48 +82,67 @@ export function DashboardShell({
     return term ? items.filter((item) => item.label.toLowerCase().includes(term)) : items;
   }, [query]);
 
+  const currentLabel =
+    navGroups.flatMap((group) => group.items).find((item) => pathname === item.href)?.label ??
+    "Painel";
+
   return (
     <div className="flex min-h-screen bg-background">
       {/* Sidebar desktop */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-sidebar p-4 text-sidebar-foreground transition-all duration-200 lg:flex",
+          "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-sidebar p-4 text-sidebar-foreground transition-[width] duration-200 lg:flex",
           collapsed ? "w-16" : "w-64",
         )}
       >
-        <div className={cn("mb-8 flex items-center", collapsed ? "justify-center" : "justify-between px-2")}>
+        <div className={cn("mb-8 flex items-center", collapsed ? "justify-center" : "justify-between px-1")}>
           <Link
             href="/dashboard"
             transitionTypes={["nav-forward"]}
             aria-label="AI Traffic Manager — visão geral"
-            className="flex items-center gap-2 font-semibold tracking-tight"
+            className="flex items-center gap-3 font-semibold tracking-tight"
           >
-            <span className="flex size-8 items-center justify-center rounded-sm bg-primary text-primary-foreground">
-              <BarChart3 aria-hidden className="size-4" />
-            </span>
-            {!collapsed && <span className="truncate text-sm">AI Traffic Manager</span>}
+            <BrandMark />
+            {!collapsed && (
+              <span className="min-w-0">
+                <span className="block truncate text-sm">AI Traffic Manager</span>
+                <span className="block text-[10px] font-normal uppercase tracking-[0.16em] text-muted-foreground">
+                  Paid traffic OS
+                </span>
+              </span>
+            )}
           </Link>
         </div>
         <SidebarNav collapsed={collapsed} />
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setCollapsed((value) => !value)}
-          aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
-          className="mt-2 w-full"
-        >
-          {collapsed ? <ChevronsRight aria-hidden /> : <ChevronsLeft aria-hidden />}
-        </Button>
+        <div className="mt-4 space-y-2 border-t border-border pt-4">
+          {!collapsed && (
+            <div className="rounded-lg border border-border bg-card/70 p-3">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Organização</p>
+              <p className="mt-1 truncate text-xs font-medium" title={organizationName}>{organizationName}</p>
+              <p className="mt-0.5 text-[11px] capitalize text-muted-foreground">{role}</p>
+            </div>
+          )}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setCollapsed((value) => !value)}
+            aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+            className="w-full"
+          >
+            {collapsed ? <ChevronsRight aria-hidden /> : <ChevronsLeft aria-hidden />}
+          </Button>
+        </div>
       </aside>
 
       {/* Drawer mobile */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-[var(--z-overlay)] bg-foreground/40 backdrop-blur-sm lg:hidden"
-          onClick={() => setMobileOpen(false)}
-          aria-hidden
-        />
-      )}
+      <div
+        className={cn(
+          "fixed inset-0 z-[var(--z-overlay)] bg-foreground/40 backdrop-blur-sm transition-opacity duration-200 lg:hidden",
+          mobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+        onClick={() => setMobileOpen(false)}
+        aria-hidden
+      />
       <aside
         role="dialog"
         aria-modal={mobileOpen}
@@ -118,10 +153,8 @@ export function DashboardShell({
         )}
       >
         <div className="mb-8 flex items-center justify-between">
-          <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 font-semibold">
-            <span className="flex size-8 items-center justify-center rounded-sm bg-primary text-primary-foreground">
-              <BarChart3 aria-hidden className="size-4" />
-            </span>
+          <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 font-semibold">
+            <BrandMark />
             AI Traffic Manager
           </Link>
           <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} aria-label="Fechar menu">
@@ -129,9 +162,10 @@ export function DashboardShell({
           </Button>
         </div>
         <SidebarNav onNavigate={() => setMobileOpen(false)} />
-        <p className="mt-4 border-t border-border pt-4 text-xs text-muted-foreground">
-          {organizationName} · {role}
-        </p>
+        <div className="mt-4 flex items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+          <span className="truncate" title={organizationName}>{organizationName}</span>
+          <span className="shrink-0 capitalize">{role}</span>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -149,17 +183,34 @@ export function DashboardShell({
             <Menu aria-hidden />
           </Button>
 
+          <div className="hidden min-w-0 flex-col lg:flex">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Área de trabalho</span>
+            <span className="truncate text-sm font-medium">{currentLabel}</span>
+          </div>
+
           <button
             onClick={() => setSearchOpen(true)}
-            className="hidden h-9 w-full max-w-xs items-center gap-2 rounded-sm border border-input bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-border-strong sm:flex"
+            className="ml-auto hidden h-9 w-full max-w-xs items-center gap-2 rounded-md border border-input bg-card px-3 text-sm text-muted-foreground shadow-sm transition-all hover:border-border-strong hover:shadow-md lg:flex"
             aria-label="Buscar página (atalho /)"
           >
             <Search aria-hidden className="size-4" />
             <span className="truncate">Buscar página...</span>
-            <kbd className="ml-auto rounded-xs border border-border px-1.5 py-0.5 text-[10px] font-medium">/</kbd>
+            <span className="ml-auto flex items-center gap-0.5 rounded-xs border border-border px-1.5 py-0.5 text-[10px] font-medium">
+              <Command aria-hidden className="size-2.5" /> K
+            </span>
           </button>
 
-          <div className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="ml-auto lg:hidden"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Buscar página"
+          >
+            <Search aria-hidden />
+          </Button>
+
+          <div className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
             <OrgSwitcher organizations={organizations} activeId={organizationId} />
             <span className="hidden max-w-40 truncate xl:inline">{userEmail}</span>
             <ThemeToggle />
@@ -177,7 +228,7 @@ export function DashboardShell({
               role="dialog"
               aria-modal="true"
               aria-label="Busca de páginas"
-              className="w-full max-w-lg overflow-hidden rounded-lg border border-border bg-popover shadow-lg"
+              className="atm-state-in w-full max-w-lg overflow-hidden rounded-xl border border-border bg-popover shadow-lg"
               onClick={(event) => event.stopPropagation()}
             >
               <div className="flex items-center gap-2 border-b border-border p-3">
@@ -211,19 +262,25 @@ export function DashboardShell({
                       href={item.href}
                       transitionTypes={["nav-forward"]}
                       onClick={() => { setSearchOpen(false); setQuery(""); }}
-                      className="flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm transition-colors hover:bg-accent"
+                      className="group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-accent"
                     >
-                      <item.icon aria-hidden className="size-4 text-muted-foreground" />
-                      {item.label}
+                      <span className="flex size-8 items-center justify-center rounded-sm bg-primary-soft text-primary">
+                        <item.icon aria-hidden className="size-4" />
+                      </span>
+                      <span className="font-medium">{item.label}</span>
+                      <ArrowLeft aria-hidden className="ml-auto size-3.5 rotate-180 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                     </Link>
                   </li>
                 ))}
               </ul>
+              <p className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
+                Enter para abrir · Esc para fechar
+              </p>
             </div>
           </div>
         )}
 
-        <main className="atm-animate-in mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="atm-ambient atm-fade-in mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>

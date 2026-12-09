@@ -307,6 +307,11 @@ export async function applyProposal(organizationId: string, proposalId: string, 
     return { error: "Execução desabilitada. Habilite OPTIMIZATION_EXECUTION_ENABLED após aprovar ads_management na Meta." } as const;
   }
 
+  const limits = await planLimits(organizationId);
+  if (!limits.allowAutoExecution) {
+    return { error: "Execução de otimizações disponível apenas no plano Premium" } as const;
+  }
+
   const executable = (proposal.proposedValueJson as { executable?: boolean })?.executable !== false;
   if (!executable) {
     await prisma.optimizationProposal.update({

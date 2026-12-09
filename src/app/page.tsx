@@ -16,7 +16,7 @@ import { getDemoDashboardData, DEMO_LABEL } from "@/lib/demo/dashboard";
 import { formatCents, formatNumber, formatPercent } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PLANS } from "@/lib/plans/catalog";
+import { PLANS, PREMIUM_FEATURES } from "@/lib/plans/catalog";
 import { PageTransition } from "@/components/ui/page-transition";
 
 const steps = [
@@ -91,7 +91,7 @@ const faqs = [
   },
   {
     q: "Quanto custa?",
-    a: "Os preços ainda não foram definidos pelo proprietário do produto. Os planos existem com limites diferentes, mas nenhum valor é publicado ou cobrado até a configuração de um gateway de pagamento.",
+    a: "Os planos são assinaturas mensais de R$ 49,99 (Básico), R$ 79,99 (Profissional) e R$ 139,99 (Premium), cobradas pelo Stripe em BRL. O Premium inclui execução de otimizações aprovadas, relatórios sem cota mensal e histórico de conversas ilimitado.",
   },
 ];
 
@@ -164,6 +164,9 @@ export default function HomePage() {
     { label: "Contas de anúncios", get: (plan: (typeof PLANS)[number]) => String(plan.limits.maxAdAccounts) },
     { label: "Usuários na equipe", get: (plan: (typeof PLANS)[number]) => String(plan.limits.maxUsers) },
     { label: "Propostas de otimização por mês", get: (plan: (typeof PLANS)[number]) => String(plan.limits.maxProposalsPerMonth) },
+    { label: "Relatórios por mês", get: (plan: (typeof PLANS)[number]) => plan.limits.maxReportsPerMonth === null ? "Ilimitados" : String(plan.limits.maxReportsPerMonth) },
+    { label: "Histórico de conversas", get: (plan: (typeof PLANS)[number]) => plan.limits.chatHistoryRetentionDays === null ? "Ilimitado" : `${plan.limits.chatHistoryRetentionDays} dias` },
+    { label: "Execução de otimizações aprovadas", get: (plan: (typeof PLANS)[number]) => plan.limits.allowAutoExecution ? "Sim" : "Não" },
     { label: "Ajuste de orçamento por alteração", get: (plan: (typeof PLANS)[number]) => `${plan.limits.maxBudgetChangePct}%` },
   ];
 
@@ -248,7 +251,7 @@ export default function HomePage() {
 
               <p className="mt-6 flex items-start gap-2 text-sm text-muted-foreground">
                 <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
-                Sem preços publicados. Condições comerciais são definidas pelo proprietário.
+                Assinaturas mensais em BRL via Stripe · planos a partir de R$ 49,99.
               </p>
             </div>
 
@@ -440,7 +443,7 @@ export default function HomePage() {
                   de orçamento. O Profissional é o mais recomendado pelos limites que oferece.
                 </p>
               </div>
-              <Badge variant="outline" className="w-fit">Preço a definir pelo proprietário</Badge>
+              <Badge variant="primary" className="w-fit">Cobrança mensal via Stripe</Badge>
             </div>
 
             <div className="mt-10 overflow-x-auto rounded-lg border border-border bg-card">
@@ -478,10 +481,24 @@ export default function HomePage() {
                 </tbody>
               </table>
             </div>
+            <div className="mt-8 grid gap-4 rounded-lg border border-primary/25 bg-primary-soft p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-lg font-semibold">Exclusivo do Premium · R$ 139,99/mês</h3>
+                <Badge variant="primary">Só no Premium</Badge>
+              </div>
+              <ul className="grid gap-3 sm:grid-cols-3">
+                {PREMIUM_FEATURES.map((feature) => (
+                  <li key={feature.key} className="rounded-md border border-primary/20 bg-card/70 p-4">
+                    <p className="text-sm font-semibold">{feature.label}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{feature.description}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <p className="mt-5 max-w-3xl text-xs leading-relaxed text-muted-foreground">
-              Não publicamos preços, descontos, garantias ou alegação de “plano mais vendido”: não há
-              dados comerciais reais definidos. Os limites acima são os mesmos aplicados pelo
-              produto.
+              Valores em reais, por mês, cobrados pelo Stripe. Não anunciamos descontos, garantias ou
+              alegação de “plano mais vendido”. A execução de otimizações continua exigindo aprovação
+              humana e configuração explícita da integração com a Meta.
             </p>
           </section>
 

@@ -1,4 +1,4 @@
-import { Bot } from "lucide-react";
+import { Bot, MessageSquareText } from "lucide-react";
 import { requireTenant } from "@/server/auth/tenant";
 import { listInsights } from "@/server/ai/insights-store";
 import { getAnalyticsContext } from "@/server/services/metrics";
@@ -7,6 +7,8 @@ import { prisma } from "@/server/db/prisma";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageTransition } from "@/components/ui/page-transition";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import { InsightsPanel, type InsightView } from "@/components/ai/insights-panel";
 
 export const metadata = { title: "Insights da IA" };
@@ -54,6 +56,13 @@ export default async function AiPage() {
           description="Escolha uma campanha, salve a análise e transforme descobertas em conversa ou proposta de otimização."
           breadcrumb={[{ label: "Painel" }, { label: "Inteligência" }, { label: "Insights da IA" }]}
           badge={<Badge variant={context.source === "demo" ? "warning" : "success"}>{context.label}</Badge>}
+          actions={
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/chat" transitionTypes={["nav-forward"]}>
+                <MessageSquareText aria-hidden /> Abrir conversas
+              </Link>
+            </Button>
+          }
         />
         <InsightsPanel
           insights={items}

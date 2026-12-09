@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { PLANS, isPlanCode } from "@/lib/plans/catalog";
-import { NotConfiguredGateway } from "@/server/billing/gateway";
+import { PLANS, PREMIUM_FEATURES, isPlanCode } from "@/lib/plans/catalog";
+import { NotConfiguredGateway, getPaymentGateway } from "@/server/billing/gateway";
+
+const checkoutInput = {
+  organizationId: "org",
+  userId: "user",
+  planCode: "PRO" as const,
+  successUrl: "http://localhost:3000/settings",
+  cancelUrl: "http://localhost:3000/settings",
+};
 
 describe("catálogo de planos", () => {
   it("tem Basic, Profissional e Premium", () => {
@@ -9,15 +17,29 @@ describe("catálogo de planos", () => {
     expect(isPlanCode("ENTERPRISE")).toBe(false);
   });
 
-  it("não inventa preços não definidos pelo usuário", () => {
-    expect(PLANS.every((plan) => plan.priceCents === null)).toBe(true);
-    expect(PLANS.every((plan) => plan.priceLabel === "Preço a definir")).toBe(true);
+  it("usa os preços definidos pelo usuário", () => {
+    expect(PLANS.map((plan) => plan.priceCents)).toEqual([4999, 7999, 13999]);
+    expect(PLANS.map((plan) => plan.priceLabel)).toEqual([
+      "R$ 49,99/mês",
+      "R$ 79,99/mês",
+      "R$ 139,99/mês",
+    ]);
   });
 
   it("expõe limites crescentes por plano", () => {
     expect(PLANS[0].limits.maxAdAccounts).toBeLessThan(PLANS[1].limits.maxAdAccounts);
     expect(PLANS[1].limits.maxAdAccounts).toBeLessThan(PLANS[2].limits.maxAdAccounts);
-    expect(PLANS.every((plan) => !plan.limits.allowAutoExecution)).toBe(true);
+    expect(PLANS.map((plan) => plan.limits.allowAutoExecution)).toEqual([false, false, true]);
+    expect(PLANS.map((plan) => plan.limits.maxReportsPerMonth)).toEqual([4, 20, null]);
+    expect(PLANS.map((plan) => plan.limits.chatHistoryRetentionDays)).toEqual([7, 30, null]);
+  });
+
+  it("declara recursos exclusivos do Premium", () => {
+    expect(PREMIUM_FEATURES.map((feature) => feature.key)).toEqual([
+      "AUTO_EXECUTION",
+      "UNLIMITED_REPORTS",
+      "UNLIMITED_HISTORY",
+    ]);
   });
 });
 
@@ -25,13 +47,10 @@ describe("gateway de pagamento", () => {
   it("falha explicitamente enquanto não configurado", async () => {
     const gateway = new NotConfiguredGateway();
     expect(gateway.configured).toBe(false);
-    await expect(
-      gateway.createCheckoutSession({
-        organizationId: "org",
-        planCode: "PRO",
-        successUrl: "http://localhost:3000/settings",
-        cancelUrl: "http://localhost:3000/settings",
-      }),
-    ).rejects.toThrow("não configurado");
+    await expect(gateway.createCheckoutSession(checkoutInput)).rejects.toThrow("não configurado");
+  });
+
+  it("seleciona o gateway not configured sem chave do Stripe", () => {
+    expect(getPaymentGateway().configured).toBe(false);
   });
 });

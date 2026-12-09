@@ -13,9 +13,12 @@ import {
   Bot,
   Check,
   Copy,
+  Images,
   MessageCircle,
   MessageSquarePlus,
+  MousePointerClick,
   Send,
+  ShieldCheck,
   Sparkles,
   Target,
   User,
@@ -56,6 +59,21 @@ const suggestions = [
     icon: Wallet,
     title: "Onde cortar investimento",
     prompt: "Onde estou investindo mais do que deveria?",
+  },
+  {
+    icon: MousePointerClick,
+    title: "CTR e cliques",
+    prompt: "Como está o CTR das minhas campanhas?",
+  },
+  {
+    icon: Images,
+    title: "Criativos",
+    prompt: "Qual criativo tem o melhor custo por lead?",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Aprovação",
+    prompt: "A IA altera minhas campanhas sozinha?",
   },
 ];
 
@@ -273,7 +291,8 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
     textareaRef.current?.focus();
   }
 
-  const modeLabel = mode === "rules" ? "Modo regras" : mode === "llm" ? "Gemini" : "Assistente";
+  const modeLabel =
+    mode === "rules" ? "Regras locais" : mode === "llm" ? "Gemini grátis" : "Assistente";
   const isEmpty = messages.length === 0 && !loading && !loadingHistory;
 
   return (
@@ -448,8 +467,8 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
 
       <p className="text-xs text-muted-foreground">
         {mode === "rules"
-          ? "Modo determinístico: sem credencial de modelo, as respostas usam regras sobre as métricas."
-          : "Respostas geradas por modelo de linguagem com validação de evidências."}{" "}
+          ? "Gemini grátis sem chave configurada: as respostas usam regras sobre as métricas. Configure GEMINI_API_KEY para ativar o modelo gratuito."
+          : "Gemini grátis (nível Free) com validação das evidências. O assistente é especializado em Meta Ads, CPL, CTR, CPC, CPM, criativos e segmentação."}{" "}
         Nenhuma alteração em campanha é executada pelo chat.
       </p>
     </div>

@@ -21,10 +21,10 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("atm-state-in flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <header className={cn("atm-state-in flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
         {breadcrumb && breadcrumb.length > 0 && (
-          <nav aria-label="Navegação estrutural" className="mb-2 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+          <nav aria-label="Navegação estrutural" className="mb-3 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
             {breadcrumb.map((crumb, index) => (
               <span key={`${crumb.label}-${index}`} className="flex items-center gap-1">
                 {index > 0 && <ChevronRight aria-hidden className="size-3" />}
@@ -33,17 +33,18 @@ export function PageHeader({
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span aria-current="page" className="text-foreground">{crumb.label}</span>
+                  <span aria-current="page" className="font-medium text-foreground">{crumb.label}</span>
                 )}
               </span>
             ))}
           </nav>
         )}
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <span aria-hidden className="atm-rail h-8 w-1 shrink-0 rounded-full bg-primary" />
+          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] sm:text-3xl">{title}</h1>
           {badge}
         </div>
-        {description && <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">{description}</p>}
+        {description && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:pl-4">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>

@@ -14,6 +14,9 @@ const serverEnvSchema = z.object({
   META_OAUTH_REDIRECT_URI: z.string().default(""),
   META_WEBHOOK_VERIFY_TOKEN: z.string().default(""),
   TOKEN_ENCRYPTION_KEY: z.string().default(""),
+  // Stripe: cobrança real das assinaturas mensais.
+  STRIPE_SECRET_KEY: z.string().default(""),
+  STRIPE_WEBHOOK_SECRET: z.string().default(""),
   // Provedor de IA. Gemini tem nível gratuito (cotas); OpenAI exige chave paga.
   AI_PROVIDER: z.enum(["google", "openai"]).default("google"),
   GEMINI_API_KEY: z.string().default(""),

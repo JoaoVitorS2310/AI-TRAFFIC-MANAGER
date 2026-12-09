@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getTenantFromRequest } from "@/server/auth/tenant";
+import { getPlanLimits } from "@/lib/plans/limits";
+import { prisma } from "@/server/db/prisma";
 import { checkRateLimit } from "@/server/lib/rate-limit";
 import { filterContextByCampaign, getAnalyticsContext } from "@/server/services/metrics";
 import { generateChatAnswer, type ChatInsightContext } from "@/server/ai/analysis";
@@ -33,8 +35,16 @@ export async function GET(request: Request) {
     return NextResponse.json({ conversation });
   }
 
-  const conversations = await listConversations(tenant.organizationId, tenant.userId);
-  return NextResponse.json({ conversations });
+  const subscription = await prisma.subscription.findUnique({
+    where: { organizationId: tenant.organizationId },
+    select: { planCode: true },
+  });
+  const retentionDays = getPlanLimits(subscription?.planCode).chatHistoryRetentionDays;
+  const since = retentionDays
+    ? new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000)
+    : undefined;
+  const conversations = await listConversations(tenant.organizationId, tenant.userId, since);
+  return NextResponse.json({ conversations, retentionDays });
 }
 
 export async function POST(request: Request) {

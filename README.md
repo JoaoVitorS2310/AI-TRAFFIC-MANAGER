@@ -11,13 +11,13 @@ Consulte [`docs/ROADMAP.md`](docs/ROADMAP.md) e [`docs/ARQUITETURA.md`](docs/ARQ
 ## O que está implementado
 
 - ✅ Autenticação real: cadastro, login, recuperação/reset de senha, organizações, convites, RBAC e isolamento por tenant
-- ✅ Onboarding em três etapas: organização → plano/pagamento (sem cobrança real) → perfil da empresa (ramo, objetivo, cidades, desafio, público, concorrentes e WhatsApp)
+- ✅ Onboarding em três etapas: organização → assinatura via Stripe → perfil da empresa (ramo, objetivo, cidades, desafio, público, concorrentes e WhatsApp)
 - ✅ Dashboard com dados **explicitamente marcados como DEMONSTRAÇÃO**: KPIs, evolução, geografia, campanhas integradas na Visão Geral e ranking de anúncios; tema claro/escuro
 - ✅ IA: insight por campanha salvo com contexto, chat iniciado a partir do insight, propostas vinculadas ao diagnóstico, modo determinístico e Gemini gratuito opcional (com rejeição de números inventados)
 - ✅ Código da integração Meta Ads: OAuth/PKCE, tokens cifrados, sync e webhook — **sem conexão real até você fornecer as credenciais**
 - ✅ Otimizações: propostas da IA, aprovação obrigatória, limites por plano, histórico/audit log e rollback; execução desabilitada por padrão
 - ✅ Relatórios semanais/mensais com snapshot imutável, exportação PDF e endpoint agendável protegido
-- ✅ Planos BASIC/PRO/PREMIUM com limites, assinatura por organização e gateway abstraído (**preços a definir; sem cobrança real**)
+- ✅ Planos BASIC/PRO/PREMIUM com limites e cobrança mensal via Stripe em BRL (R$ 49,99 / R$ 79,99 / R$ 139,99); Premium com execução de otimizações aprovadas, relatórios e histórico ilimitados
 
 ## Ambiente local
 
@@ -48,8 +48,20 @@ Sem SMTP configurado, links de verificação/reset/convite são impressos no con
 
 O provedor padrão é o **Gemini** (`AI_PROVIDER=google`, modelo `gemini-3.5-flash-lite`, que possui
 nível gratuito sujeito a cotas). Crie uma chave em Google AI Studio e preencha `GEMINI_API_KEY` no
-`.env`. Sem chave, o painel diz explicitamente que está em modo determinístico. Para usar OpenAI,
-defina `AI_PROVIDER=openai` e `OPENAI_API_KEY`.
+`.env`. Sem chave, o painel diz explicitamente que está em modo determinístico. O system prompt
+contém um playbook de tráfego pago (Meta Ads, CPL, CTR, CPC, CPM, leads, criativos, segmentação e
+aprovação humana), e a resposta do modelo passa por validação dos números de evidência. Para usar
+OpenAI, defina `AI_PROVIDER=openai` e `OPENAI_API_KEY`.
+
+### Stripe (assinaturas)
+
+Preencha `STRIPE_SECRET_KEY` (teste: `sk_test_...`) e `STRIPE_WEBHOOK_SECRET` (`whsec_...`) no `.env`.
+O checkout é criado em `/api/billing/checkout` com preço em BRL definido no servidor; o evento é
+verificado em `/api/billing/webhook` e atualiza a assinatura somente após confirmação. Registre no
+Stripe a URL `https://SEU_DOMINIO/api/billing/webhook` com os eventos:
+`checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted` e
+`invoice.payment_failed`. O portal de cancelamento fica em `/api/billing/portal`. Sem chave, o
+produto funciona em modo demonstração e a interface avisa que não há cobrança.
 
 ## Scripts
 
@@ -73,8 +85,8 @@ E2E_BASE_URL=http://localhost:3000 npm test
 ## Validação final
 
 - `npm run typecheck`: limpo
-- `npm test`: 55 testes unitários/de integração + 4 smoke E2E passando
-- `npm run build`: 30 rotas, compilação e checagem de tipos OK
+- `npm test`: 60 testes unitários/de integração + 4 smoke E2E passando
+- `npm run build`: rotas compiladas e checagem de tipos OK
 - `npm audit`: 0 vulnerabilidades
 
 ## Pendências externas (não simuladas)
@@ -85,7 +97,7 @@ E2E_BASE_URL=http://localhost:3000 npm test
 | Meta Ads | `META_APP_ID`, `META_APP_SECRET`, `META_OAUTH_REDIRECT_URI`, `TOKEN_ENCRYPTION_KEY` e permissão `ads_management` revisada |
 | IA | `GEMINI_API_KEY` para o nível gratuito do Gemini (recomendado) ou `OPENAI_API_KEY`. Sem chave, modo determinístico explícito |
 | E-mails | `SMTP_HOST`, `SMTP_PORT`, `EMAIL_FROM` (produção falha sem SMTP) |
-| Cobrança | Decisão de preços e credenciais do gateway |
+| Cobrança | `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET` reais + URL do webhook registrada no Stripe |
 | Row Level Security | Isolamento hoje é feito na camada de aplicação; RLS com role dedicada é recomendado antes de escalar |
 
 ## Aviso
