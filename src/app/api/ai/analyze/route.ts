@@ -4,6 +4,7 @@ import { getTenantFromRequest } from "@/server/auth/tenant";
 import { checkRateLimit } from "@/server/lib/rate-limit";
 import { analyzeOrganization } from "@/server/ai/analysis";
 import { saveInsights } from "@/server/ai/insights-store";
+import { checkAiQuota, recordUsage } from "@/server/billing/usage";
 
 const schema = z.object({
   campaignId: z.string().max(80).nullable().optional(),
@@ -25,6 +26,18 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "Dados inválidos" }, { status: 400 });
 
+  const quota = await checkAiQuota(tenant.organizationId);
+  if (!quota.allowed) {
+    return NextResponse.json(
+      {
+        error: `Limite do plano atingido: ${quota.limit} usos de IA por mês. Faça upgrade para continuar.`,
+        used: quota.used,
+        limit: quota.limit,
+      },
+      { status: 403 },
+    );
+  }
+
   try {
     const result = await analyzeOrganization(tenant.organizationId, {
       campaignId: parsed.data.campaignId,
@@ -35,6 +48,12 @@ export async function POST(request: Request) {
       campaignName: result.campaignName,
       source: result.source,
       label: result.label,
+    });
+    await recordUsage({
+      organizationId: tenant.organizationId,
+      actorUserId: tenant.userId,
+      action: "AI_INSIGHT",
+      entityId: `insight:${saved}:${Date.now()}`,
     });
     return NextResponse.json({ ...result, saved });
   } catch (error) {

@@ -30,8 +30,12 @@ describe("catálogo de planos", () => {
     expect(PLANS[0].limits.maxAdAccounts).toBeLessThan(PLANS[1].limits.maxAdAccounts);
     expect(PLANS[1].limits.maxAdAccounts).toBeLessThan(PLANS[2].limits.maxAdAccounts);
     expect(PLANS.map((plan) => plan.limits.allowAutoExecution)).toEqual([false, false, true]);
-    expect(PLANS.map((plan) => plan.limits.maxReportsPerMonth)).toEqual([4, 20, null]);
+    expect(PLANS.map((plan) => plan.limits.maxReportsPerMonth)).toEqual([2, 10, null]);
     expect(PLANS.map((plan) => plan.limits.chatHistoryRetentionDays)).toEqual([7, 30, null]);
+    expect(PLANS.map((plan) => plan.limits.maxAiRequestsPerMonth)).toEqual([5, 30, null]);
+    expect(PLANS.map((plan) => plan.limits.maxOptimizationExecutionsPerMonth)).toEqual([1, 10, null]);
+    expect(PLANS.map((plan) => plan.limits.maxUsers)).toEqual([1, 10, 50]);
+    expect(PLANS.map((plan) => plan.limits.showAudienceInsights)).toEqual([false, true, true]);
   });
 
   it("declara recursos exclusivos do Premium", () => {

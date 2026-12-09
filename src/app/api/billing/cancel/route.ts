@@ -1,0 +1,53 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { getTenantFromRequest, requirePermission } from "@/server/auth/tenant";
+import { prisma } from "@/server/db/prisma";
+
+const schema = z.object({
+  reason: z.string().trim().min(1).max(120),
+  note: z.string().trim().max(500).nullable().optional(),
+});
+
+export async function POST(request: Request) {
+  const tenant = await getTenantFromRequest(request);
+  if (!tenant) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+
+  try {
+    await requirePermission(tenant.organizationId, tenant.userId, "BILLING_MANAGE");
+  } catch {
+    return NextResponse.json({ error: "Permissão insuficiente" }, { status: 403 });
+  }
+
+  const parsed = schema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Informe o motivo do cancelamento" }, { status: 400 });
+
+  const current = await prisma.subscription.findUnique({ where: { organizationId: tenant.organizationId } });
+  const currentPeriodEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+
+  await prisma.$transaction([
+    prisma.subscription.upsert({
+      where: { organizationId: tenant.organizationId },
+      create: {
+        organizationId: tenant.organizationId,
+        planCode: "BASIC",
+        status: "CANCELED",
+        currentPeriodEnd,
+      },
+      update: { status: "CANCELED", currentPeriodEnd },
+    }),
+    prisma.auditLog.create({
+      data: {
+        organizationId: tenant.organizationId,
+        actorUserId: tenant.userId,
+        action: "SUBSCRIPTION_CANCELED",
+        entityType: "Subscription",
+        entityId: current?.id ?? tenant.organizationId,
+        beforeJson: { status: current?.status ?? null, planCode: current?.planCode ?? null },
+        afterJson: { status: "CANCELED", reason: parsed.data.reason, note: parsed.data.note ?? null, currentPeriodEnd },
+        success: true,
+      },
+    }),
+  ]);
+
+  return NextResponse.json({ ok: true, currentPeriodEnd: currentPeriodEnd.toISOString() });
+}

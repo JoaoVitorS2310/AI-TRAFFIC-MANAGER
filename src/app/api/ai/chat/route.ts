@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getTenantFromRequest } from "@/server/auth/tenant";
 import { getPlanLimits } from "@/lib/plans/limits";
+import { checkAiQuota, recordUsage } from "@/server/billing/usage";
 import { prisma } from "@/server/db/prisma";
 import { checkRateLimit } from "@/server/lib/rate-limit";
 import { filterContextByCampaign, getAnalyticsContext } from "@/server/services/metrics";
@@ -62,6 +63,18 @@ export async function POST(request: Request) {
   const parsed = postSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Mensagem inválida" }, { status: 400 });
 
+  const quota = await checkAiQuota(tenant.organizationId);
+  if (!quota.allowed) {
+    return NextResponse.json(
+      {
+        error: `Limite do plano atingido: ${quota.limit} usos de IA por mês. Faça upgrade para continuar.`,
+        used: quota.used,
+        limit: quota.limit,
+      },
+      { status: 403 },
+    );
+  }
+
   try {
     let conversationId = parsed.data.conversationId;
     if (!conversationId) {
@@ -118,6 +131,12 @@ export async function POST(request: Request) {
       insightId: insight?.id ?? null,
       campaignId: campaignId ?? null,
       insightTypes: drafts.map((item) => item.type),
+    });
+    await recordUsage({
+      organizationId: tenant.organizationId,
+      actorUserId: tenant.userId,
+      action: "AI_CHAT_MESSAGE",
+      entityId: `chat:${conversationId}:${Date.now()}`,
     });
 
     return NextResponse.json({

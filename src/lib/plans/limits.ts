@@ -4,6 +4,10 @@ export type PlanLimits = {
   maxAdAccounts: number;
   maxUsers: number;
   maxProposalsPerMonth: number;
+  /** Execuções de otimização aprovadas por mês; null = sem limite. */
+  maxOptimizationExecutionsPerMonth: number | null;
+  /** Análises/insights e perguntas à IA por mês; null = sem limite. */
+  maxAiRequestsPerMonth: number | null;
   maxBudgetChangePct: number;
   maxDailyBudgetCents: number;
   allowAutoExecution: boolean;
@@ -11,38 +15,49 @@ export type PlanLimits = {
   maxReportsPerMonth: number | null;
   /** Dias de histórico de conversas; null = sem limite (recurso Premium). */
   chatHistoryRetentionDays: number | null;
+  /** Detalhamento de público (gênero/interesses) disponível a partir do Pro. */
+  showAudienceInsights: boolean;
 };
 
 export const PLAN_LIMITS: Record<PlanCode, PlanLimits> = {
   BASIC: {
     maxAdAccounts: 1,
-    maxUsers: 3,
+    maxUsers: 1,
     maxProposalsPerMonth: 20,
+    maxOptimizationExecutionsPerMonth: 1,
+    maxAiRequestsPerMonth: 5,
     maxBudgetChangePct: 20,
     maxDailyBudgetCents: 100_000,
     allowAutoExecution: false,
-    maxReportsPerMonth: 4,
+    maxReportsPerMonth: 2,
     chatHistoryRetentionDays: 7,
+    showAudienceInsights: false,
   },
   PRO: {
     maxAdAccounts: 5,
     maxUsers: 10,
     maxProposalsPerMonth: 200,
+    maxOptimizationExecutionsPerMonth: 10,
+    maxAiRequestsPerMonth: 30,
     maxBudgetChangePct: 35,
     maxDailyBudgetCents: 500_000,
     allowAutoExecution: false,
-    maxReportsPerMonth: 20,
+    maxReportsPerMonth: 10,
     chatHistoryRetentionDays: 30,
+    showAudienceInsights: true,
   },
   PREMIUM: {
     maxAdAccounts: 20,
     maxUsers: 50,
     maxProposalsPerMonth: 1000,
+    maxOptimizationExecutionsPerMonth: null,
+    maxAiRequestsPerMonth: null,
     maxBudgetChangePct: 50,
     maxDailyBudgetCents: 2_000_000,
     allowAutoExecution: true,
     maxReportsPerMonth: null,
     chatHistoryRetentionDays: null,
+    showAudienceInsights: true,
   },
 };
 

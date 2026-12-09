@@ -41,7 +41,8 @@ export default async function ChatPage() {
     features: [
       `${plan.limits.maxAdAccounts} conta(s) de anúncios`,
       `${plan.limits.maxUsers} usuário(s) na equipe`,
-      `${plan.limits.maxProposalsPerMonth} propostas/mês`,
+      plan.limits.maxAiRequestsPerMonth === null ? "IA ilimitada" : `${plan.limits.maxAiRequestsPerMonth} usos de IA/mês`,
+      plan.limits.maxOptimizationExecutionsPerMonth === null ? "Otimizações ilimitadas" : `${plan.limits.maxOptimizationExecutionsPerMonth} otimização(ão)/mês`,
       plan.limits.maxReportsPerMonth === null ? "Relatórios ilimitados" : `${plan.limits.maxReportsPerMonth} relatórios/mês`,
       plan.limits.chatHistoryRetentionDays === null ? "Histórico ilimitado" : `${plan.limits.chatHistoryRetentionDays} dias de histórico`,
       ...(plan.code === "PREMIUM" ? [PREMIUM_FEATURES[0].label] : []),

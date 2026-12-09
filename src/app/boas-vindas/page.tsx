@@ -13,7 +13,7 @@ export const metadata = { title: "Configurar conta" };
 export default async function WelcomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ checkout?: string; plano?: string }>;
+  searchParams: Promise<{ checkout?: string; plano?: string; etapa?: string; nova?: string }>;
 }) {
   const [session, query] = await Promise.all([
     auth.api.getSession({ headers: await headers() }),
@@ -34,7 +34,12 @@ export default async function WelcomePage({
 
   const organizationReady = Boolean(membership);
   const paid = query.checkout === "success";
-  const initialStep = !organizationReady ? 0 : profile ? 2 : paid ? 2 : 1;
+  const requestedStep = Number(query.etapa);
+  const initialStep = query.nova === "1"
+    ? 0
+    : Number.isInteger(requestedStep) && requestedStep >= 0 && requestedStep <= 2
+      ? requestedStep
+      : !organizationReady ? 0 : profile ? 2 : paid ? 2 : 1;
 
   return (
     <PageTransition>

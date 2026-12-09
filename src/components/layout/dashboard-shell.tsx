@@ -11,6 +11,7 @@ import {
   ChevronsRight,
   Command,
   Menu,
+  Plus,
   Search,
   X,
 } from "lucide-react";
@@ -266,6 +267,14 @@ export function DashboardShell({
           </Button>
 
           <div className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
+            <Link
+              href="/boas-vindas?nova=1"
+              transitionTypes={["nav-forward"]}
+              className="hidden items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
+              title="Criar outra organização"
+            >
+              <Plus aria-hidden className="size-3.5" /> Nova organização
+            </Link>
             <OrgSwitcher organizations={organizations} activeId={organizationId} />
             <span className="hidden max-w-40 truncate xl:inline">{userEmail}</span>
             <ThemeToggle />

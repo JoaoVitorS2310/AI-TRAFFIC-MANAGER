@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { slugify } from "@/lib/slugify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
@@ -20,7 +21,9 @@ export function SignupForm({ plan }: { plan?: string }) {
     setError(null);
     setLoading(true);
 
-    const destination = plan ? `/boas-vindas?plano=${encodeURIComponent(plan)}` : "/boas-vindas";
+    const destination = plan
+      ? `/boas-vindas?plano=${encodeURIComponent(plan)}&etapa=1`
+      : "/boas-vindas?etapa=1";
     const result = await authClient.signUp.email({
       name, email, password, callbackURL: destination,
     });
@@ -29,6 +32,17 @@ export function SignupForm({ plan }: { plan?: string }) {
       setLoading(false);
       return;
     }
+
+    // Uma única conta e organização no cadastro; as demais podem ser criadas dentro da plataforma.
+    const organizationName = name.trim() || email.split("@")[0];
+    const created = await authClient.organization.create({
+      name: organizationName,
+      slug: `${slugify(organizationName) || "organizacao"}-${Math.random().toString(36).slice(2, 6)}`,
+    });
+    if (created.data?.id) {
+      await authClient.organization.setActive({ organizationId: created.data.id });
+    }
+
     router.replace(destination);
     router.refresh();
   }
