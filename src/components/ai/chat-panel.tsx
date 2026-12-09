@@ -177,7 +177,7 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
                 <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", message.role === "USER" ? "bg-primary text-primary-foreground" : "bg-accent text-accent-foreground")}>
                   {message.role === "USER" ? <User aria-hidden className="size-4" /> : <Bot aria-hidden className="size-4" />}
                 </span>
-                <div className={cn("max-w-[85%] whitespace-pre-wrap rounded-lg px-4 py-3 text-sm leading-relaxed", message.role === "USER" ? "bg-primary text-primary-foreground" : "bg-muted")}>
+                <div className={cn("atm-state-in max-w-[85%] whitespace-pre-wrap rounded-lg px-4 py-3 text-sm leading-relaxed", message.role === "USER" ? "bg-primary text-primary-foreground" : "bg-muted")}>
                   {message.content}
                 </div>
               </div>

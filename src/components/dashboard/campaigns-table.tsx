@@ -59,7 +59,7 @@ export function CampaignsTable({ campaigns }: { campaigns: DemoCampaign[] }) {
         </thead>
         <tbody className="divide-y divide-border">
           {rows.map((campaign) => (
-            <tr key={campaign.id} className="atm-stagger transition-colors hover:bg-accent/40">
+            <tr key={campaign.id} className="transition-colors hover:bg-accent/40">
               <th scope="row" className="px-5 py-3 text-left font-medium">{campaign.name}</th>
               <td className="px-5 py-3">
                 <StatusPill label={campaign.status === "ACTIVE" ? "Ativa" : "Pausada"} tone={campaign.status === "ACTIVE" ? "success" : "neutral"} />

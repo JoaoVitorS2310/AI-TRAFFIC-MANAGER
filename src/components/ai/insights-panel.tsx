@@ -18,7 +18,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
-import { cn } from "@/lib/utils";
 
 export type InsightView = {
   id: string;
@@ -202,7 +201,7 @@ export function InsightsPanel({
               ? insight.evidenceJson as Record<string, unknown>
               : {};
             return (
-              <Card key={insight.id} className={cn("atm-stagger flex flex-col")} style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
+              <Card key={insight.id} className="atm-stagger flex flex-col transition-shadow duration-200 hover:shadow-md" style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
                 <CardHeader>
                   <div className="flex flex-wrap gap-2">
                     <Badge variant={severityVariant[insight.severity as keyof typeof severityVariant] ?? "default"}>{insight.severity}</Badge>

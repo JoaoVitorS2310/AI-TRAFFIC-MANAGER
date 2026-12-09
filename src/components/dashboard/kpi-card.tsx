@@ -17,6 +17,7 @@ function Sparkline({ values, good }: { values: number[]; good: boolean }) {
   return (
     <svg viewBox="0 0 100 32" preserveAspectRatio="none" className="h-8 w-24" aria-hidden>
       <polyline
+        className="dash-chart-line"
         points={points}
         fill="none"
         stroke={good ? "var(--success)" : "var(--destructive)"}
@@ -50,7 +51,7 @@ export function KpiCard({
   const TrendIcon = variationPct !== undefined && variationPct < 0 ? ArrowDownRight : ArrowUpRight;
 
   return (
-    <Card className="atm-stagger p-5" style={{ "--stagger-index": index } as React.CSSProperties}>
+    <Card className="dash-kpi p-5 transition-shadow duration-200 hover:shadow-md" style={{ "--dash-index": index } as React.CSSProperties}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary">
           <Icon aria-hidden className="size-4" />

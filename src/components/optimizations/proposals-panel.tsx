@@ -143,7 +143,7 @@ export function ProposalsPanel({
             {items.map((proposal, index) => {
               const demo = proposal.reason.startsWith("[DEMONSTRAÇÃO]");
               return (
-                <Card key={proposal.id} className={cn("atm-stagger")} style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
+                <Card key={proposal.id} className="atm-stagger transition-shadow duration-200 hover:shadow-md" style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
                   <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
                     <div>
                       <CardTitle>{actionLabels[proposal.actionType] ?? proposal.actionType}</CardTitle>

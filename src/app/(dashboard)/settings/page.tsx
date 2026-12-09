@@ -56,7 +56,7 @@ export default async function SettingsPage({
           breadcrumb={[{ label: "Painel" }, { label: "Conta" }, { label: "Configurações" }]}
         />
 
-        <Card>
+        <Card className="transition-shadow duration-200 hover:shadow-md">
           <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
             <div className="flex gap-3">
               <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><CreditCard aria-hidden className="size-4" /></span>
@@ -76,7 +76,7 @@ export default async function SettingsPage({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="transition-shadow duration-200 hover:shadow-md">
           <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
             <div className="flex gap-3">
               <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><PlugZap aria-hidden className="size-4" /></span>
@@ -104,7 +104,7 @@ export default async function SettingsPage({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="transition-shadow duration-200 hover:shadow-md">
           <CardHeader className="flex gap-3">
             <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><Users aria-hidden className="size-4" /></span>
             <div>

@@ -21,7 +21,7 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <header className={cn("atm-state-in flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
         {breadcrumb && breadcrumb.length > 0 && (
           <nav aria-label="Navegação estrutural" className="mb-2 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">

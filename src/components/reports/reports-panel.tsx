@@ -78,7 +78,7 @@ export function ReportsPanel({ initialReports }: { initialReports: ReportView[] 
             return (
               <li key={report.id} className="atm-stagger relative" style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
                 <span aria-hidden className="absolute -left-[31px] top-5 size-3 rounded-full border-2 border-primary bg-background" />
-                <Card>
+                <Card className="transition-shadow duration-200 hover:shadow-md">
                   <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
                     <div>
                       <CardTitle>{report.type === "WEEKLY" ? "Relatório semanal" : "Relatório mensal"}</CardTitle>

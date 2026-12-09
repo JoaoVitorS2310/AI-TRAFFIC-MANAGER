@@ -147,7 +147,7 @@ export function OnboardingFlow({
       {error && <Alert variant="destructive" role="alert">{error}</Alert>}
 
       {step === 0 && (
-        <form onSubmit={createOrganization} className="flex flex-col gap-5">
+        <form onSubmit={createOrganization} className="atm-state-in flex flex-col gap-5">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Crie sua organização</h2>
             <p className="mt-1 text-sm text-muted-foreground">Cada organização isola seus dados, equipe e contas de anúncios.</p>
@@ -167,7 +167,7 @@ export function OnboardingFlow({
       )}
 
       {step === 1 && (
-        <div className="flex flex-col gap-5">
+        <div className="atm-state-in flex flex-col gap-5">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Escolha seu plano</h2>
             <p className="mt-1 text-sm text-muted-foreground">Os limites abaixo entram em vigor imediatamente. Nenhum valor é cobrado agora.</p>
@@ -215,7 +215,7 @@ export function OnboardingFlow({
       )}
 
       {step === 2 && (
-        <form onSubmit={finish} className="flex flex-col gap-5">
+        <form onSubmit={finish} className="atm-state-in flex flex-col gap-5">
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Conte sobre o seu negócio</h2>
             <p className="mt-1 text-sm text-muted-foreground">Essas respostas ajudam a IA a adaptar diagnósticos ao seu contexto real.</p>

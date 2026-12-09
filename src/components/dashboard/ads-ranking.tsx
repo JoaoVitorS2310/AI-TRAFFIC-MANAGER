@@ -7,7 +7,7 @@ import type { DemoAd } from "@/lib/demo/dashboard";
 function RankingCard({ title, ads, best }: { title: string; ads: DemoAd[]; best: boolean }) {
   const Icon = best ? ArrowUp : ArrowDown;
   return (
-    <Card className="p-5">
+    <Card className="p-5 transition-shadow duration-200 hover:shadow-md">
       <div className="flex items-center gap-2">
         <span className={best ? "text-success" : "text-destructive"}>
           <Icon aria-hidden className="size-4" />

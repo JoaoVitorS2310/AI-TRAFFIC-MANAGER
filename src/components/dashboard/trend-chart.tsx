@@ -46,7 +46,7 @@ export function TrendChart({ data }: { data: DailyPoint[] }) {
           />
           <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} iconType="circle" iconSize={8} />
           <Area yAxisId="left" type="monotone" dataKey="spendCents" name="Investimento" stroke="var(--primary)" fill="url(#atm-spend-gradient)" strokeWidth={2} />
-          <Line yAxisId="right" type="monotone" dataKey="leads" name="Leads" stroke="var(--success)" strokeWidth={2} dot={false} />
+          <Line yAxisId="right" type="monotone" dataKey="leads" name="Leads" stroke="var(--success)" strokeWidth={2} dot={false} className="dash-chart-line" />
         </ComposedChart>
       </ResponsiveContainer>
     </div>

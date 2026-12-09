@@ -216,6 +216,20 @@
     background: var(--primary-soft);
     color: var(--foreground);
   }
+
+  input,
+  textarea,
+  [contenteditable="true"] {
+    caret-color: var(--primary);
+  }
+
+  a[href] {
+    text-underline-offset: 3px;
+  }
+
+  html {
+    scrollbar-color: var(--border-strong) transparent;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -379,6 +393,99 @@
     clip-path: none !important;
     stroke-dashoffset: 0 !important;
     filter: none !important;
+  }
+}
+
+/* Operate: movimento curto para estado, não coreografia de carga. */
+@keyframes atm-state-in {
+  from { opacity: 0; transform: translateY(5px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes atm-kpi-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes atm-chart-draw {
+  from { stroke-dashoffset: 1200; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes atm-auth-brand {
+  from { opacity: 0; transform: translateX(-14px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes atm-auth-form {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.atm-state-in {
+  animation: atm-state-in 200ms var(--ease-out) both;
+}
+
+.dash-kpi {
+  animation: atm-kpi-in 220ms var(--ease-out) both;
+  animation-delay: calc(var(--dash-index, 0) * 45ms);
+}
+
+.dash-chart-line {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: atm-chart-draw 620ms var(--ease-out) 100ms both;
+}
+
+.auth-brand-in {
+  animation: atm-auth-brand 520ms var(--ease-out) both;
+}
+
+.auth-form-in {
+  animation: atm-auth-form 420ms var(--ease-out) 100ms both;
+}
+
+.auth-form-in form > * {
+  animation: atm-auth-form 320ms var(--ease-out) both;
+}
+.auth-form-in form > *:nth-child(1) { animation-delay: 140ms; }
+.auth-form-in form > *:nth-child(2) { animation-delay: 185ms; }
+.auth-form-in form > *:nth-child(3) { animation-delay: 230ms; }
+.auth-form-in form > *:nth-child(4) { animation-delay: 275ms; }
+.auth-form-in form > *:nth-child(5) { animation-delay: 320ms; }
+.auth-form-in form > *:nth-child(6) { animation-delay: 365ms; }
+.auth-form-in form > *:nth-child(7) { animation-delay: 410ms; }
+.auth-form-in form > *:nth-child(8) { animation-delay: 455ms; }
+.auth-form-in form > *:nth-child(n + 9) { animation-delay: 500ms; }
+
+.auth-field-in {
+  animation: atm-auth-form 320ms var(--ease-out) both;
+  animation-delay: calc(var(--field-index, 0) * 45ms);
+}
+
+.atm-card-surface {
+  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+
+.atm-card-hover:hover .atm-card-surface {
+  transform: translateY(-2px);
+  box-shadow: var(--atm-shadow-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atm-state-in,
+  .dash-kpi,
+  .dash-chart-line,
+  .auth-brand-in,
+  .auth-form-in,
+  .auth-form-in form > *,
+  .auth-field-in,
+  .atm-card-surface {
+    animation: none !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+    filter: none !important;
+    transition: none !important;
   }
 }
 

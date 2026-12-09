@@ -62,7 +62,7 @@ export default async function DashboardPage() {
         </section>
 
         <section className="grid gap-4 lg:grid-cols-3">
-          <Card className="lg:col-span-2">
+          <Card className="transition-shadow duration-200 hover:shadow-md lg:col-span-2">
             <CardHeader>
               <CardTitle>Evolução: investimento e leads</CardTitle>
               <CardDescription>Últimos 30 dias · dois eixos, mesma escala temporal</CardDescription>
@@ -71,7 +71,7 @@ export default async function DashboardPage() {
               <TrendChart data={data.timeseries} />
             </CardContent>
           </Card>
-          <Card>
+          <Card className="transition-shadow duration-200 hover:shadow-md">
             <CardHeader>
               <CardTitle>Distribuição geográfica</CardTitle>
               <CardDescription>Leads por localização</CardDescription>
