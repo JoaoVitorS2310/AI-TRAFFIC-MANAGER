@@ -122,7 +122,7 @@ describe("ciclo de vida das propostas de otimização", () => {
 });
 
 describe("geração sem conta de anúncios", () => {
-  it("retorna motivo amigável em vez de erro 500", async () => {
+  it("não exige conta conectada para existir sem erros", async () => {
     const org = await prisma.organization.create({
       data: { name: "Org Sem Conta", slug: `org-sem-conta-${suffix}` },
       select: { id: true },
@@ -130,7 +130,7 @@ describe("geração sem conta de anúncios", () => {
     try {
       const result = await generateProposalsFromInsights(org.id);
       expect(result.created).toBe(0);
-      expect(result.reason).toContain("Conecte uma conta de anúncios");
+      expect(result.reason ?? null).toBeNull();
     } finally {
       await prisma.organization.delete({ where: { id: org.id } });
     }

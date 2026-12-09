@@ -10,7 +10,6 @@ import {
   MessageSquare,
   Settings,
   SlidersHorizontal,
-  Target,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,10 +21,7 @@ type NavGroup = { label: string; items: NavItem[] };
 export const navGroups: NavGroup[] = [
   {
     label: "Monitoramento",
-    items: [
-      { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
-      { href: "/campaigns", label: "Campanhas", icon: Target },
-    ],
+    items: [{ href: "/dashboard", label: "Visão geral", icon: LayoutDashboard }],
   },
   {
     label: "Inteligência",

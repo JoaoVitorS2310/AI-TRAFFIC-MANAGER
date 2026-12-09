@@ -11,8 +11,9 @@ Consulte [`docs/ROADMAP.md`](docs/ROADMAP.md) e [`docs/ARQUITETURA.md`](docs/ARQ
 ## O que está implementado
 
 - ✅ Autenticação real: cadastro, login, recuperação/reset de senha, organizações, convites, RBAC e isolamento por tenant
-- ✅ Dashboard com dados **explicitamente marcados como DEMONSTRAÇÃO**: KPIs, evolução, geografia, campanhas e ranking de anúncios; tema claro/escuro
-- ✅ IA: insights determinísticos com evidências, refinamento opcional por LLM (com rejeição de números inventados), chat com histórico e feedback
+- ✅ Onboarding em três etapas: organização → plano/pagamento (sem cobrança real) → perfil da empresa (ramo, objetivo, cidades, desafio, público, concorrentes e WhatsApp)
+- ✅ Dashboard com dados **explicitamente marcados como DEMONSTRAÇÃO**: KPIs, evolução, geografia, campanhas integradas na Visão Geral e ranking de anúncios; tema claro/escuro
+- ✅ IA: insight por campanha salvo com contexto, chat iniciado a partir do insight, propostas vinculadas ao diagnóstico, modo determinístico e Gemini gratuito opcional (com rejeição de números inventados)
 - ✅ Código da integração Meta Ads: OAuth/PKCE, tokens cifrados, sync e webhook — **sem conexão real até você fornecer as credenciais**
 - ✅ Otimizações: propostas da IA, aprovação obrigatória, limites por plano, histórico/audit log e rollback; execução desabilitada por padrão
 - ✅ Relatórios semanais/mensais com snapshot imutável, exportação PDF e endpoint agendável protegido
@@ -42,6 +43,13 @@ No login, o botão **Entrar com conta demo** cria/usa a conta local `demo@atm.lo
 
 Sem SMTP configurado, links de verificação/reset/convite são impressos no console **apenas** porque
 `DEV_MAIL_FALLBACK=true` no `.env` local. Nunca habilite isso em produção.
+
+### IA gratuita
+
+O provedor padrão é o **Gemini** (`AI_PROVIDER=google`, modelo `gemini-3.5-flash-lite`, que possui
+nível gratuito sujeito a cotas). Crie uma chave em Google AI Studio e preencha `GEMINI_API_KEY` no
+`.env`. Sem chave, o painel diz explicitamente que está em modo determinístico. Para usar OpenAI,
+defina `AI_PROVIDER=openai` e `OPENAI_API_KEY`.
 
 ## Scripts
 
@@ -75,7 +83,7 @@ E2E_BASE_URL=http://localhost:3000 npm test
 |---|---|
 | PostgreSQL gerenciado | `DATABASE_URL` de produção para `prisma migrate deploy` |
 | Meta Ads | `META_APP_ID`, `META_APP_SECRET`, `META_OAUTH_REDIRECT_URI`, `TOKEN_ENCRYPTION_KEY` e permissão `ads_management` revisada |
-| IA | `OPENAI_API_KEY` (sem ela, modo determinístico explícito) |
+| IA | `GEMINI_API_KEY` para o nível gratuito do Gemini (recomendado) ou `OPENAI_API_KEY`. Sem chave, modo determinístico explícito |
 | E-mails | `SMTP_HOST`, `SMTP_PORT`, `EMAIL_FROM` (produção falha sem SMTP) |
 | Cobrança | Decisão de preços e credenciais do gateway |
 | Row Level Security | Isolamento hoje é feito na camada de aplicação; RLS com role dedicada é recomendado antes de escalar |

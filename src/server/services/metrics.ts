@@ -1,9 +1,13 @@
 import { prisma } from "@/server/db/prisma";
 import { getDemoDashboardData, type DailyPoint, type DemoAd, type DemoCampaign, type DemoGeo } from "@/lib/demo/dashboard";
+import { getCompanyProfile, type CompanyProfileView } from "./company-profile";
 
 export type AnalyticsContext = {
   source: "meta" | "demo";
   label: string;
+  company?: CompanyProfileView | null;
+  selectedCampaignId?: string | null;
+  selectedCampaignName?: string | null;
   period: { start: string; end: string };
   totals: { spendCents: number; leads: number; cplCents: number };
   campaigns: DemoCampaign[];
@@ -34,6 +38,7 @@ export async function getAnalyticsContext(organizationId: string): Promise<Analy
     return {
       source: "demo",
       label: demo.meta.label,
+      company: await getCompanyProfile(organizationId),
       period: demo.period,
       totals: {
         spendCents: demo.current.spendCents,
@@ -102,6 +107,7 @@ export async function getAnalyticsContext(organizationId: string): Promise<Analy
   return {
     source: "meta",
     label: "DADOS REAIS · META ADS",
+    company: await getCompanyProfile(organizationId),
     period: {
       start: sortedDates[0].date.toISOString().slice(0, 10),
       end: sortedDates[sortedDates.length - 1].date.toISOString().slice(0, 10),
@@ -122,10 +128,29 @@ export async function getAnalyticsContext(organizationId: string): Promise<Analy
   };
 }
 
+/** Reduz o contexto a uma campanha escolhida pelo usuário. */
+export function filterContextByCampaign(
+  context: AnalyticsContext,
+  campaignId?: string | null,
+): AnalyticsContext {
+  if (!campaignId) return context;
+  const campaign = context.campaigns.find((item) => item.id === campaignId);
+  return {
+    ...context,
+    selectedCampaignId: campaignId,
+    selectedCampaignName: campaign?.name ?? null,
+    campaigns: campaign ? [campaign] : [],
+    ads: campaign ? context.ads.filter((ad) => ad.campaignName === campaign.name) : [],
+  };
+}
+
 export function contextSummary(context: AnalyticsContext) {
   return {
     source: context.source,
     period: context.period,
+    company: context.company,
+    selectedCampaignId: context.selectedCampaignId ?? null,
+    selectedCampaignName: context.selectedCampaignName ?? null,
     totals: context.totals,
     campaigns: context.campaigns.map(({ id, name, spendCents, leads, cplCents, ctr }) => ({
       id,

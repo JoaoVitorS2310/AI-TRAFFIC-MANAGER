@@ -8,12 +8,12 @@ import {
   LockKeyhole,
   PlugZap,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import { getDemoDashboardData, DEMO_LABEL } from "@/lib/demo/dashboard";
 import { formatCents, formatNumber, formatPercent } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
+import { PLANS } from "@/lib/plans/catalog";
 import { Card } from "@/components/ui/card";
 import { PageTransition } from "@/components/ui/page-transition";
 
@@ -97,11 +97,7 @@ export default function HomePage() {
 
           <section className="grid items-center gap-10 py-14 lg:grid-cols-[1.05fr_1fr] lg:py-20">
             <div className="atm-stagger">
-              <Badge variant="primary" className="atm-stagger-item w-fit">
-                <Sparkles aria-hidden className="size-3" />
-                Gestão de tráfego com IA
-              </Badge>
-              <h1 className="mt-6 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
                 Seu tráfego pago, <span className="text-primary">explicado</span> e otimizado.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
@@ -198,6 +194,63 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
+          </section>
+
+          <section aria-labelledby="planos" className="border-t border-border py-16">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 id="planos" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                  Um plano para cada operação
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                  A diferença entre os planos é de capacidade operacional: contas de anúncios,
+                  usuários, propostas por mês e limite de alteração de orçamento.
+                </p>
+              </div>
+              <Badge variant="outline" className="w-fit">Preço a definir pelo proprietário</Badge>
+            </div>
+
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              {PLANS.map((plan) => {
+                const featured = plan.code === "PRO";
+                return (
+                  <div
+                    key={plan.code}
+                    className={`relative flex flex-col rounded-lg border p-6 ${
+                      featured ? "border-primary bg-primary-soft shadow-md" : "border-border bg-card"
+                    }`}
+                  >
+                    {featured && (
+                      <span className="absolute -top-3 left-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                        Recomendado
+                      </span>
+                    )}
+                    <h3 className="text-lg font-semibold">{plan.name}</h3>
+                    <p className="mt-2 text-sm text-muted-foreground">{plan.description}</p>
+                    <p className="mt-6 text-sm font-semibold">{plan.priceLabel}</p>
+                    <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+                      <li>{plan.limits.maxAdAccounts} conta(s) de anúncios</li>
+                      <li>{plan.limits.maxUsers} usuário(s) na equipe</li>
+                      <li>{plan.limits.maxProposalsPerMonth} propostas de otimização por mês</li>
+                      <li>Ajuste de orçamento até {plan.limits.maxBudgetChangePct}% por alteração</li>
+                    </ul>
+                    <div className="mt-auto pt-6 text-xs text-muted-foreground">
+                      {plan.code === "BASIC"
+                        ? "Para começar com uma operação enxuta."
+                        : plan.code === "PRO"
+                          ? "Para quem já opera várias contas e precisa de histórico."
+                          : "Para agências com equipe e volume alto de contas."}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <p className="mt-6 text-xs text-muted-foreground">
+              Não publicamos preços, descontos, garantias ou claim de “plano mais vendido”: não
+              existem dados comerciais reais definidos. O plano Profissional é apenas o mais
+              recomendado pelos limites que oferece.
+            </p>
           </section>
 
           <section className="my-16 rounded-xl border border-warning/30 bg-warning-soft p-6 sm:p-8">

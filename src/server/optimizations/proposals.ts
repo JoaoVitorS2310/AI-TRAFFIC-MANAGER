@@ -155,7 +155,10 @@ function proposedValues(
 }
 
 /** Converte insights em propostas PENDING. Nada é executado aqui. */
-export async function generateProposalsFromInsights(organizationId: string) {
+export async function generateProposalsFromInsights(
+  organizationId: string,
+  insightId?: string | null,
+) {
   const limits = await planLimits(organizationId);
   const monthStart = new Date();
   monthStart.setUTCDate(1);
@@ -167,16 +170,8 @@ export async function generateProposalsFromInsights(organizationId: string) {
     return { created: 0, reason: "Limite de propostas do plano atingido" };
   }
 
-  const anyAccount = await prisma.adAccount.findFirst({
-    where: { organizationId },
-    select: { id: true },
-  });
-  if (!anyAccount) {
-    return { created: 0, reason: "Conecte uma conta de anúncios antes de gerar propostas" };
-  }
-
   const insights = await prisma.aIInsight.findMany({
-    where: { organizationId, status: "OPEN" },
+    where: { organizationId, status: "OPEN", ...(insightId ? { id: insightId } : {}) },
     orderBy: { createdAt: "desc" },
     take: 20,
   });
@@ -256,8 +251,8 @@ async function findAdAccountId(organizationId: string, insight: InsightDraft) {
     where: { organizationId },
     select: { id: true },
   });
-  if (!account) throw new Error("Conecte uma conta de anúncios antes de gerar propostas");
-  return account.id;
+  // Propostas de demonstração não pertencem a uma conta real.
+  return account?.id ?? null;
 }
 
 export async function decideProposal(

@@ -1,8 +1,9 @@
 import { generateObject, generateText } from "ai";
 import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 import { z } from "zod";
 import { getServerEnv } from "@/lib/env";
-import { contextSummary, getAnalyticsContext, type AnalyticsContext } from "@/server/services/metrics";
+import { contextSummary, filterContextByCampaign, getAnalyticsContext, type AnalyticsContext } from "@/server/services/metrics";
 import { generateInsights, type InsightDraft } from "./insights-engine";
 import { buildChatPrompt, buildRefinePrompt, SYSTEM_PROMPT } from "./prompt";
 
@@ -24,15 +25,27 @@ export type AnalysisResult = {
   label: string;
   summary: string;
   insights: InsightDraft[];
+  campaignId: string | null;
+  campaignName: string | null;
+};
+
+export type AnalysisInput = {
+  campaignId?: string | null;
+  userMessage?: string;
 };
 
 function model() {
   const env = getServerEnv();
-  return openai(env.AI_MODEL || "gpt-4o-mini");
+  return env.AI_PROVIDER === "google"
+    ? google(env.GEMINI_MODEL || "gemini-3.5-flash-lite")
+    : openai(env.AI_MODEL || "gpt-4o-mini");
 }
 
 export function hasLlmCredentials() {
-  return Boolean(getServerEnv().OPENAI_API_KEY);
+  const env = getServerEnv();
+  return env.AI_PROVIDER === "google"
+    ? Boolean(env.GEMINI_API_KEY)
+    : Boolean(env.OPENAI_API_KEY);
 }
 
 function currencyValues(text: string) {
@@ -63,9 +76,11 @@ function buildSummary(context: AnalyticsContext, insights: InsightDraft[]) {
 
 export async function analyzeOrganization(
   organizationId: string,
-  userMessage?: string,
+  input: AnalysisInput | string = {},
 ): Promise<AnalysisResult> {
-  const context = await getAnalyticsContext(organizationId);
+  const options: AnalysisInput = typeof input === "string" ? { userMessage: input } : input;
+  const rawContext = await getAnalyticsContext(organizationId);
+  const context = filterContextByCampaign(rawContext, options.campaignId);
   const drafts = generateInsights(context);
   const summary = buildSummary(context, drafts);
   const base: AnalysisResult = {
@@ -74,6 +89,8 @@ export async function analyzeOrganization(
     label: context.label,
     summary,
     insights: drafts,
+    campaignId: context.selectedCampaignId ?? null,
+    campaignName: context.selectedCampaignName ?? null,
   };
 
   if (!hasLlmCredentials() || drafts.length === 0) return base;
@@ -83,7 +100,7 @@ export async function analyzeOrganization(
       model: model(),
       schema: explanationSchema,
       system: SYSTEM_PROMPT,
-      prompt: buildRefinePrompt(context, drafts, userMessage),
+      prompt: buildRefinePrompt(context, drafts, options.userMessage),
     });
 
     const insights = drafts.map((draft, index) => {
@@ -100,12 +117,21 @@ export async function analyzeOrganization(
   }
 }
 
+export type ChatInsightContext = {
+  title: string;
+  description: string;
+  evidence: Record<string, unknown>;
+  recommendation: string;
+  campaignName?: string | null;
+};
+
 export async function generateChatAnswer(
   context: AnalyticsContext,
   insights: InsightDraft[],
   message: string,
+  insightContext?: ChatInsightContext | null,
 ): Promise<{ answer: string; mode: "llm" | "rules" }> {
-  const deterministic = buildDeterministicAnswer(context, insights, message);
+  const deterministic = buildDeterministicAnswer(context, insights, message, insightContext);
 
   if (!hasLlmCredentials()) {
     return { answer: deterministic, mode: "rules" };
@@ -115,7 +141,7 @@ export async function generateChatAnswer(
     const { text } = await generateText({
       model: model(),
       system: SYSTEM_PROMPT,
-      prompt: buildChatPrompt(context, insights, message),
+      prompt: buildChatPrompt(context, insights, message, insightContext),
     });
     if (!text.trim()) return { answer: deterministic, mode: "rules" };
 
@@ -132,7 +158,12 @@ export async function generateChatAnswer(
   }
 }
 
-function buildDeterministicAnswer(context: AnalyticsContext, insights: InsightDraft[], message: string) {
+function buildDeterministicAnswer(
+  context: AnalyticsContext,
+  insights: InsightDraft[],
+  message: string,
+  insightContext?: ChatInsightContext | null,
+) {
   const origin = context.source === "demo" ? "Os números são de DEMONSTRAÇÃO." : "Os números vêm de métricas persistidas da Meta Ads.";
   const normalizada = message.toLowerCase();
   const sobreQualidade =
@@ -143,6 +174,10 @@ function buildDeterministicAnswer(context: AnalyticsContext, insights: InsightDr
     normalizada.includes("qualidade");
 
   let resposta = `${origin} Analisei ${context.campaigns.length} campanha(s), ${context.totals.leads} leads e CPL de R$ ${(context.totals.cplCents / 100).toFixed(2).replace(".", ",")}.`;
+
+  if (insightContext) {
+    resposta += ` Você está falando do insight "${insightContext.title}"${insightContext.campaignName ? `, da campanha ${insightContext.campaignName}` : ""}. Evidência: ${JSON.stringify(insightContext.evidence)}. Diagnóstico: ${insightContext.description}. Recomendação calculada: ${insightContext.recommendation}.`;
+  }
 
   if (sobreQualidade) {
     resposta +=

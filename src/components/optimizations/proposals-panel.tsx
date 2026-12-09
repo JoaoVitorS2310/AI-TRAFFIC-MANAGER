@@ -50,10 +50,12 @@ export function ProposalsPanel({
   proposals,
   canApprove,
   executionEnabled,
+  insight,
 }: {
   proposals: ProposalView[];
   canApprove: boolean;
   executionEnabled: boolean;
+  insight?: { id: string; title: string } | null;
 }) {
   const router = useRouter();
   const [items, setItems] = useState(proposals);
@@ -61,7 +63,7 @@ export function ProposalsPanel({
   const [message, setMessage] = useState<string | null>(null);
 
   async function refresh() {
-    const response = await fetch("/api/optimizations");
+    const response = await fetch(`/api/optimizations${insight ? `?insightId=${insight.id}` : ""}`);
     if (response.ok) setItems((await response.json()).proposals);
     router.refresh();
   }
@@ -90,7 +92,11 @@ export function ProposalsPanel({
     setLoadingId("generate");
     setMessage(null);
     try {
-      const response = await fetch("/api/optimizations/generate", { method: "POST" });
+      const response = await fetch("/api/optimizations/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ insightId: insight?.id }),
+      });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "Falha ao gerar propostas");
       setMessage(payload.reason ?? `${payload.created} nova(s) proposta(s) gerada(s).`);
@@ -105,6 +111,11 @@ export function ProposalsPanel({
   return (
     <div className="flex flex-col gap-6">
       {message && <Alert variant="info" role="status">{message}</Alert>}
+      {insight && (
+        <Alert variant="info" title={`Propostas do insight: ${insight.title}`}>
+          Gerar propostas a partir deste diagnóstico mantém o vínculo com a análise original.
+        </Alert>
+      )}
       <Alert variant={executionEnabled ? "warning" : "info"} title={executionEnabled ? "Execução habilitada" : "Execução desabilitada"}>
         {executionEnabled
           ? "Ainda exige aprovação e permissão ads_management. Nenhuma alteração acontece sem sua confirmação."

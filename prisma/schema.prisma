@@ -94,6 +94,7 @@ model Organization {
   members          Member[]
   invitations      Invitation[]
   subscription     Subscription?
+  companyProfile   CompanyProfile?
   metaConnections  MetaConnection[]
   adAccounts       AdAccount[]
   campaigns        Campaign[]
@@ -167,6 +168,27 @@ enum SubscriptionStatus {
   ACTIVE
   PAST_DUE
   CANCELED
+}
+
+/** Respostas do onboarding: contexto que a IA usa para adaptar diagnósticos. */
+model CompanyProfile {
+  id                  String   @id @default(cuid())
+  organizationId      String   @unique
+  industry            String
+  objective           String
+  cities              String[]
+  accountCount        String
+  monthlyInvestment   String
+  mainChallenge       String
+  audience            String?
+  competitors         String?
+  whatsappFlow        String?
+  notes               String?
+  completedAt         DateTime?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
 
 // ---------------------------------------------------------------------------
@@ -433,6 +455,7 @@ model AIInsight {
   organizationId    String
   adAccountId       String?
   campaignId        String?
+  contextJson       Json?
   type              InsightType
   severity          Severity
   title             String
@@ -482,7 +505,7 @@ enum InsightStatus {
 model OptimizationProposal {
   id                 String               @id @default(cuid())
   organizationId     String
-  adAccountId        String
+  adAccountId        String?
   insightId          String?
   actionType         OptimizationAction
   targetType         OptimizationTargetType
@@ -503,7 +526,7 @@ model OptimizationProposal {
   failureReason      String?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  adAccount    AdAccount    @relation(fields: [adAccountId], references: [id], onDelete: Cascade)
+  adAccount    AdAccount?   @relation(fields: [adAccountId], references: [id], onDelete: Cascade)
   insight      AIInsight?   @relation(fields: [insightId], references: [id], onDelete: SetNull)
   decidedBy    User?        @relation("ProposalDecidedBy", fields: [decidedByUserId], references: [id], onDelete: SetNull)
   appliedBy    User?        @relation("ProposalAppliedBy", fields: [appliedByUserId], references: [id], onDelete: SetNull)

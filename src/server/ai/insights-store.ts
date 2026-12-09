@@ -2,7 +2,11 @@ import { prisma } from "@/server/db/prisma";
 import type { InsightType, Severity } from "@/generated/prisma/enums";
 import type { InsightDraft } from "./insights-engine";
 
-export async function saveInsights(organizationId: string, insights: InsightDraft[]) {
+export async function saveInsights(
+  organizationId: string,
+  insights: InsightDraft[],
+  context: { campaignId?: string | null; campaignName?: string | null; source?: string; label?: string } = {},
+) {
   if (insights.length === 0) return 0;
 
   // Insights de demo referenciam IDs fictícios; não podem virar FK no banco do usuário.
@@ -23,6 +27,13 @@ export async function saveInsights(organizationId: string, insights: InsightDraf
       evidenceJson: insight.evidence,
       recommendationJson: { text: insight.recommendation },
       campaignId: campaign?.id ?? null,
+      contextJson: {
+        demoCampaignId: insight.campaignId ?? null,
+        campaignId: campaign?.id ?? null,
+        campaignName: context.campaignName ?? null,
+        source: context.source ?? "demo",
+        label: context.label ?? null,
+      },
     });
   }
 
@@ -37,4 +48,8 @@ export async function listInsights(organizationId: string, limit = 30) {
     orderBy: { createdAt: "desc" },
     take: limit,
   });
+}
+
+export async function getInsight(organizationId: string, insightId: string) {
+  return prisma.aIInsight.findFirst({ where: { id: insightId, organizationId } });
 }

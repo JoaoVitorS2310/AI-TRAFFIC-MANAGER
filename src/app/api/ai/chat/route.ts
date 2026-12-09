@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getTenantFromRequest } from "@/server/auth/tenant";
 import { checkRateLimit } from "@/server/lib/rate-limit";
-import { getAnalyticsContext } from "@/server/services/metrics";
-import { generateChatAnswer } from "@/server/ai/analysis";
+import { filterContextByCampaign, getAnalyticsContext } from "@/server/services/metrics";
+import { generateChatAnswer, type ChatInsightContext } from "@/server/ai/analysis";
 import { generateInsights } from "@/server/ai/insights-engine";
+import { getInsight } from "@/server/ai/insights-store";
 import {
   appendMessage,
   createConversation,
@@ -15,6 +16,7 @@ import {
 
 const postSchema = z.object({
   conversationId: z.string().cuid().optional(),
+  insightId: z.string().cuid().optional(),
   message: z.string().trim().min(1).max(2000),
 });
 
@@ -48,9 +50,7 @@ export async function POST(request: Request) {
   }
 
   const parsed = postSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Mensagem inválida" }, { status: 400 });
-  }
+  if (!parsed.success) return NextResponse.json({ error: "Mensagem inválida" }, { status: 400 });
 
   try {
     let conversationId = parsed.data.conversationId;
@@ -63,21 +63,50 @@ export async function POST(request: Request) {
       conversationId = conversation.id;
     } else {
       const existing = await getConversation(tenant.organizationId, conversationId);
-      if (!existing) {
-        return NextResponse.json({ error: "Conversação não encontrada" }, { status: 404 });
-      }
+      if (!existing) return NextResponse.json({ error: "Conversação não encontrada" }, { status: 404 });
     }
 
     await appendMessage(tenant.organizationId, conversationId, "USER", parsed.data.message);
     await recordFeedback(tenant.organizationId, tenant.userId, conversationId, parsed.data.message);
 
-    const context = await getAnalyticsContext(tenant.organizationId);
+    const insight = parsed.data.insightId
+      ? await getInsight(tenant.organizationId, parsed.data.insightId)
+      : null;
+    const insightContextData = insight
+      ? (insight.contextJson as Record<string, unknown> | null) ?? {}
+      : {};
+    const campaignId =
+      typeof insightContextData.demoCampaignId === "string"
+        ? insightContextData.demoCampaignId
+        : insight?.campaignId ?? null;
+
+    const rawContext = await getAnalyticsContext(tenant.organizationId);
+    const context = filterContextByCampaign(rawContext, campaignId);
     const drafts = generateInsights(context);
-    const { answer, mode } = await generateChatAnswer(context, drafts, parsed.data.message);
+
+    const insightContext: ChatInsightContext | null = insight
+      ? {
+          title: insight.title,
+          description: insight.description,
+          evidence: (insight.evidenceJson ?? {}) as Record<string, unknown>,
+          recommendation:
+            insight.recommendationJson && typeof insight.recommendationJson === "object"
+              ? String((insight.recommendationJson as { text?: string }).text ?? "")
+              : "",
+          campaignName:
+            typeof insightContextData.campaignName === "string"
+              ? insightContextData.campaignName
+              : context.selectedCampaignName ?? null,
+        }
+      : null;
+
+    const { answer, mode } = await generateChatAnswer(context, drafts, parsed.data.message, insightContext);
 
     await appendMessage(tenant.organizationId, conversationId, "ASSISTANT", answer, {
       mode,
       source: context.source,
+      insightId: insight?.id ?? null,
+      campaignId: campaignId ?? null,
       insightTypes: drafts.map((item) => item.type),
     });
 
@@ -87,6 +116,8 @@ export async function POST(request: Request) {
       mode,
       source: context.source,
       label: context.label,
+      insightTitle: insight?.title ?? null,
+      campaignName: context.selectedCampaignName ?? null,
     });
   } catch (error) {
     console.error("Falha no chat:", error);

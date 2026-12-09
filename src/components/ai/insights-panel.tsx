@@ -1,4 +1,19 @@
-import { Bot, CheckCircle2, ClipboardList, GitBranch, Lightbulb, Sparkles } from "lucide-react";
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Bot,
+  CheckCircle2,
+  ClipboardList,
+  GitBranch,
+  Lightbulb,
+  MessageSquareText,
+  RefreshCw,
+  SlidersHorizontal,
+  Sparkles,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
@@ -13,6 +28,9 @@ export type InsightView = {
   description: string;
   evidenceJson: unknown;
   recommendationJson: unknown;
+  contextJson: unknown;
+  campaignLabel: string | null;
+  proposalCount: number;
 };
 
 const severityVariant = {
@@ -37,8 +55,68 @@ const chain = [
   { icon: CheckCircle2, label: "Aprovação humana" },
 ];
 
-export function InsightsPanel({ insights, isDemo, mode }: { insights: InsightView[]; isDemo: boolean; mode: "llm" | "rules" }) {
-  const high = insights.filter((item) => item.severity === "HIGH" || item.severity === "CRITICAL").length;
+export function InsightsPanel({
+  insights,
+  campaigns,
+  isDemo,
+  mode,
+}: {
+  insights: InsightView[];
+  campaigns: Array<{ id: string; name: string }>;
+  isDemo: boolean;
+  mode: "llm" | "rules";
+}) {
+  const router = useRouter();
+  const [campaignId, setCampaignId] = useState("");
+  const [loading, setLoading] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const high = useMemo(
+    () => insights.filter((item) => item.severity === "HIGH" || item.severity === "CRITICAL").length,
+    [insights],
+  );
+
+  async function analyze() {
+    setLoading("analyze");
+    setMessage(null);
+    try {
+      const response = await fetch("/api/ai/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ campaignId: campaignId || null }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Falha na análise");
+      setMessage(
+        `${payload.summary} ${payload.saved} insight(s) salvo(s). ${payload.mode === "llm" ? "Explicações refinadas pelo modelo." : "Análise determinística."}`,
+      );
+      router.refresh();
+    } catch (cause) {
+      setMessage(cause instanceof Error ? cause.message : "Não foi possível analisar.");
+    } finally {
+      setLoading(null);
+    }
+  }
+
+  async function generateProposal(insightId: string) {
+    setLoading(insightId);
+    setMessage(null);
+    try {
+      const response = await fetch("/api/optimizations/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ insightId }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Falha ao gerar proposta");
+      setMessage(payload.reason ?? `${payload.created} proposta(s) gerada(s).`);
+      router.refresh();
+    } catch (cause) {
+      setMessage(cause instanceof Error ? cause.message : "Não foi possível gerar a proposta.");
+    } finally {
+      setLoading(null);
+    }
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,15 +127,46 @@ export function InsightsPanel({ insights, isDemo, mode }: { insights: InsightVie
       )}
       <Alert variant="info">
         {mode === "llm"
-          ? "Explicações refinadas por modelo de linguagem, com validação dos números de evidência."
-          : "Modo determinístico: regras explícitas sobre as métricas, sem modelo de linguagem configurado."}
+          ? `Modelo Gemini gratuito (cotas do nível free) com validação dos números de evidência.`
+          : "Modo determinístico: regras explícitas sobre as métricas. Configure GEMINI_API_KEY para ativar o modelo gratuito."}
       </Alert>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Analisar campanhas</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Escolha uma campanha ou analise o conjunto completo. Cada análise fica salva no histórico.
+          </p>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-end gap-3">
+          <div className="min-w-56 flex-1 space-y-1.5">
+            <label htmlFor="campaign-select" className="text-sm font-medium">Campanha</label>
+            <select
+              id="campaign-select"
+              value={campaignId}
+              onChange={(event) => setCampaignId(event.target.value)}
+              className="h-10 w-full rounded-sm border border-input bg-card px-3 text-sm"
+            >
+              <option value="">Todas as campanhas</option>
+              {campaigns.map((campaign) => (
+                <option key={campaign.id} value={campaign.id}>{campaign.name}</option>
+              ))}
+            </select>
+          </div>
+          <Button onClick={analyze} loading={loading === "analyze"}>
+            {loading !== "analyze" && <RefreshCw aria-hidden />}
+            Analisar e salvar
+          </Button>
+        </CardContent>
+      </Card>
+
+      {message && <Alert variant="info" role="status">{message}</Alert>}
 
       <div className="grid gap-3 sm:grid-cols-3">
         {[
           { label: "Insights salvos", value: insights.length },
           { label: "Alta severidade", value: high },
-          { label: "Modo de análise", value: mode === "llm" ? "LLM" : "Regras" },
+          { label: "Modo de análise", value: mode === "llm" ? "Gemini" : "Regras" },
         ].map((item, index) => (
           <Card key={item.label} className="atm-stagger p-4" style={{ "--stagger-index": index } as React.CSSProperties}>
             <p className="text-xs text-muted-foreground">{item.label}</p>
@@ -80,7 +189,7 @@ export function InsightsPanel({ insights, isDemo, mode }: { insights: InsightVie
         <EmptyState
           icon={Bot}
           title="Nenhum insight salvo ainda"
-          description="Clique em “Analisar campanhas” para gerar o primeiro diagnóstico a partir das métricas."
+          description="Escolha uma campanha e clique em “Analisar e salvar” para criar o primeiro diagnóstico."
         />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
@@ -93,11 +202,12 @@ export function InsightsPanel({ insights, isDemo, mode }: { insights: InsightVie
               ? insight.evidenceJson as Record<string, unknown>
               : {};
             return (
-              <Card key={insight.id} className={cn("atm-stagger", "flex flex-col")} style={{ "--stagger-index": index } as React.CSSProperties}>
+              <Card key={insight.id} className={cn("atm-stagger flex flex-col")} style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
                 <CardHeader>
                   <div className="flex flex-wrap gap-2">
                     <Badge variant={severityVariant[insight.severity as keyof typeof severityVariant] ?? "default"}>{insight.severity}</Badge>
                     <Badge variant="outline">{typeLabel[insight.type] ?? insight.type}</Badge>
+                    {insight.campaignLabel && <Badge variant="primary">{insight.campaignLabel}</Badge>}
                   </div>
                   <CardTitle className="mt-2">{insight.title}</CardTitle>
                 </CardHeader>
@@ -112,11 +222,24 @@ export function InsightsPanel({ insights, isDemo, mode }: { insights: InsightVie
                     ))}
                   </dl>
                   {recommendation && (
-                    <p className="mt-auto flex gap-2 border-t border-border pt-4 text-sm">
+                    <p className="flex gap-2 border-t border-border pt-4 text-sm">
                       <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
                       <span>{recommendation}</span>
                     </p>
                   )}
+                  <div className="mt-auto flex flex-wrap gap-2 border-t border-border pt-4">
+                    <Button size="sm" variant="outline" onClick={() => router.push(`/chat?insightId=${insight.id}`)}>
+                      <MessageSquareText aria-hidden /> Conversar com a IA
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => generateProposal(insight.id)} loading={loading === insight.id}>
+                      {loading !== insight.id && <SlidersHorizontal aria-hidden />} Gerar proposta
+                    </Button>
+                    {insight.proposalCount > 0 && (
+                      <Button size="sm" variant="ghost" onClick={() => router.push(`/optimizations?insightId=${insight.id}`)}>
+                        Ver {insight.proposalCount} proposta(s)
+                      </Button>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
             );

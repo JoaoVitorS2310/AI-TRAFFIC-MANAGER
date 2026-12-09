@@ -11,13 +11,22 @@ import { cn } from "@/lib/utils";
 type Conversation = { id: string; title: string; updatedAt: string };
 type Message = { id: string; role: "USER" | "ASSISTANT" | "SYSTEM"; content: string; createdAt: string };
 
+export type ChatInsight = {
+  id: string;
+  title: string;
+  description: string;
+  evidence: Record<string, unknown>;
+  recommendation: string;
+  campaignName: string | null;
+};
+
 const suggestions = [
   "Estou recebendo muitos leads, mas poucas pessoas respondem no WhatsApp.",
   "Qual campanha tem o melhor custo por lead?",
   "Onde estou investindo mais do que deveria?",
 ];
 
-export function ChatPanel() {
+export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -27,6 +36,7 @@ export function ChatPanel() {
   const [source, setSource] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const insightStarted = useRef(false);
 
   const loadConversations = useCallback(async () => {
     const response = await fetch("/api/ai/chat");
@@ -35,6 +45,14 @@ export function ChatPanel() {
 
   useEffect(() => { void loadConversations(); }, [loadConversations]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, loading]);
+
+  useEffect(() => {
+    if (!insight || insightStarted.current) return;
+    insightStarted.current = true;
+    const question = `Analise este insight comigo: "${insight.title}". ${insight.description} O que isso significa para o meu negócio e o que devo fazer agora?`;
+    void send(question);
+    // A análise vem de outro registro; dispara uma única vez por conversa.
+  }, [insight]);
 
   async function selectConversation(id: string) {
     setActiveId(id);
@@ -54,7 +72,11 @@ export function ChatPanel() {
       const response = await fetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ conversationId: activeId ?? undefined, message }),
+        body: JSON.stringify({
+          conversationId: activeId ?? undefined,
+          insightId: insight?.id,
+          message,
+        }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "Falha ao enviar mensagem");
@@ -89,6 +111,12 @@ export function ChatPanel() {
         </Alert>
       )}
       {error && <Alert variant="destructive" role="alert">{error}</Alert>}
+      {insight && (
+        <Alert variant="info" title={`Insight em contexto: ${insight.title}`}>
+          {insight.campaignName ? `Campanha: ${insight.campaignName}. ` : ""}
+          {insight.description}
+        </Alert>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-[240px_1fr]">
         <Card className="flex max-h-[620px] flex-col p-3">

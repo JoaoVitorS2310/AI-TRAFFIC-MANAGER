@@ -1,10 +1,15 @@
+import Link from "next/link";
 import { Coins, Target, Users, Wallet } from "lucide-react";
+import { requireTenant } from "@/server/auth/tenant";
+import { prisma } from "@/server/db/prisma";
 import { getDemoDashboardData, DEMO_LABEL } from "@/lib/demo/dashboard";
 import { formatCents, formatDate, formatNumber } from "@/lib/format";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageTransition } from "@/components/ui/page-transition";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { SectionTitle } from "@/components/ui/section-title";
 import { DemoBanner } from "@/components/dashboard/demo-banner";
 import { KpiCard } from "@/components/dashboard/kpi-card";
@@ -15,7 +20,12 @@ import { AdsRanking } from "@/components/dashboard/ads-ranking";
 
 export const metadata = { title: "Visão geral" };
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const tenant = await requireTenant();
+  const profile = await prisma.companyProfile.findUnique({
+    where: { organizationId: tenant.organizationId },
+    select: { id: true },
+  });
   const data = getDemoDashboardData();
   const leadsSpark = data.timeseries.slice(-14).map((day) => day.leads);
   const spendSpark = data.timeseries.slice(-14).map((day) => day.spendCents);
@@ -30,6 +40,17 @@ export default function DashboardPage() {
           breadcrumb={[{ label: "Painel" }, { label: "Visão geral" }]}
           badge={<Badge variant="warning">{DEMO_LABEL}</Badge>}
         />
+
+        {!profile && (
+          <Alert variant="info" title="Complemente o perfil da sua empresa">
+            <span className="flex flex-wrap items-center gap-3">
+              Respostas sobre ramo, objetivo e cidades ajudam a IA a dar recomendações mais úteis.
+              <Button size="sm" variant="outline" asChild>
+                <Link href="/boas-vindas">Completar agora</Link>
+              </Button>
+            </span>
+          </Alert>
+        )}
 
         <DemoBanner />
 
@@ -61,7 +82,7 @@ export default function DashboardPage() {
           </Card>
         </section>
 
-        <section className="flex flex-col gap-4">
+        <section id="campanhas" className="flex scroll-mt-24 flex-col gap-4">
           <SectionTitle title="Desempenho das campanhas" description={`Clique nos cabeçalhos para ordenar · ${DEMO_LABEL}`} />
           <CampaignsTable campaigns={data.campaigns} />
         </section>

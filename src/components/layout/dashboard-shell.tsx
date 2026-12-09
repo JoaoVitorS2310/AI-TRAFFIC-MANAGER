@@ -77,9 +77,9 @@ export function DashboardShell({
       >
         <div className={cn("mb-8 flex items-center", collapsed ? "justify-center" : "justify-between px-2")}>
           <Link
-            href="/"
-            transitionTypes={["nav-back"]}
-            aria-label="AI Traffic Manager — início"
+            href="/dashboard"
+            transitionTypes={["nav-forward"]}
+            aria-label="AI Traffic Manager — visão geral"
             className="flex items-center gap-2 font-semibold tracking-tight"
           >
             <span className="flex size-8 items-center justify-center rounded-sm bg-primary text-primary-foreground">
@@ -118,7 +118,7 @@ export function DashboardShell({
         )}
       >
         <div className="mb-8 flex items-center justify-between">
-          <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 font-semibold">
+          <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 font-semibold">
             <span className="flex size-8 items-center justify-center rounded-sm bg-primary text-primary-foreground">
               <BarChart3 aria-hidden className="size-4" />
             </span>

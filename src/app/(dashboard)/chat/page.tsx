@@ -1,24 +1,51 @@
 import { MessageSquare } from "lucide-react";
 import { requireTenant } from "@/server/auth/tenant";
+import { getInsight } from "@/server/ai/insights-store";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageTransition } from "@/components/ui/page-transition";
 import { Badge } from "@/components/ui/badge";
-import { ChatPanel } from "@/components/ai/chat-panel";
+import { ChatPanel, type ChatInsight } from "@/components/ai/chat-panel";
 
 export const metadata = { title: "Conversas" };
 
-export default async function ChatPage() {
-  await requireTenant();
+export default async function ChatPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ insightId?: string }>;
+}) {
+  const tenant = await requireTenant();
+  const { insightId } = await searchParams;
+  const insight = insightId ? await getInsight(tenant.organizationId, insightId) : null;
+  const ctx = insight?.contextJson as Record<string, unknown> | null;
+
+  const chatInsight: ChatInsight | null = insight
+    ? {
+        id: insight.id,
+        title: insight.title,
+        description: insight.description,
+        evidence: (insight.evidenceJson ?? {}) as Record<string, unknown>,
+        recommendation:
+          insight.recommendationJson && typeof insight.recommendationJson === "object"
+            ? String((insight.recommendationJson as { text?: string }).text ?? "")
+            : "",
+        campaignName: typeof ctx?.campaignName === "string" ? ctx.campaignName : null,
+      }
+    : null;
+
   return (
     <PageTransition>
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Conversas"
-          description="Conte o que está acontecendo e a IA cruza essa informação com as métricas disponíveis."
+          description={
+            chatInsight
+              ? `Conversa iniciada a partir do insight “${chatInsight.title}”.`
+              : "Conte o que está acontecendo e a IA cruza isso com as métricas salvas."
+          }
           breadcrumb={[{ label: "Painel" }, { label: "Inteligência" }, { label: "Conversas" }]}
           badge={<Badge variant="outline"><MessageSquare aria-hidden className="size-3" /> Histórico salvo</Badge>}
         />
-        <ChatPanel />
+        <ChatPanel insight={chatInsight} />
       </div>
     </PageTransition>
   );

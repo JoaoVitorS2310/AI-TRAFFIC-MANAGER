@@ -9,7 +9,9 @@ REGRAS OBRIGATÓRIAS:
 4. Explique o raciocínio conectando evidência → diagnóstico → recomendação.
 5. NUNCA execute nem afirme ter executado alterações em campanhas. Recomendações são sugestões sujeitas à aprovação humana.
 6. Quando a origem dos dados for "demo", deixe claro que são dados fictícios de demonstração.
-7. Não sugira valores monetários que não estejam no JSON (exceto orientações qualitativas como "aumento gradual").`;
+7. Não sugira valores monetários que não estejam no JSON (exceto orientações qualitativas como "aumento gradual").
+8. Se houver perfil da empresa no JSON, use ramo, objetivo, cidades e desafio para adaptar a recomendação — sem inventar dados que não estejam lá.
+9. Quando uma campanha específica estiver selecionada, analise apenas ela e diga isso explicitamente.`;
 
 export function buildRefinePrompt(
   context: AnalyticsContext,
@@ -42,8 +44,18 @@ export function buildChatPrompt(
   context: AnalyticsContext,
   analysis: InsightDraft[],
   message: string,
+  insightContext?: {
+    title: string;
+    description: string;
+    evidence: Record<string, unknown>;
+    recommendation: string;
+    campaignName?: string | null;
+  } | null,
 ) {
   return `Você recebeu esta mensagem do cliente: "${message}"
+
+${insightContext ? `Insight selecionado pelo usuário:
+${JSON.stringify(insightContext, null, 2)}` : ""}
 
 Métricas disponíveis (JSON):
 ${JSON.stringify(contextSummary(context), null, 2)}

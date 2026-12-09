@@ -46,8 +46,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || loading}
         {...props}
       >
-        {loading && <Loader2 aria-hidden className="animate-spin" />}
-        {children}
+        {loading ? (
+          <>
+            <Loader2 aria-hidden className="animate-spin" />
+            {children}
+          </>
+        ) : (
+          children
+        )}
       </Comp>
     );
   },
