@@ -6,7 +6,8 @@ import { getServerEnv } from "@/lib/env";
 
 export async function POST(request: Request) {
   const env = getServerEnv();
-  if (env.NODE_ENV === "production" || env.DEV_MAIL_FALLBACK !== "true") {
+  // Habilitado explicitamente por DEV_MAIL_FALLBACK=true (demonstrações/endpoint público).
+  if (env.DEV_MAIL_FALLBACK !== "true") {
     return NextResponse.json({ error: "Conta demo indisponível neste ambiente" }, { status: 403 });
   }
 

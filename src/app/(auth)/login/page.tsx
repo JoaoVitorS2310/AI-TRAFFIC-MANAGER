@@ -11,7 +11,7 @@ export default async function LoginPage({
   const [{ callbackUrl }, env] = await Promise.all([searchParams, Promise.resolve(getServerEnv())]);
   const safeCallback =
     callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/dashboard";
-  const demoAvailable = env.NODE_ENV !== "production" && env.DEV_MAIL_FALLBACK === "true";
+  const demoAvailable = env.DEV_MAIL_FALLBACK === "true";
 
   return <LoginSso callbackUrl={safeCallback} demoAvailable={demoAvailable} />;
 }
