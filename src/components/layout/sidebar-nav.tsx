@@ -60,9 +60,7 @@ export function SidebarNav({
           {!collapsed && (
             <div className="mb-3 flex items-center gap-2 px-3">
               <span aria-hidden className="h-px w-3 bg-primary/50" />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/80">
-                {group.label}
-              </p>
+              <p className="text-[11px] text-muted-foreground/80">{group.label}</p>
             </div>
           )}
           <ul className="space-y-1">
@@ -78,13 +76,13 @@ export function SidebarNav({
                     "group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-all duration-200",
                     collapsed && "justify-center px-0",
                     active
-                      ? "atm-surface bg-primary-soft text-primary shadow-sm"
+                      ? "bg-primary-soft text-foreground shadow-sm"
                       : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
                   )}
                 >
-                  {active && <span aria-hidden className="atm-rail absolute -left-1 top-2 h-[calc(100%-1rem)] w-0.5 rounded-full bg-primary" />}
+                  {active && <span aria-hidden className="atm-rail absolute left-0 top-2 h-[calc(100%-1rem)] w-1 rounded-full bg-accent" />}
                   <span className={cn(
-                    "flex size-8 shrink-0 items-center justify-center rounded-md transition-colors",
+                    "flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
                     active ? "bg-primary text-primary-foreground" : "group-hover:bg-sidebar-accent",
                   )}>
                     <item.icon aria-hidden className="size-4" />

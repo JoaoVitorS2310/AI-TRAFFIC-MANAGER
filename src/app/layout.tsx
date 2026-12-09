@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const themeScript = `
 try {
   var saved = localStorage.getItem('atm-theme');
-  var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var dark = saved ? saved === 'dark' : true;
   if (dark) document.documentElement.classList.add('dark');
 } catch (e) {}
 `;

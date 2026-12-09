@@ -27,8 +27,8 @@ type OrganizationOption = { id: string; name: string };
 
 function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary text-primary-foreground shadow-md">
-      <span aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-foreground/10" />
+    <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary text-primary-foreground shadow-md">
+      <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />
       <BarChart3 aria-hidden className={cn("relative", compact ? "size-4" : "size-[18px]")} />
     </span>
   );
@@ -104,7 +104,7 @@ export function DashboardShell({
       <aside
         className={cn(
           "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-sidebar p-4 text-sidebar-foreground transition-[width] duration-200 lg:flex",
-          collapsed ? "w-16" : "w-64",
+          collapsed ? "w-16" : "w-72",
         )}
       >
         <div className={cn("mb-8 flex items-center", collapsed ? "justify-center" : "justify-between px-1")}>
@@ -118,18 +118,24 @@ export function DashboardShell({
             {!collapsed && (
               <span className="min-w-0">
                 <span className="block truncate text-sm">AI Traffic Manager</span>
-                <span className="block text-[10px] font-normal uppercase tracking-[0.16em] text-muted-foreground">
-                  Paid traffic OS
+                <span className="block text-[11px] font-normal text-muted-foreground">
+                  Tráfego pago, sem achismo
                 </span>
               </span>
             )}
           </Link>
         </div>
+        {!collapsed && (
+          <div className="mb-6 flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-xs text-primary">
+            <span aria-hidden className="ctrl-signal size-1.5" />
+            Sinais atualizados agora
+          </div>
+        )}
         <SidebarNav collapsed={collapsed} />
         <div className="mt-4 space-y-2 border-t border-border pt-4">
           {!collapsed && (
             <div className="rounded-lg border border-border bg-card/70 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Organização</p>
+              <p className="text-[11px] text-muted-foreground">Organização ativa</p>
               <p className="mt-1 truncate text-xs font-medium" title={organizationName}>{organizationName}</p>
               <p className="mt-0.5 text-[11px] capitalize text-muted-foreground">{role}</p>
             </div>

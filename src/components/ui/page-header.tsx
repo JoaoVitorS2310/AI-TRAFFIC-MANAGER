@@ -40,7 +40,7 @@ export function PageHeader({
           </nav>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <span aria-hidden className="atm-rail h-8 w-1 shrink-0 rounded-full bg-primary" />
+          <span aria-hidden className="h-8 w-1.5 shrink-0 rounded-full bg-accent" />
           <span className="atm-mask">
             <h1 className="atm-mask-word atm-display text-[1.85rem] sm:text-4xl">{title}</h1>
           </span>

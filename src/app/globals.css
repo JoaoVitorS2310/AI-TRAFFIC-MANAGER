@@ -6,49 +6,47 @@
    1. Tokens semânticos — cores em oklch, ajustadas para contraste WCAG AA
    -------------------------------------------------------------------------- */
 :root {
-  /* Paleta azul: papel gelo, tinta azul-marinho e acento azul-claro.
-     Espelha a estrutura semântica da referência (page/paper/ink/deep/accent). */
-  --background: oklch(0.975 0.012 250);
-  --foreground: oklch(0.22 0.055 255);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.055 255);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.055 255);
-  --primary: oklch(0.42 0.16 258);
-  --primary-foreground: oklch(0.99 0.005 250);
-  --primary-soft: oklch(0.945 0.03 250);
-  --secondary: oklch(0.95 0.02 248);
-  --secondary-foreground: oklch(0.25 0.07 255);
-  --muted: oklch(0.962 0.012 250);
-  --muted-foreground: oklch(0.47 0.045 255);
-  --accent: oklch(0.93 0.05 240);
-  --accent-foreground: oklch(0.25 0.08 255);
-  --destructive: oklch(0.55 0.2 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.55 0.12 165);
-  --success-soft: oklch(0.95 0.04 165);
-  --warning: oklch(0.68 0.13 75);
-  --warning-soft: oklch(0.965 0.045 80);
-  --border: oklch(0.89 0.018 250);
-  --border-strong: oklch(0.84 0.025 250);
-  --input: oklch(0.89 0.018 250);
-  --ring: oklch(0.42 0.16 258);
-  --sidebar: oklch(0.965 0.015 250);
-  --sidebar-foreground: oklch(0.24 0.055 255);
-  --sidebar-accent: oklch(0.94 0.03 250);
+  /* Midnight signal — variante clara: contraste alto, sem cinzas lavados. */
+  --background: #f2f6fb;
+  --foreground: #0b1626;
+  --card: #ffffff;
+  --card-foreground: #0b1626;
+  --popover: #ffffff;
+  --popover-foreground: #0b1626;
+  --primary: #0e7c86;
+  --primary-foreground: #ffffff;
+  --primary-soft: #d9f3f2;
+  --secondary: #e8eef7;
+  --secondary-foreground: #122039;
+  --muted: #eaf0f8;
+  --muted-foreground: #4d6484;
+  --accent: #b45f00;
+  --accent-foreground: #ffffff;
+  --destructive: #c62d40;
+  --destructive-foreground: #ffffff;
+  --success: #0d7a4d;
+  --success-soft: #dcf5e9;
+  --warning: #a85a00;
+  --warning-soft: #fff1dc;
+  --border: #d3dfec;
+  --border-strong: #aabdd4;
+  --input: #d3dfec;
+  --ring: #0e7c86;
+  --sidebar: #e9eff7;
+  --sidebar-foreground: #122039;
+  --sidebar-accent: #d9f3f2;
 
-  /* Blocos escuros e acentos — como no ZIP, mas em azul */
-  --deep: oklch(0.23 0.07 258);
-  --deep-ink: oklch(0.96 0.02 250);
-  --deep-muted: oklch(0.72 0.04 250);
-  --sky: oklch(0.82 0.09 235);
-  --sky-ink: oklch(0.20 0.06 255);
-  --chart-1: oklch(0.42 0.16 258);
-  --chart-2: oklch(0.72 0.12 230);
-  --chart-3: oklch(0.62 0.10 268);
-  --glow-a: oklch(0.88 0.06 235);
-  --glow-b: oklch(0.92 0.05 260);
-  --glow-c: oklch(0.90 0.04 215);
+  --deep: #08111f;
+  --deep-ink: #f2f7ff;
+  --deep-muted: #9bb0cf;
+  --sky: #0e7c86;
+  --sky-ink: #ffffff;
+  --chart-1: #0e7c86;
+  --chart-2: #c26a00;
+  --chart-3: #5b63d6;
+  --glow-a: #b8ece8;
+  --glow-b: #ffe0b8;
+  --glow-c: #d8d9ff;
 
   /* Tipografia */
   --font-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -95,48 +93,48 @@
 }
 
 .dark {
-  --background: oklch(0.18 0.04 258);
-  --foreground: oklch(0.96 0.015 250);
-  --card: oklch(0.23 0.045 258);
-  --card-foreground: oklch(0.96 0.015 250);
-  --popover: oklch(0.25 0.045 258);
-  --popover-foreground: oklch(0.96 0.015 250);
-  --primary: oklch(0.77 0.11 245);
-  --primary-foreground: oklch(0.17 0.04 258);
-  --primary-soft: oklch(0.28 0.06 255);
-  --secondary: oklch(0.27 0.05 255);
-  --secondary-foreground: oklch(0.95 0.015 250);
-  --muted: oklch(0.24 0.035 258);
-  --muted-foreground: oklch(0.75 0.03 250);
-  --accent: oklch(0.30 0.07 248);
-  --accent-foreground: oklch(0.97 0.01 250);
-  --destructive: oklch(0.72 0.17 25);
-  --destructive-foreground: oklch(0.17 0.04 258);
-  --success: oklch(0.76 0.13 165);
-  --success-soft: oklch(0.28 0.045 165);
-  --warning: oklch(0.82 0.12 75);
-  --warning-soft: oklch(0.31 0.045 75);
-  --border: oklch(0.32 0.035 258);
-  --border-strong: oklch(0.39 0.04 258);
-  --input: oklch(0.33 0.035 258);
-  --ring: oklch(0.77 0.11 245);
-  --sidebar: oklch(0.20 0.04 258);
-  --sidebar-foreground: oklch(0.95 0.015 250);
-  --sidebar-accent: oklch(0.28 0.06 255);
-  --deep: oklch(0.13 0.03 260);
-  --deep-ink: oklch(0.95 0.02 250);
-  --deep-muted: oklch(0.68 0.04 250);
-  --sky: oklch(0.45 0.09 235);
-  --sky-ink: oklch(0.95 0.02 250);
-  --chart-1: oklch(0.77 0.11 245);
-  --chart-2: oklch(0.68 0.11 225);
-  --chart-3: oklch(0.72 0.09 270);
-  --glow-a: oklch(0.42 0.09 235);
-  --glow-b: oklch(0.46 0.08 265);
-  --glow-c: oklch(0.44 0.07 215);
-  --atm-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
-  --atm-shadow-md: 0 4px 14px oklch(0 0 0 / 0.35);
-  --atm-shadow-lg: 0 18px 40px oklch(0 0 0 / 0.5);
+  --background: #080d18;
+  --foreground: #eef4ff;
+  --card: #101b2d;
+  --card-foreground: #eef4ff;
+  --popover: #142139;
+  --popover-foreground: #eef4ff;
+  --primary: #35e0d0;
+  --primary-foreground: #042126;
+  --primary-soft: #123b3e;
+  --secondary: #17243a;
+  --secondary-foreground: #eef4ff;
+  --muted: #0d1728;
+  --muted-foreground: #93a6c6;
+  --accent: #ffb35c;
+  --accent-foreground: #2a1600;
+  --destructive: #ff6b6b;
+  --destructive-foreground: #200608;
+  --success: #7be0a1;
+  --success-soft: #123a2a;
+  --warning: #ffb35c;
+  --warning-soft: #3d2a10;
+  --border: #22314a;
+  --border-strong: #364866;
+  --input: #22314a;
+  --ring: #35e0d0;
+  --sidebar: #0a1220;
+  --sidebar-foreground: #dce8fa;
+  --sidebar-accent: #12303a;
+  --deep: #060b14;
+  --deep-ink: #f1f7ff;
+  --deep-muted: #8fa4c4;
+  --sky: #35e0d0;
+  --sky-ink: #042126;
+  --chart-1: #35e0d0;
+  --chart-2: #ffb35c;
+  --chart-3: #7c8cff;
+  --glow-a: #35e0d0;
+  --glow-b: #ffb35c;
+  --glow-c: #7c8cff;
+  --atm-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+  --atm-shadow-md: 0 10px 24px rgb(0 0 0 / 0.45);
+  --atm-shadow-lg: 0 24px 60px rgb(0 0 0 / 0.6);
 }
 
 /* --------------------------------------------------------------------------
@@ -890,6 +888,77 @@
     transform: none !important;
     filter: none !important;
   }
+}
+
+/* --------------------------------------------------------------------------
+    7. Sala de controle — identidade do painel
+    -------------------------------------------------------------------------- */
+.ctrl-card {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--card);
+  transition: border-color 200ms ease, transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+}
+.ctrl-card:hover { border-color: var(--border-strong); }
+.ctrl-card-lift:hover { transform: translateY(-3px); box-shadow: var(--atm-shadow-lg); }
+.ctrl-soft { background: var(--muted); border-color: transparent; }
+.ctrl-deep { background: var(--deep); color: var(--deep-ink); border-color: var(--border); }
+
+.ctrl-kicker {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  letter-spacing: 0;
+}
+.ctrl-number {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  font-weight: 600;
+}
+.ctrl-signal {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--primary) 20%, transparent);
+  animation: ctrl-pulse 2.4s ease-in-out infinite;
+}
+@keyframes ctrl-pulse { 50% { box-shadow: 0 0 0 8px color-mix(in oklch, var(--primary) 0%, transparent); } }
+
+.ctrl-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 130% at 100% 0%, color-mix(in oklch, var(--primary) 14%, transparent), transparent 62%),
+    var(--card);
+}
+.ctrl-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  opacity: 0.55;
+}
+.ctrl-grid-lines {
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 80%);
+  mask-image: linear-gradient(to bottom, #000, transparent 80%);
+  opacity: 0.35;
+}
+.ctrl-funnel-row { display: grid; grid-template-columns: 84px 1fr 76px; align-items: center; gap: 12px; }
+.ctrl-funnel-bar { height: 8px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+.ctrl-funnel-bar > span { display: block; height: 100%; border-radius: 999px; }
+
+/* Uma única sequência de entrada, orquestrada — não uma animação por card. */
+.ctrl-enter { animation: ctrl-enter 800ms var(--ease-out) both; animation-delay: calc(var(--ctrl-step, 0) * 110ms); }
+@keyframes ctrl-enter { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ctrl-signal, .ctrl-enter { animation: none !important; }
 }
 
 /* View transitions direcionais (guia Next 16.5 / React 19.3) */
