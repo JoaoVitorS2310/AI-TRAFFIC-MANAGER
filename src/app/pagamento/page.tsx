@@ -22,7 +22,9 @@ export default async function PaymentPage({
   const env = getServerEnv();
   const configured = env.PAYMENT_PROVIDER === "pagarme"
     ? Boolean(env.PAGARME_SECRET_KEY && env.PAGARME_PUBLIC_KEY)
-    : Boolean(env.STRIPE_SECRET_KEY);
+    : env.PAYMENT_PROVIDER === "mercadopago"
+      ? Boolean(env.MP_ACCESS_TOKEN && env.MP_PUBLIC_KEY)
+      : Boolean(env.STRIPE_SECRET_KEY);
   const paid = query.checkout === "success";
 
   return (
@@ -53,6 +55,7 @@ export default async function PaymentPage({
           publishableKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""}
           provider={env.PAYMENT_PROVIDER}
           pagarmePublicKey={env.PAGARME_PUBLIC_KEY}
+          mpPublicKey={env.MP_PUBLIC_KEY}
           initialCycle={query.ciclo === "anual" ? "annual" : "monthly"}
         />
       </div>

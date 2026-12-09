@@ -21,6 +21,7 @@ export function CheckoutPanel({
   publishableKey,
   provider = "stripe",
   pagarmePublicKey = "",
+  mpPublicKey = "",
   initialCycle = "monthly",
 }: {
   planCode: string;
@@ -32,16 +33,35 @@ export function CheckoutPanel({
   configured: boolean;
   merchant: string;
   publishableKey: string;
-  provider?: "stripe" | "pagarme";
+  provider?: "stripe" | "pagarme" | "mercadopago";
   pagarmePublicKey?: string;
+  mpPublicKey?: string;
   initialCycle?: "monthly" | "annual";
 }) {
   const router = useRouter();
   const [cycle, setCycle] = useState<"monthly" | "annual">(initialCycle);
+  const [cpf, setCpf] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const money = (cents: number) =>
     new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
+
+  async function loadMercadoPago(publicKey: string) {
+    const w = window as unknown as {
+      MercadoPago?: new (key: string) => { createCardToken: (data: Record<string, unknown>) => Promise<{ id?: string; error?: unknown }> };
+    };
+    if (!w.MercadoPago) {
+      await new Promise<void>((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://sdk.mercadopago.com/js/v2";
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("Não foi possível carregar o SDK do Mercado Pago."));
+        document.head.appendChild(script);
+      });
+    }
+    if (!w.MercadoPago) throw new Error("SDK do Mercado Pago indisponível.");
+    return new w.MercadoPago(publicKey);
+  }
 
   async function demoPay(_details: LiquidPayDetails) {
     await new Promise((resolve) => setTimeout(resolve, 1100));
@@ -58,7 +78,27 @@ export function CheckoutPanel({
 
     let payload: { error?: string; ok?: boolean };
 
-    if (provider === "pagarme") {
+    if (provider === "mercadopago") {
+      if (!mpPublicKey) throw new Error("MP_PUBLIC_KEY não configurada.");
+      if (cpf.replace(/\D/g, "").length !== 11) throw new Error("Informe um CPF válido para o cartão.");
+      const mp = await loadMercadoPago(mpPublicKey);
+      const token = await mp.createCardToken({
+        cardNumber: details.number.replace(/\D/g, ""),
+        cardholderName: details.name,
+        expirationMonth: Number(mm),
+        expirationYear: Number(yy),
+        securityCode: details.cvc,
+        identificationType: "CPF",
+        identificationNumber: cpf.replace(/\D/g, ""),
+      });
+      if (!token.id) throw new Error("Não foi possível tokenizar o cartão.");
+      const response = await fetch("/api/billing/mercadopago/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: token.id, planCode, cycle }),
+      });
+      payload = await response.json();
+    } else if (provider === "pagarme") {
       if (!pagarmePublicKey) throw new Error("PAGARME_PUBLIC_KEY não configurada.");
       // Tokenização feita diretamente na Pagar.me com a chave pública — a secret nunca sai do servidor.
       const tokenResponse = await fetch(
@@ -170,6 +210,19 @@ export function CheckoutPanel({
       <Card className="atm-surface overflow-hidden">
         <CardContent className="p-4 sm:p-6">
           <div className="flex flex-col items-center gap-4">
+            {provider === "mercadopago" && (
+              <label className="flex w-full max-w-md flex-col gap-1.5 text-sm">
+                CPF do titular do cartão
+                <input
+                  value={cpf}
+                  onChange={(event) => setCpf(event.target.value)}
+                  placeholder="000.000.000-00"
+                  inputMode="numeric"
+                  maxLength={14}
+                  className="h-12 rounded-xl border border-border bg-muted px-4 text-foreground outline-none focus:border-primary"
+                />
+              </label>
+            )}
             <LiquidCheckout
               amount={(cycle === "annual" ? annualPriceCents : priceCents) / 100}
               currency="BRL"
@@ -179,7 +232,7 @@ export function CheckoutPanel({
               layout="form"
               onPay={configured ? gatewayPay : demoPay}
               note={configured
-                ? `Cartão tokenizado pela ${provider === "pagarme" ? "Pagar.me" : "Stripe"} · ${cycle === "annual" ? "cobrança anual única" : "cobrança mensal"}`
+                ? `Cartão tokenizado pelo ${provider === "pagarme" ? "Pagar.me" : provider === "mercadopago" ? "Mercado Pago" : "Stripe"} · ${cycle === "annual" ? "cobrança anual única" : "cobrança mensal"}`
                 : "Checkout visual · nenhuma cobrança é feita"}
               resetAfter={0}
             />
