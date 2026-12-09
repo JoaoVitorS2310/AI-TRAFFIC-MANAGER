@@ -87,6 +87,39 @@ function Metric({ label, value, hint, tone }: { label: string; value: string; hi
   );
 }
 
+function DistributionCard({
+  title,
+  items,
+  suffix = "%",
+}: {
+  title: string;
+  items: Array<{ name: string; value: number; color?: string }>;
+  suffix?: string;
+}) {
+  const max = Math.max(...items.map((item) => item.value), 1);
+  return (
+    <Card className="atm-surface">
+      <CardHeader className="pb-2"><CardTitle>{title}</CardTitle></CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        {items.map((item) => (
+          <div key={item.name} className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span className="font-medium">{item.name}</span>
+              <span className="tabular-nums text-muted-foreground">{item.value}{suffix}</span>
+            </div>
+            <span className="block h-2 w-full overflow-hidden rounded-full bg-muted">
+              <span
+                className="block h-full rounded-full"
+                style={{ width: `${(item.value / max) * 100}%`, background: item.color ?? "var(--chart-1)" }}
+              />
+            </span>
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function AnalyticsPage() {
   const [rangeKey, setRangeKey] = useState<string>("30d");
   const range = RANGES.find((item) => item.key === rangeKey) ?? RANGES[3];
@@ -119,6 +152,37 @@ export default function AnalyticsPage() {
   }, [totals]);
 
   const maxCpl = Math.max(...campaigns.map((campaign) => campaign.cplCents), 1);
+
+  const cities = useMemo(() => {
+    const data = [
+      { name: "Goiânia, GO", share: 0.42 },
+      { name: "São Paulo, SP", share: 0.25 },
+      { name: "Belo Horizonte, MG", share: 0.18 },
+      { name: "Salvador, BA", share: 0.15 },
+    ];
+    return data.map((city) => ({
+      ...city,
+      leads: Math.round(totals.leads * city.share),
+      spendCents: Math.round(totals.spendCents * city.share),
+    }));
+  }, [totals]);
+
+  const gender = [
+    { name: "Mulheres", value: 58, color: "var(--chart-2)" },
+    { name: "Homens", value: 42, color: "var(--chart-1)" },
+  ];
+  const age = [
+    { name: "18 a 24 anos", value: 24, color: "var(--chart-1)" },
+    { name: "25 a 34 anos", value: 38, color: "var(--chart-2)" },
+    { name: "35 a 44 anos", value: 26, color: "var(--chart-3)" },
+    { name: "45 anos ou mais", value: 12, color: "var(--muted-foreground)" },
+  ];
+  const audience = [
+    { name: "Saúde e bem-estar", value: 34 },
+    { name: "Beleza e cuidados", value: 26 },
+    { name: "Exames e diagnósticos", value: 21 },
+    { name: "Agendamento online", value: 19 },
+  ];
 
   return (
     <div className="flex flex-col gap-6">
@@ -243,6 +307,48 @@ export default function AnalyticsPage() {
         </Card>
         <p className="text-xs text-muted-foreground">
           Intervalo de referência: {Math.min(...campaigns.map((campaign) => campaign.cplCents))} a {maxCpl} centavos por lead. Dados ilustrativos, não lidos da Meta Ads.
+        </p>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="atm-display text-2xl">Origem dos leads por cidade</h2>
+        <Card className="atm-surface">
+          <CardContent className="overflow-x-auto">
+            <table className="w-full min-w-[480px] text-sm">
+              <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr><th className="py-3 font-medium">Cidade</th><th className="py-3 font-medium">Leads</th><th className="py-3 font-medium">Investimento</th><th className="py-3 font-medium">Participação</th></tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {cities.map((city) => (
+                  <tr key={city.name} className="transition-colors hover:bg-accent/30">
+                    <th scope="row" className="py-3 text-left font-medium">{city.name}</th>
+                    <td className="py-3 tabular-nums">{formatNumber(city.leads)}</td>
+                    <td className="py-3 tabular-nums">{formatCents(city.spendCents)}</td>
+                    <td className="py-3">
+                      <div className="flex items-center gap-3">
+                        <span className="block h-1.5 w-24 overflow-hidden rounded-full bg-muted">
+                          <span className="block h-full rounded-full bg-primary" style={{ width: `${city.share * 100}%` }} />
+                        </span>
+                        <span className="text-xs tabular-nums text-muted-foreground">{Math.round(city.share * 100)}%</span>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="atm-display text-2xl">Público</h2>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <DistributionCard title="Gênero" items={gender} />
+          <DistributionCard title="Idade" items={age} />
+        </div>
+        <DistributionCard title="Interesses" items={audience} />
+        <p className="text-xs text-muted-foreground">
+          Distribuições ilustrativas de {DEMO_LABEL.toLowerCase()}, usadas apenas para demonstrar a leitura de público. A segmentação real depende dos dados da conta de anúncios conectada.
         </p>
       </section>
     </div>
