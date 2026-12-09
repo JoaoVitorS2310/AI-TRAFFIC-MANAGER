@@ -79,7 +79,7 @@ export default async function DashboardPage() {
           <p className="sm:text-right">Fonte local · nenhuma chamada à Meta Marketing API</p>
         </div>
 
-        <section aria-label="Indicadores principais" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label="Indicadores principais" className="dash-enter grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <KpiCard index={0} icon={Wallet} label="Investimento no período" value={formatCents(data.current.spendCents)} variationPct={data.variation.spendPct} hint="vs. período anterior" sparkline={spendSpark} />
           <KpiCard index={1} icon={Users} label="Leads" value={formatNumber(data.current.leads)} variationPct={data.variation.leadsPct} hint="vs. período anterior" sparkline={leadsSpark} />
           <KpiCard index={2} icon={Target} label="Custo por lead" value={formatCents(data.current.cplCents)} variationPct={data.variation.cplPct} lowerIsBetter hint="quanto menor, melhor" sparkline={cplSpark} />
@@ -87,7 +87,7 @@ export default async function DashboardPage() {
         </section>
 
         {best && worst && (
-          <section className="atm-deep-panel relative overflow-hidden rounded-xl p-5 shadow-sm sm:p-6">
+          <section className="dash-enter atm-deep-panel relative overflow-hidden rounded-xl p-5 shadow-sm sm:p-6" style={{ "--dash-index": 1 } as React.CSSProperties}>
             <div aria-hidden className="atm-glow -right-16 -top-24 h-72 w-72 opacity-30" />
             <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
@@ -112,7 +112,7 @@ export default async function DashboardPage() {
           </section>
         )}
 
-        <section className="flex flex-col gap-4">
+        <section className="dash-enter flex flex-col gap-4" style={{ "--dash-index": 2 } as React.CSSProperties}>
           <SectionTitle index="01" title="Evolução e distribuição" description="Duas leituras do mesmo período: tendência temporal e origem dos leads." />
           <div className="grid gap-4 lg:grid-cols-3">
             <Card className="atm-surface atm-lift lg:col-span-2">
@@ -139,12 +139,12 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        <section id="campanhas" className="flex scroll-mt-24 flex-col gap-4">
+        <section id="campanhas" className="dash-enter flex scroll-mt-24 flex-col gap-4" style={{ "--dash-index": 3 } as React.CSSProperties}>
           <SectionTitle index="02" title="Desempenho das campanhas" description={`Clique nos cabeçalhos para ordenar · ${DEMO_LABEL}`} />
           <CampaignsTable campaigns={data.campaigns} />
         </section>
 
-        <section className="flex flex-col gap-4">
+        <section className="dash-enter flex flex-col gap-4" style={{ "--dash-index": 4 } as React.CSSProperties}>
           <SectionTitle index="03" title="Melhores e piores anúncios" description="Ranking por custo por lead, com o mesmo recorte de período." />
           <AdsRanking ads={data.ads} />
         </section>

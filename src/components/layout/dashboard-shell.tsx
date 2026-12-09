@@ -337,7 +337,7 @@ export function DashboardShell({
           </div>
         )}
 
-        <main className="atm-ambient atm-fade-in mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="atm-ambient atm-fade-in dash-enter mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>
