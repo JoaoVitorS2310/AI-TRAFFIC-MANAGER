@@ -543,6 +543,104 @@
   }
 }
 
+/* Revelação em scroll com aprimoramento progressivo (sem JS). */
+@keyframes atm-reveal-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@supports (animation-timeline: view()) {
+  .atm-reveal {
+    animation: atm-reveal-in 320ms var(--ease-out) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 50%;
+  }
+}
+
+/* Instrumentos da landing: ticker, sublinhado, progresso e trilha. */
+@keyframes atm-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.atm-marquee-track {
+  animation: atm-marquee 55s linear infinite;
+}
+.atm-marquee:hover .atm-marquee-track,
+.atm-marquee:focus-within .atm-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes atm-underline-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+.atm-underline {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: atm-underline-draw 900ms var(--ease-out) 250ms both;
+}
+
+@keyframes atm-scroll-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.atm-scroll-progress {
+  transform-origin: 0 50%;
+  animation: atm-scroll-grow linear both;
+  animation-timeline: scroll(root);
+}
+
+@keyframes atm-path-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@supports (animation-timeline: view()) {
+  .atm-path-line {
+    transform-origin: left;
+    animation: atm-path-grow linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 35%;
+  }
+}
+
+/* Elevação curta para cartões interativos. */
+.atm-lift {
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
+}
+.atm-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--atm-shadow-md);
+  border-color: var(--border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atm-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .atm-lift {
+    transition: none !important;
+  }
+  .atm-lift:hover {
+    transform: none !important;
+  }
+  .atm-marquee-track,
+  .atm-underline,
+  .atm-scroll-progress,
+  .atm-path-line {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    transform: none !important;
+  }
+  .atm-scroll-progress {
+    display: none;
+  }
+}
+
 /* View transitions direcionais (guia Next 16.5 / React 19.3) */
 ::view-transition {
   pointer-events: none;
