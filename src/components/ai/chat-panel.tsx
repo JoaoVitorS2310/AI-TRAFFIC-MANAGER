@@ -107,9 +107,9 @@ function CopyButton({ text }: { text: string }) {
       type="button"
       onClick={() => void copy()}
       aria-label={copied ? "Resposta copiada" : "Copiar resposta"}
-      className="flex w-fit items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+      className="flex w-fit items-center gap-1 text-[11px] text-deep-muted transition-colors hover:text-sky"
     >
-      {copied ? <Check aria-hidden className="size-3 text-success" /> : <Copy aria-hidden className="size-3" />}
+      {copied ? <Check aria-hidden className="size-3 text-sky" /> : <Copy aria-hidden className="size-3" />}
       {copied ? "Copiado" : "Copiar"}
     </button>
   );

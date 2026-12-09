@@ -6,7 +6,7 @@ import { PageTransition } from "@/components/ui/page-transition";
 import { Badge } from "@/components/ui/badge";
 import { ChatPanel, type ChatInsight } from "@/components/ai/chat-panel";
 
-export const metadata = { title: "Conversas" };
+export const metadata = { title: "Assistente de IA" };
 
 export default async function ChatPage({
   searchParams,

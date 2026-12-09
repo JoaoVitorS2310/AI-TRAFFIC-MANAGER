@@ -21,13 +21,16 @@ type NavGroup = { label: string; items: NavItem[] };
 export const navGroups: NavGroup[] = [
   {
     label: "Monitoramento",
-    items: [{ href: "/dashboard", label: "Visão geral", icon: LayoutDashboard }],
+    items: [
+      { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
+      { href: "/chat", label: "Painel visual", icon: BarChart3 },
+    ],
   },
   {
     label: "Inteligência",
     items: [
       { href: "/ai", label: "Insights da IA", icon: Bot },
-      { href: "/chat", label: "Conversas", icon: MessageSquare },
+      { href: "/chat/assistente", label: "Assistente de IA", icon: MessageSquare },
       { href: "/optimizations", label: "Otimizações", icon: SlidersHorizontal },
       { href: "/reports", label: "Relatórios", icon: FileText },
     ],
