@@ -114,17 +114,17 @@ export function LoginSso({ callbackUrl = "/dashboard", demoAvailable = false }: 
       </Link>
 
       <div className="relative z-10 grid w-full max-w-5xl items-center gap-10 lg:grid-cols-2">
-        <div className="hidden text-white lg:block">
+        <div className="text-white">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs backdrop-blur">
             <Sparkles aria-hidden className="size-3" /> Plataforma premium de tráfego pago
           </span>
-          <h1 className="mt-6 text-5xl font-normal leading-[1.05] tracking-[-0.04em]">
+          <h1 className="mt-4 text-3xl font-normal leading-[1.08] tracking-[-0.04em] sm:text-5xl">
             Crescimento com<br />evidência, não<br />achismo.
           </h1>
-          <p className="mt-6 max-w-md text-base leading-relaxed text-white/75">
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:mt-6 sm:text-base">
             Conecte sua conta de anúncios, entenda cada real investido e aprove cada mudança antes que ela aconteça.
           </p>
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/70">
+          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/70 sm:mt-8 sm:text-sm">
             <span className="flex items-center gap-2"><ShieldCheck aria-hidden className="size-4" /> Aprovação humana</span>
             <span className="flex items-center gap-2"><Sparkles aria-hidden className="size-4" /> IA especializada em Meta Ads</span>
           </div>

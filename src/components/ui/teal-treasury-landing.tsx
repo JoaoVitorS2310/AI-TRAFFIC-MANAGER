@@ -1859,7 +1859,8 @@ export default function TealTreasuryLanding({
       const words = q(".ttl-bword")
       if (words.length)
         gsap.fromTo(words, { opacity: 0.14 }, { opacity: 1, stagger: 0.05, ease: "none", scrollTrigger: { trigger: one(".ttl-benefits-text"), start: "top 82%", end: "bottom 48%", scrub: true } })
-      gsap.fromTo(q(".ttl-stat-rule"), { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: "power3.inOut", stagger: 0.12, scrollTrigger: { trigger: one(".ttl-stats"), start: "top 85%", once: true } })
+      if (q(".ttl-stat-rule").length)
+        gsap.fromTo(q(".ttl-stat-rule"), { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: "power3.inOut", stagger: 0.12, scrollTrigger: { trigger: one(".ttl-stats"), start: "top 85%", once: true } })
 
       // the feature stage unfolds from a rounded inset to its full frame
       q(".ttl-stage, .ttl-feat-inline").forEach((el) =>
@@ -1872,13 +1873,16 @@ export default function TealTreasuryLanding({
 
       // anything marked to rise does so once, in batches
       const rise = q("[data-ttl-rise]")
-      gsap.set(rise, { y: 34, autoAlpha: 0 })
-      ScrollTrigger.batch(rise, {
-        start: "top 90%",
-        once: true,
-        onEnter: (els) => gsap.to(els, { y: 0, autoAlpha: 1, duration: 0.95, ease: "power3.out", stagger: 0.07, overwrite: true }),
-      })
-      gsap.fromTo(q(".ttl-price-check path"), { strokeDashoffset: 26 }, { strokeDashoffset: 0, duration: 0.7, ease: "power2.out", stagger: 0.15, scrollTrigger: { trigger: one(".ttl-price-list"), start: "top 80%", once: true } })
+      if (rise.length) {
+        gsap.set(rise, { y: 34, autoAlpha: 0 })
+        ScrollTrigger.batch(rise, {
+          start: "top 90%",
+          once: true,
+          onEnter: (els) => gsap.to(els, { y: 0, autoAlpha: 1, duration: 0.95, ease: "power3.out", stagger: 0.07, overwrite: true }),
+        })
+      }
+      if (q(".ttl-price-check path").length)
+        gsap.fromTo(q(".ttl-price-check path"), { strokeDashoffset: 26 }, { strokeDashoffset: 0, duration: 0.7, ease: "power2.out", stagger: 0.15, scrollTrigger: { trigger: one(".ttl-price-list"), start: "top 80%", once: true } })
 
       // the call to action grows into its frame; the dial turns with the page
       const ctaCard = one(".ttl-cta")
@@ -1889,7 +1893,8 @@ export default function TealTreasuryLanding({
         gsap.to(q(".ttl-dial-ticks"), { rotation: 140, svgOrigin: "160 160", ease: "none", scrollTrigger: { trigger: op, start: "top bottom", end: "bottom top", scrub: 0.5 } })
         gsap.to(q(".ttl-dial-ring"), { rotation: -220, svgOrigin: "160 160", ease: "none", scrollTrigger: { trigger: op, start: "top bottom", end: "bottom top", scrub: 0.8 } })
       }
-      gsap.from(q(".ttl-res-card"), { y: 60, autoAlpha: 0, rotate: 1.5, duration: 1, ease: "power3.out", stagger: 0.1, scrollTrigger: { trigger: one(".ttl-res-grid"), start: "top 85%", once: true } })
+      if (one(".ttl-res-grid") && q(".ttl-res-card").length)
+        gsap.from(q(".ttl-res-card"), { y: 60, autoAlpha: 0, rotate: 1.5, duration: 1, ease: "power3.out", stagger: 0.1, scrollTrigger: { trigger: one(".ttl-res-grid"), start: "top 85%", once: true } })
 
       // the footer wordmark rises letter by letter as the page runs out
       const big = one(".ttl-bigmark")

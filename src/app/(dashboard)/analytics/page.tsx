@@ -192,7 +192,7 @@ export default function AnalyticsPage() {
         breadcrumb={[{ label: "Painel" }, { label: "Tráfego pago" }]}
         badge={<Badge variant="warning">{DEMO_LABEL}</Badge>}
         actions={
-          <div className="flex flex-wrap gap-1 rounded-full border border-border bg-muted p-1" role="group" aria-label="Período do relatório">
+          <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-border bg-muted p-1" role="group" aria-label="Período do relatório">
             {RANGES.map((item) => (
               <Button
                 key={item.key}
@@ -201,7 +201,7 @@ export default function AnalyticsPage() {
                 variant={rangeKey === item.key ? "default" : "ghost"}
                 aria-pressed={rangeKey === item.key}
                 onClick={() => setRangeKey(item.key)}
-                className="h-8 px-3"
+                className="h-8 shrink-0 whitespace-nowrap px-3"
               >
                 {item.label}
               </Button>
