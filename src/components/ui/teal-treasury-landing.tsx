@@ -114,6 +114,8 @@ export interface TealTreasuryLandingProps {
   /** Up to three; each gets its own live scene, in order: setup, phone, reporting. */
   features?: { label?: string; items?: TtlFeature[] } | null
   coverage?: { title?: string; limit?: number; perBank?: number; items?: TtlCoverageItem[] } | null
+  /** Substitui a comparação de custos por outro conteúdo (ex.: cards de preços). */
+  pricingSlot?: React.ReactNode
   pricing?: {
     label?: string
     price?: string
@@ -301,27 +303,32 @@ function easeOutCubic(t: number) {
 
 function formatMoney(n: number, decimals = 2) {
   const neg = n < 0
-  const s = Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
-  return (neg ? "-$" : "$") + s
+  const s = Math.abs(n).toLocaleString("pt-BR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+  return (neg ? "-R$ " : "R$ ") + s
 }
 
-/** $8.45M, $250K, $1.2B — two significant decimals at most, trailing zeros dropped. */
+/** R$ 8,45 mi, R$ 250 mil, R$ 1,2 bi — no máximo duas casas significativas. */
 function formatCompact(n: number) {
   const a = Math.abs(n)
   const sign = n < 0 ? "-" : ""
   const fmt = (v: number, unit: string) => {
     const d = v >= 100 ? 0 : v >= 10 ? 1 : 2
-    return sign + "$" + parseFloat(v.toFixed(d)).toString() + unit
+    return sign + "R$ " + parseFloat(v.toFixed(d)).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + unit
   }
-  if (a >= 1e9) return fmt(a / 1e9, "B")
-  if (a >= 1e6) return fmt(a / 1e6, "M")
-  if (a >= 1e3) return fmt(a / 1e3, "K")
-  return sign + "$" + Math.round(a).toString()
+  if (a >= 1e9) return fmt(a / 1e9, " bi")
+  if (a >= 1e6) return fmt(a / 1e6, " mi")
+  if (a >= 1e3) return fmt(a / 1e3, " mil")
+  return sign + "R$ " + Math.round(a).toLocaleString("pt-BR")
 }
 
 function formatStat(s: TtlStat, v: number) {
   const d = s.decimals ?? 0
-  return (s.prefix ?? "") + v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) + (s.suffix ?? "")
+  return (s.prefix ?? "") + v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }) + (s.suffix ?? "")
+}
+
+/** Status do ledger em português. */
+function statusLabel(s: string) {
+  return s === "Settled" ? "Concluído" : s === "Pending" ? "Pendente" : s === "Scheduled" ? "Agendado" : s
 }
 
 /** Whole percentages that always sum to 100 (largest remainder). */
@@ -340,11 +347,11 @@ function percentages(values: number[]) {
 function applyTransfer(accounts: TtlAccount[], t: { from: string; to: string; amount: number }) {
   const from = accounts.find((a) => a.id === t.from)
   const to = accounts.find((a) => a.id === t.to)
-  if (!from || !to) return { ok: false as const, error: "Pick two accounts." }
-  if (from.id === to.id) return { ok: false as const, error: "Pick two different accounts." }
-  if (!(t.amount > 0)) return { ok: false as const, error: "Enter an amount." }
+  if (!from || !to) return { ok: false as const, error: "Escolha duas campanhas." }
+  if (from.id === to.id) return { ok: false as const, error: "Escolha campanhas diferentes." }
+  if (!(t.amount > 0)) return { ok: false as const, error: "Informe um valor." }
   const cents = Math.round(t.amount * 100)
-  if (cents > Math.round(from.balance * 100)) return { ok: false as const, error: "That's more than " + from.name + " holds." }
+  if (cents > Math.round(from.balance * 100)) return { ok: false as const, error: "Valor acima do disponível em " + from.name + "." }
   return {
     ok: true as const,
     accounts: accounts.map((a) =>
@@ -632,11 +639,11 @@ function Nav({ brand, logo, nav, go, scrolled }: { brand: string; logo?: React.R
           {logo ?? <VaultMark />}
           <span>{brand}</span>
         </a>
-        <nav className="ttl-nav-links" aria-label="Primary">
+        <nav className="ttl-nav-links" aria-label="Navegação principal">
           {products.length ? (
             <div className="ttl-prod" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
               <button type="button" className="ttl-nav-link" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-                Products <Icon d={I.down} size={13} className="ttl-caret" />
+                Produtos <Icon d={I.down} size={13} className="ttl-caret" />
               </button>
               <div className="ttl-prod-panel" data-open={open || undefined}>
                 {products.map((p, i) => (
@@ -670,7 +677,7 @@ function Nav({ brand, logo, nav, go, scrolled }: { brand: string; logo?: React.R
               {nav.cta.label}
             </a>
           ) : null}
-          <button type="button" className="ttl-burger" aria-label={sheet ? "Close menu" : "Open menu"} aria-expanded={sheet} onClick={() => setSheet((s) => !s)}>
+          <button type="button" className="ttl-burger" aria-label={sheet ? "Fechar menu" : "Abrir menu"} aria-expanded={sheet} onClick={() => setSheet((s) => !s)}>
             <Icon d={sheet ? I.close : I.menu} size={18} />
           </button>
         </div>
@@ -694,9 +701,9 @@ type View = "overview" | "move" | "activity"
 type Step = "edit" | "review" | "sending" | "done" | "error"
 
 const RANGES = [
-  { label: "1M", seed: 11, vol: 0.022, drift: 0.0018, delta: "+2.4%" },
-  { label: "3M", seed: 29, vol: 0.04, drift: 0.004, delta: "+7.9%" },
-  { label: "1Y", seed: 53, vol: 0.06, drift: 0.011, delta: "+31.2%" },
+  { label: "1M", seed: 11, vol: 0.022, drift: 0.0018, delta: "+2,4%" },
+  { label: "3M", seed: 29, vol: 0.04, drift: 0.004, delta: "+7,9%" },
+  { label: "1A", seed: 53, vol: 0.06, drift: 0.011, delta: "+31,2%" },
 ]
 const RANGE_SERIES = RANGES.map((r) => series(r.seed, 36, r.vol, r.drift))
 
@@ -768,9 +775,9 @@ function Dashboard(props: {
   }
   const list = activity.filter((a) => (filter === "all" ? true : filter === "in" ? a.amount > 0 : a.amount < 0))
   const navItems: { id: View; label: string; d: string }[] = [
-    { id: "overview", label: "Overview", d: I.grid },
-    { id: "move", label: "Move money", d: I.swap },
-    { id: "activity", label: "Activity", d: I.list },
+    { id: "overview", label: "Visão geral", d: I.grid },
+    { id: "move", label: "Ajustar orçamento", d: I.swap },
+    { id: "activity", label: "Atividade", d: I.list },
   ]
 
   return (
@@ -778,16 +785,16 @@ function Dashboard(props: {
       <aside className="ttl-side">
         <div className="ttl-side-brand">
           <VaultMark size={18} />
-          <span>{props.brand} Treasury</span>
+          <span>{props.brand} · Tráfego</span>
         </div>
-        <div className="ttl-side-label">Treasury</div>
+        <div className="ttl-side-label">Tráfego pago</div>
         {navItems.map((n) => (
           <button key={n.id} type="button" className="ttl-side-item" data-on={view === n.id || undefined} onClick={() => (n.id === "move" ? startMove() : setView(n.id))}>
             <Icon d={n.d} size={14} />
             {n.label}
           </button>
         ))}
-        <div className="ttl-side-label">Accounts</div>
+        <div className="ttl-side-label">Campanhas</div>
         {accounts.map((a, i) => (
           <button
             key={a.id}
@@ -805,20 +812,20 @@ function Dashboard(props: {
           </button>
         ))}
         <div className="ttl-side-foot">
-          <Icon d={I.doc} size={14} /> Statements
+          <Icon d={I.doc} size={14} /> Relatórios
         </div>
       </aside>
 
       <div className="ttl-main">
         <div className="ttl-crumbs">
-          <span>Treasury</span>
+          <span>Tráfego pago</span>
           <span aria-hidden="true">/</span>
           <b>{props.fund}</b>
           <span className="ttl-live">
-            <i /> Live
+            <i /> Ao vivo
           </span>
         </div>
-        <div className="ttl-tabs-sm" role="tablist" aria-label="Dashboard views">
+        <div className="ttl-tabs-sm" role="tablist" aria-label="Visões do painel">
           {navItems.map((n) => (
             <button key={n.id} type="button" role="tab" aria-selected={view === n.id} onClick={() => (n.id === "move" ? startMove() : setView(n.id))}>
               {n.label}
@@ -831,15 +838,15 @@ function Dashboard(props: {
             <>
               <div className="ttl-ov-head">
                 <div>
-                  <h3 className="ttl-h3">Overview</h3>
-                  <div className="ttl-k">Total balance</div>
+                  <h3 className="ttl-h3">Visão geral</h3>
+                  <div className="ttl-k">Investimento total</div>
                   <div className="ttl-total">{formatMoney(eased[0])}</div>
                   <div className="ttl-delta">
-                    <span>{RANGES[range].delta}</span> past {RANGES[range].label === "1Y" ? "year" : RANGES[range].label === "3M" ? "quarter" : "month"}
+                    <span>{RANGES[range].delta}</span> no {RANGES[range].label === "1A" ? "ano" : RANGES[range].label === "3M" ? "trimestre" : "mês"}
                   </div>
                 </div>
                 <div className="ttl-spark">
-                  <div className="ttl-seg" role="tablist" aria-label="Range">
+                  <div className="ttl-seg" role="tablist" aria-label="Período">
                     {RANGES.map((r, i) => (
                       <button key={r.label} type="button" role="tab" aria-selected={range === i} onClick={() => setRange(i)}>
                         {r.label}
@@ -860,7 +867,7 @@ function Dashboard(props: {
               </div>
               <div className="ttl-accs">
                 {accounts.map((a, i) => (
-                  <button key={a.id} type="button" className="ttl-acc" data-on={focus === a.id || undefined} data-dim={(focus && focus !== a.id) || undefined} onClick={() => startMove(a.id)} aria-label={"Move money from " + a.name}>
+                  <button key={a.id} type="button" className="ttl-acc" data-on={focus === a.id || undefined} data-dim={(focus && focus !== a.id) || undefined} onClick={() => startMove(a.id)} aria-label={"Ajustar orçamento de " + a.name}>
                     <span className="ttl-acc-top">
                       <i style={{ background: colors[i % colors.length] }} />
                       {a.name}
@@ -873,9 +880,9 @@ function Dashboard(props: {
               </div>
               <div className="ttl-recent">
                 <div className="ttl-recent-head">
-                  <b>Recent activity</b>
+                  <b>Atividade recente</b>
                   <button type="button" className="ttl-link" onClick={() => setView("activity")}>
-                    View all
+                    Ver tudo
                   </button>
                 </div>
                 {activity.slice(0, 3).map((a) => (
@@ -890,8 +897,8 @@ function Dashboard(props: {
               </div>
               <div className="ttl-break">
                 <div className="ttl-break-head">
-                  <b>Cash breakdown</b>
-                  <span>Balances held across accounts</span>
+                  <b>Distribuição do investimento</b>
+                  <span>Valores por campanha</span>
                 </div>
                 <div className="ttl-bar" onMouseLeave={() => setTip(-1)}>
                   {accounts.map((a, i) => (
@@ -924,12 +931,12 @@ function Dashboard(props: {
             </>
           ) : view === "move" ? (
             <div className="ttl-move">
-              <h3 className="ttl-h3">Move money</h3>
+              <h3 className="ttl-h3">Ajustar orçamento</h3>
               {step === "edit" || step === "error" ? (
                 <form className="ttl-form" onSubmit={review} noValidate>
                   <div className="ttl-pick">
                     <div className="ttl-pick-col">
-                      <div className="ttl-k">From</div>
+                      <div className="ttl-k">De</div>
                       {accounts.map((a) => (
                         <button key={a.id} type="button" className="ttl-pill" aria-pressed={from === a.id} onClick={() => (a.id === to ? swap() : setFrom(a.id))}>
                           {a.name}
@@ -937,11 +944,11 @@ function Dashboard(props: {
                         </button>
                       ))}
                     </div>
-                    <button type="button" className="ttl-swap" onClick={swap} aria-label="Swap accounts">
+                    <button type="button" className="ttl-swap" onClick={swap} aria-label="Inverter campanhas">
                       <Icon d={I.swap} size={15} />
                     </button>
                     <div className="ttl-pick-col">
-                      <div className="ttl-k">To</div>
+                      <div className="ttl-k">Para</div>
                       {accounts.map((a) => (
                         <button key={a.id} type="button" className="ttl-pill" aria-pressed={to === a.id} onClick={() => (a.id === from ? swap() : setTo(a.id))}>
                           {a.name}
@@ -951,30 +958,30 @@ function Dashboard(props: {
                     </div>
                   </div>
                   <label className="ttl-field">
-                    <span className="ttl-k">Amount</span>
+                    <span className="ttl-k">Valor</span>
                     <span className="ttl-amt">
-                      <b>$</b>
-                      <input inputMode="decimal" placeholder="0.00" value={amount} onChange={(e) => setAmount(typedAmount(e.target.value))} aria-invalid={!!err || undefined} />
+                      <b>R$</b>
+                      <input inputMode="decimal" placeholder="0,00" value={amount} onChange={(e) => setAmount(typedAmount(e.target.value.replace(",", ".")))} aria-invalid={!!err || undefined} />
                     </span>
                   </label>
                   <div className="ttl-chips">
-                    {[250000, 1000000, 5000000].map((v) => (
+                    {[2500, 10000, 50000].map((v) => (
                       <button key={v} type="button" onClick={() => setAmount(typedAmount(String(v)))}>
                         {formatCompact(v)}
                       </button>
                     ))}
                     <button type="button" onClick={() => fromAcc && setAmount(typedAmount(fromAcc.balance.toFixed(2)))}>
-                      Max
+                      Máx
                     </button>
                   </div>
-                  <input className="ttl-memo" placeholder="Memo (optional)" value={memo} maxLength={60} onChange={(e) => setMemo(e.target.value)} />
+                  <input className="ttl-memo" placeholder="Observação (opcional)" value={memo} maxLength={60} onChange={(e) => setMemo(e.target.value)} />
                   {err || step === "error" ? (
                     <p className="ttl-err" role="alert">
-                      {err || "The transfer didn't go through. Try again."}
+                      {err || "O ajuste não foi concluído. Tente novamente."}
                     </p>
                   ) : null}
                   <button type="submit" className="ttl-btn ttl-btn-dark">
-                    Review transfer <Icon d={I.arrow} size={15} />
+                    Revisar ajuste <Icon d={I.arrow} size={15} />
                   </button>
                 </form>
               ) : (
@@ -989,16 +996,16 @@ function Dashboard(props: {
                   <div className="ttl-review-amt">{formatMoney(amt)}</div>
                   <dl className="ttl-dl">
                     <div>
-                      <dt>Arrives</dt>
-                      <dd>Today, before 5pm ET</dd>
+                      <dt>Aplicado</dt>
+                      <dd>Hoje, antes das 17h</dd>
                     </div>
                     <div>
-                      <dt>{fromAcc?.name} after</dt>
+                      <dt>{fromAcc?.name} após</dt>
                       <dd>{fromAcc ? formatMoney(fromAcc.balance - (step === "done" ? 0 : amt)) : ""}</dd>
                     </div>
                     {memo.trim() ? (
                       <div>
-                        <dt>Memo</dt>
+                        <dt>Observação</dt>
                         <dd>{memo.trim()}</dd>
                       </div>
                     ) : null}
@@ -1008,21 +1015,21 @@ function Dashboard(props: {
                       <span className="ttl-done-ic">
                         <Icon d={I.check} size={16} stroke={2.2} />
                       </span>
-                      Transfer complete
+                      Ajuste concluído
                       <button type="button" className="ttl-link" onClick={reset}>
-                        New transfer
+                        Novo ajuste
                       </button>
                       <button type="button" className="ttl-link" onClick={() => setView("overview")}>
-                        See balances
+                        Ver investimentos
                       </button>
                     </div>
                   ) : (
                     <div className="ttl-row">
                       <button type="button" className="ttl-btn ttl-btn-ghost" onClick={() => setStep("edit")} disabled={step === "sending"}>
-                        Edit
+                        Editar
                       </button>
                       <button type="button" className="ttl-btn ttl-btn-dark" onClick={confirm} disabled={step === "sending"} data-busy={step === "sending" || undefined}>
-                        {step === "sending" ? "Sending…" : "Confirm transfer"}
+                        {step === "sending" ? "Enviando…" : "Confirmar ajuste"}
                       </button>
                     </div>
                   )}
@@ -1032,11 +1039,11 @@ function Dashboard(props: {
           ) : (
             <div className="ttl-act">
               <div className="ttl-act-head">
-                <h3 className="ttl-h3">Activity</h3>
-                <div className="ttl-seg" role="tablist" aria-label="Filter">
+                <h3 className="ttl-h3">Atividade</h3>
+                <div className="ttl-seg" role="tablist" aria-label="Filtro">
                   {(["all", "in", "out"] as const).map((f) => (
                     <button key={f} type="button" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}>
-                      {f === "all" ? "All" : f === "in" ? "Incoming" : "Outgoing"}
+                      {f === "all" ? "Todos" : f === "in" ? "Entradas" : "Saídas"}
                     </button>
                   ))}
                 </div>
@@ -1050,14 +1057,14 @@ function Dashboard(props: {
                       <small>{a.account}</small>
                     </span>
                     <span className="ttl-led-status" data-s={a.status}>
-                      {a.status}
+                      {statusLabel(a.status)}
                     </span>
                     <span className="ttl-led-amt" data-in={a.amount > 0 || undefined}>
                       {(a.amount > 0 ? "+" : "") + formatMoney(a.amount)}
                     </span>
                   </li>
                 ))}
-                {!list.length ? <li className="ttl-led-empty">Nothing here yet.</li> : null}
+                {!list.length ? <li className="ttl-led-empty">Nada por aqui ainda.</li> : null}
               </ul>
             </div>
           )}
@@ -1095,7 +1102,7 @@ function FlowCard({ title, amount, note, from, to, flash }: { title: string; amo
 
 /* ------------------------------------------------------------------ feature scenes */
 
-const SETUP_ITEMS = ["Treasury vault account", "FDIC-insured operating account", "Money market fund account", "Link existing accounts"]
+const SETUP_ITEMS = ["Autorizar conta Meta Ads", "Importar campanhas e anúncios", "Configurar CPL, CTR e CPC", "Convidar equipe e definir permissões"]
 
 function SceneSetup({ active, reduced }: { active: boolean; reduced: boolean }) {
   const [done, setDone] = React.useState(reduced ? SETUP_ITEMS.length : 0)
@@ -1118,11 +1125,11 @@ function SceneSetup({ active, reduced }: { active: boolean; reduced: boolean }) 
       <div className="ttl-setup-card">
         <div className="ttl-setup-head">
           <span>
-            <b>New fund</b>
-            <small>Vaultline Fund III, L.P.</small>
+            <b>Nova conexão</b>
+            <small>Conta de anúncios · Meta Ads</small>
           </span>
           <button type="button" className="ttl-btn ttl-btn-dark ttl-btn-sm" onClick={() => setRun((r) => r + 1)}>
-            Add accounts <Icon d={I.plus} size={14} />
+            Conectar conta <Icon d={I.plus} size={14} />
           </button>
         </div>
         <ul className="ttl-setup-list">
@@ -1143,12 +1150,12 @@ function SceneSetup({ active, reduced }: { active: boolean; reduced: boolean }) 
         </ul>
         <div className="ttl-setup-foot">
           <span>
-            {ready} of {SETUP_ITEMS.length} ready
+            {ready} de {SETUP_ITEMS.length} etapas prontas
           </span>
           <span className="ttl-meter">
             <i style={{ width: (ready / SETUP_ITEMS.length) * 100 + "%" }} />
           </span>
-          <span>{ready === SETUP_ITEMS.length ? "4m 12s" : "…"}</span>
+          <span>{ready === SETUP_ITEMS.length ? "4 min 12 s" : "…"}</span>
         </div>
         <svg className="ttl-svg ttl-cursor" data-at={done >= SETUP_ITEMS.length - 1 ? "last" : undefined} data-click={done >= SETUP_ITEMS.length || undefined} width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 3l14 7.5-6.2 1.6L10 18.5z" fill="var(--ttl-ink)" stroke="var(--ttl-paper)" strokeWidth="1.4" strokeLinejoin="round" />
@@ -1173,10 +1180,10 @@ function ScenePhone({ active, operating }: { active: boolean; operating: number 
     <div className="ttl-scene ttl-scene-phone">
       <span className="ttl-bokeh" aria-hidden="true" />
       <div className="ttl-chipfloat ttl-chipfloat-a" aria-hidden="true">
-        <Icon d={I.check} size={12} stroke={2.4} /> Wire released · $2.15M
+        <Icon d={I.check} size={12} stroke={2.4} /> Orçamento aprovado · R$ 2,15 mil
       </div>
       <div className="ttl-chipfloat ttl-chipfloat-b" aria-hidden="true">
-        Capital call due · Nov 3
+        Ajuste de budget · 5 nov
       </div>
       <div className="ttl-phone">
         <div className="ttl-phone-screen">
@@ -1184,17 +1191,17 @@ function ScenePhone({ active, operating }: { active: boolean; operating: number 
             <span>9:41</span>
             <i />
           </div>
-          <div className="ttl-phone-k">Operating funds</div>
+          <div className="ttl-phone-k">Investimento ativo</div>
           <div className="ttl-phone-bal">{formatCompact(operating)}</div>
           <svg className="ttl-svg ttl-phone-chart" viewBox="0 0 180 48" width="180" height="48" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 40 C20 36 28 30 44 31 S70 18 88 22 118 8 136 12 164 4 180 6" fill="none" stroke="var(--ttl-gold)" strokeWidth="1.8" />
           </svg>
           <div className="ttl-phone-card">
-            <span>Credit available</span>
-            <b>$25,000,000</b>
+            <span>Budget disponível</span>
+            <b>R$ 25.000,00</b>
           </div>
           <button type="button" className="ttl-phone-btn" onClick={() => setSheet(true)}>
-            {state === "sent" ? "Request sent ✓" : "Request a line of credit"}
+            {state === "sent" ? "Pedido enviado ✓" : "Pedir aprovação de orçamento"}
           </button>
           <div className="ttl-phone-sheet" data-open={sheet || undefined}>
             <div className="ttl-phone-grip" />
@@ -1203,19 +1210,19 @@ function ScenePhone({ active, operating }: { active: boolean; operating: number 
                 <span className="ttl-done-ic">
                   <Icon d={I.check} size={16} stroke={2.4} />
                 </span>
-                <b>${amt}M requested</b>
-                <small>Decision within 2 business days</small>
+                <b>{formatMoney(amt * 1000, 0)} solicitados</b>
+                <small>Resposta em até 2 dias úteis</small>
                 <button type="button" onClick={() => setSheet(false)}>
-                  Done
+                  Concluído
                 </button>
               </div>
             ) : (
               <>
-                <b>Capital call line</b>
-                <div className="ttl-phone-amt">${amt},000,000</div>
-                <input type="range" min={1} max={25} value={amt} onChange={(e) => setAmt(+e.target.value)} aria-label="Line amount, millions" className="ttl-range" style={{ "--ttl-fill": ((amt - 1) / 24) * 100 + "%" } as React.CSSProperties} tabIndex={sheet ? 0 : -1} />
+                <b>Aumento de orçamento</b>
+                <div className="ttl-phone-amt">{formatMoney(amt * 1000, 0)}</div>
+                <input type="range" min={1} max={25} value={amt} onChange={(e) => setAmt(+e.target.value)} aria-label="Valor do aumento em milhares de reais" className="ttl-range" style={{ "--ttl-fill": ((amt - 1) / 24) * 100 + "%" } as React.CSSProperties} tabIndex={sheet ? 0 : -1} />
                 <button type="button" onClick={send} disabled={state === "sending"} tabIndex={sheet ? 0 : -1}>
-                  {state === "sending" ? "Submitting…" : "Submit request"}
+                  {state === "sending" ? "Enviando…" : "Enviar pedido"}
                 </button>
               </>
             )}
@@ -1226,16 +1233,16 @@ function ScenePhone({ active, operating }: { active: boolean; operating: number 
   )
 }
 
-const FUNDS = [
-  { name: "Fund I", share: 0.46 },
-  { name: "Fund II", share: 0.37 },
-  { name: "SPVs", share: 0.17 },
+const CHANNELS = [
+  { name: "Feed", share: 0.46 },
+  { name: "Stories", share: 0.37 },
+  { name: "Reels", share: 0.17 },
 ]
 
 function SceneReport({ active, accounts, colors, reduced }: { active: boolean; accounts: TtlAccount[]; colors: string[]; reduced: boolean }) {
   const [by, setBy] = React.useState("accounts" as "accounts" | "funds")
   const total = accounts.reduce((a, b) => a + b.balance, 0)
-  const parts = by === "accounts" ? accounts.map((a) => ({ name: a.name, v: a.balance })) : FUNDS.map((f) => ({ name: f.name, v: total * f.share }))
+  const parts = by === "accounts" ? accounts.map((a) => ({ name: a.name, v: a.balance })) : CHANNELS.map((f) => ({ name: f.name, v: total * f.share }))
   const target = parts.map((p) => (active && total ? (p.v / total) * 100 : 0))
   while (target.length < 3) target.push(0)
   const w = useTween(target.slice(0, 3), reduced, 1000)
@@ -1246,17 +1253,17 @@ function SceneReport({ active, accounts, colors, reduced }: { active: boolean; a
       <div className="ttl-rep-card ttl-rep-back" aria-hidden="true" />
       <div className="ttl-rep-card">
         <div className="ttl-rep-head">
-          <b>Overview</b>
-          <div className="ttl-seg" role="tablist" aria-label="Group by">
+          <b>Visão geral</b>
+          <div className="ttl-seg" role="tablist" aria-label="Agrupar por">
             <button type="button" role="tab" aria-selected={by === "accounts"} onClick={() => setBy("accounts")}>
-              Accounts
+              Campanhas
             </button>
             <button type="button" role="tab" aria-selected={by === "funds"} onClick={() => setBy("funds")}>
-              Funds
+              Canais
             </button>
           </div>
         </div>
-        <div className="ttl-k">Total balance</div>
+        <div className="ttl-k">Investimento total</div>
         <div className="ttl-rep-total">{formatMoney(t[0])}</div>
         <div className="ttl-rep-row">
           {parts.slice(0, 3).map((p, i) => (
@@ -1270,8 +1277,8 @@ function SceneReport({ active, accounts, colors, reduced }: { active: boolean; a
           ))}
         </div>
         <div className="ttl-break-head">
-          <b>Cash breakdown</b>
-          <span>{by === "accounts" ? "By account" : "By fund"}</span>
+          <b>Distribuição do investimento</b>
+          <span>{by === "accounts" ? "Por campanha" : "Por canal"}</span>
         </div>
         <div className="ttl-bar ttl-bar-lg">
           {parts.slice(0, 3).map((p, i) => (
@@ -1305,7 +1312,7 @@ const DOTS = 500
 function Coverage({ title, limit, perBank, items, reduced }: { title: string; limit: number; perBank: number; items: TtlCoverageItem[]; reduced: boolean }) {
   const min = perBank
   const max = limit * 2
-  const [deposit, setDeposit] = React.useState(clamp(40e6, min, max))
+  const [deposit, setDeposit] = React.useState(clamp(40000, min, max))
   const ref = React.useRef(null as HTMLDivElement | null)
   const seen = useSeen(ref)
   const c = coverageOf(seen ? deposit : 0, perBank, limit)
@@ -1331,7 +1338,7 @@ function Coverage({ title, limit, perBank, items, reduced }: { title: string; li
         </div>
         <div className="ttl-cov-calc" ref={ref} data-ttl-rise>
           <div className="ttl-cov-ctl">
-            <div className="ttl-k">Deposits in one fund</div>
+            <div className="ttl-k">Orçamento diário</div>
             <div className="ttl-cov-dep">{formatCompact(deposit)}</div>
             <input
               type="range"
@@ -1340,7 +1347,7 @@ function Coverage({ title, limit, perBank, items, reduced }: { title: string; li
               max={1000}
               value={Math.round(pos * 1000)}
               onChange={(e) => setDeposit(depositAt(+e.target.value / 1000, min, max))}
-              aria-label="Deposits"
+              aria-label="Orçamento diário"
               aria-valuetext={formatCompact(deposit)}
               style={{ "--ttl-fill": pos * 100 + "%" } as React.CSSProperties}
             />
@@ -1350,28 +1357,28 @@ function Coverage({ title, limit, perBank, items, reduced }: { title: string; li
             </div>
             <dl className="ttl-cov-out">
               <div>
-                <dt>FDIC-insured</dt>
+                <dt>Em campanhas ativas</dt>
                 <dd>{formatCompact(shown[0])}</dd>
               </div>
               <div>
-                <dt>Program banks</dt>
+                <dt>Campanhas monitoradas</dt>
                 <dd>{Math.round(shown[1])}</dd>
               </div>
               <div data-over={c.excess > 0 || undefined}>
-                <dt>Above the limit</dt>
+                <dt>Acima do limite</dt>
                 <dd>{formatCompact(shown[2])}</dd>
               </div>
             </dl>
-            <p className="ttl-fine">{c.excess > 0 ? "Anything above " + formatCompact(limit) + " can sit in government money market funds, held in the fund's name." : formatCompact(perBank) + " at each bank, never above the per-bank limit."}</p>
+            <p className="ttl-fine">{c.excess > 0 ? "Acima de " + formatCompact(limit) + ", o valor fica na reserva de testes até sua aprovação." : "Cada campanha é acompanhada com limite diário próprio e aprovação antes de qualquer ajuste."}</p>
           </div>
           <div className="ttl-dots-wrap">
-            <div className="ttl-dots" role="img" aria-label={lit + " of " + DOTS + " coverage units in use"}>
+            <div className="ttl-dots" role="img" aria-label={lit + " de " + DOTS + " unidades de orçamento em uso"}>
               {Array.from({ length: DOTS }, (_, i) => (
                 <i key={i} data-on={i < lit || undefined} style={{ transitionDelay: reduced ? "0ms" : Math.min(i, 400) * 1.4 + "ms" }} />
               ))}
             </div>
             <p className="ttl-fine">
-              Each dot is {DOTS === c.maxBanks ? "one program bank" : formatCompact(limit / DOTS) + " of coverage"}, insured up to {formatCompact(perBank)} a bank.
+              Cada ponto representa {formatCompact(limit / DOTS)} de investimento diário monitorado, com limite de {formatCompact(perBank)} por campanha.
             </p>
           </div>
         </div>
@@ -1382,13 +1389,8 @@ function Coverage({ title, limit, perBank, items, reduced }: { title: string; li
 
 /* ------------------------------------------------------------------ pricing */
 
-function Pricing({ p, reduced }: { p: NonNullable<TealTreasuryLandingProps["pricing"]>; reduced: boolean }) {
+function Pricing({ p, slot }: { p: NonNullable<TealTreasuryLandingProps["pricing"]>; slot?: React.ReactNode }) {
   const [addon, setAddon] = React.useState(false)
-  const [n, setN] = React.useState(6)
-  const annual = p.annual === undefined ? 5000 : p.annual
-  const frag = fragmentedCost(n)
-  const bars = useTween([frag, annual ?? 0], reduced, 600)
-  const top = Math.max(frag, annual ?? 0)
   return (
     <section className="ttl-sec ttl-price" data-sec="pricing">
       <span className="ttl-price-glow" aria-hidden="true" />
@@ -1426,33 +1428,7 @@ function Pricing({ p, reduced }: { p: NonNullable<TealTreasuryLandingProps["pric
               </li>
             ) : null}
           </ul>
-          {annual !== null ? (
-            <div className="ttl-compare" data-ttl-rise>
-              <div className="ttl-compare-head">
-                <span>Funds and entities</span>
-                <div className="ttl-step">
-                  <button type="button" onClick={() => setN((v) => Math.max(1, v - 1))} aria-label="Fewer">
-                    −
-                  </button>
-                  <output aria-live="polite">{n}</output>
-                  <button type="button" onClick={() => setN((v) => Math.min(40, v + 1))} aria-label="More">
-                    +
-                  </button>
-                </div>
-              </div>
-              <div className="ttl-cbar">
-                <span>A bank per entity</span>
-                <i style={{ width: (bars[0] / top) * 100 + "%" }} />
-                <b>{formatMoney(bars[0], 0)}/yr</b>
-              </div>
-              <div className="ttl-cbar ttl-cbar-us">
-                <span>One treasury</span>
-                <i style={{ width: (bars[1] / top) * 100 + "%" }} />
-                <b>{formatMoney(bars[1], 0)}/yr</b>
-              </div>
-              <p className="ttl-fine">Illustrative: account fees, wire fees and a reporting tool for each entity, against one flat fee.</p>
-            </div>
-          ) : null}
+          {slot ? <div className="ttl-price-slot" data-ttl-rise>{slot}</div> : null}
           {p.note !== "" ? <p className="ttl-fine ttl-price-note">{p.note ?? "Pricing is per fund family. Premium features are quoted before you opt in."}</p> : null}
         </div>
       </div>
@@ -1493,7 +1469,7 @@ function Faq({ f }: { f: NonNullable<TealTreasuryLandingProps["faq"]> }) {
           </ul>
           {contact ? (
             <p className="ttl-fine ttl-faq-more">
-              For any other questions, reach out to <a href={"mailto:" + contact}>{contact}</a>
+              Para qualquer outra dúvida, fale com <a href={"mailto:" + contact}>{contact}</a>
             </p>
           ) : null}
         </div>
@@ -1574,7 +1550,7 @@ function Cta({ c, brand, onGetStarted, openSignal, reduced, go }: { c: NonNullab
                 <span className="ttl-done-ic">
                   <Icon d={I.check} size={16} stroke={2.4} />
                 </span>
-                Check {email.trim()} for your setup link.
+                Enviamos o link de acesso para {email.trim()}.
               </div>
             ) : (
               <form className="ttl-cta-row" onSubmit={submit} noValidate>
@@ -1582,18 +1558,18 @@ function Cta({ c, brand, onGetStarted, openSignal, reduced, go }: { c: NonNullab
                   <input
                     ref={inputRef}
                     type="email"
-                    placeholder="you@fund.com"
+                    placeholder="voce@empresa.com.br"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value)
                       if (state !== "sending") setState("idle")
                     }}
                     tabIndex={open ? 0 : -1}
-                    aria-label="Work email"
+                    aria-label="E-mail corporativo"
                     aria-invalid={state === "invalid" || undefined}
                   />
                   <button type="submit" disabled={state === "sending"}>
-                    <span className="ttl-morph-label">{c.button ?? "Get started"}</span>
+                    <span className="ttl-morph-label">{c.button ?? "Começar"}</span>
                     <span className="ttl-morph-go">{state === "sending" ? <span className="ttl-spin" /> : <Icon d={I.arrow} size={16} />}</span>
                   </button>
                 </div>
@@ -1603,18 +1579,18 @@ function Cta({ c, brand, onGetStarted, openSignal, reduced, go }: { c: NonNullab
                   </a>
                 ) : (
                   <a className="ttl-btn ttl-btn-glass" href="#faq" onClick={go("#faq")}>
-                    Contact sales
+                    Fale com a gente
                   </a>
                 )}
               </form>
             )}
             {state === "invalid" ? (
               <p className="ttl-err" role="alert">
-                Enter a work email like name@fund.com.
+                Informe um e-mail como nome@empresa.com.br.
               </p>
             ) : state === "error" ? (
               <p className="ttl-err" role="alert">
-                That didn't go through. Try again in a moment.
+                Não foi possível concluir. Tente novamente em instantes.
               </p>
             ) : null}
           </div>
@@ -1664,11 +1640,11 @@ function ResourceArt({ art, i, uid }: { art: TtlResourceArt; i: number; uid: str
           <i />
           <i />
           <span className="ttl-art-side" />
-          <b>$63,256,000</b>
+          <b>R$ 3,56 mi</b>
           <span className="ttl-art-bars">
-            <em style={{ width: "30%" }} />
-            <em style={{ width: "62%" }} />
-            <em style={{ width: "8%" }} />
+            <em style={{ width: "46%" }} />
+            <em style={{ width: "31%" }} />
+            <em style={{ width: "23%" }} />
           </span>
           <span className="ttl-art-rows" />
         </div>
@@ -1678,13 +1654,13 @@ function ResourceArt({ art, i, uid }: { art: TtlResourceArt; i: number; uid: str
     return (
       <div className="ttl-art ttl-art-report" aria-hidden="true">
         <div className="ttl-art-paper">
-          <small>Report · Q3</small>
+          <small>Relatório · Semanal</small>
           <b>
-            The state
+            O que aconteceu
             <br />
-            of U.S. early-
+            com seus
             <br />
-            stage venture
+            resultados
           </b>
           <svg className="ttl-svg" viewBox="0 0 120 60" width="120" height="60">
             {Array.from({ length: 12 }, (_, k) => (
@@ -1736,6 +1712,7 @@ export default function TealTreasuryLanding({
   features = {},
   coverage = {},
   pricing = {},
+  pricingSlot,
   faq = {},
   cta = {},
   operating = {},
@@ -2002,12 +1979,12 @@ export default function TealTreasuryLanding({
           <div className="ttl-floats" aria-live="polite">
             <div className="ttl-float">
               <div className="ttl-float-in">
-                <FlowCard title="Internal transfer" amount={last.amount} from={last.from} to={last.to} flash={last.n} />
+                <FlowCard title="Ajuste de orçamento" amount={last.amount} from={last.from} to={last.to} flash={last.n} />
               </div>
             </div>
             <div className="ttl-float ttl-float-2">
               <div className="ttl-float-in">
-                <FlowCard title="Outgoing wire" amount={2150000} note="to portfolio company" from="Operating" to="Bank Point LLC" />
+                <FlowCard title="Investimento enviado" amount={15000} note="para campanha ativa" from="Reserva" to="Campanha Meta Ads" />
               </div>
             </div>
           </div>
@@ -2080,7 +2057,7 @@ export default function TealTreasuryLanding({
         />
       ) : null}
 
-      {pricing ? <Pricing p={{ addon: { title: "Premium money market funds and lines of credit, offered at service cost", text: "Institutional share classes and capital call lines are priced at what they cost us to run, disclosed in full before you switch them on. No markup on yield." }, ...pricing }} reduced={reduced} /> : null}
+      {pricing ? <Pricing p={{ addon: { title: "Execução automática de otimizações", text: "Disponível no Premium, mediante aprovação e configuração explícita da integração com a Meta. Nenhuma alteração é aplicada sem autorização." }, ...pricing }} slot={pricingSlot} /> : null}
 
       {faq ? <Faq f={faq} /> : null}
 
@@ -2412,7 +2389,7 @@ const TTL_CSS = `
 .ttl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:80px;max-width:820px}
 .ttl-stat{position:relative;display:flex;flex-direction:column;gap:6px;padding-top:18px}
 .ttl-stat-rule{position:absolute;top:0;left:0;right:0;height:1px;background:var(--ttl-ink);opacity:.25;transform-origin:0 50%}
-.ttl-stat b{font-size:clamp(40px,5vw,60px);font-weight:400;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.ttl-stat b{font-size:clamp(30px,3.6vw,46px);font-weight:400;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ttl-stat span:last-child{font-size:12.5px;color:var(--ttl-muted)}
 
 /* features */
@@ -2549,6 +2526,8 @@ const TTL_CSS = `
 .ttl-collapse{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1)}
 .ttl-collapse[data-open]{grid-template-rows:1fr}
 .ttl-collapse > div{overflow:hidden;min-height:0}
+.ttl-price-slot{margin-top:40px;max-width:1120px;border-radius:18px;background:var(--ttl-paper);color:var(--ttl-ink);padding:4px 12px 12px}
+.ttl-price-slot .container{padding-top:40px !important;padding-bottom:24px !important}
 .ttl-compare{margin-top:40px;max-width:820px;padding:22px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
 .ttl-compare-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:13px;color:var(--ttl-deep-muted)}
 .ttl-step{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.18);border-radius:999px}

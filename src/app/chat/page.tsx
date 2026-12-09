@@ -1,6 +1,7 @@
 import { getDemoDashboardData, DEMO_LABEL } from "@/lib/demo/dashboard";
 import { PLANS, PREMIUM_FEATURES } from "@/lib/plans/catalog";
 import TealTreasuryLanding, { type TtlPaletteInput } from "@/components/ui/teal-treasury-landing";
+import { Pricing } from "@/components/ui/pricing";
 
 export const metadata = { title: "Painel de tráfego" };
 
@@ -28,6 +29,25 @@ export default function ChatPage() {
   const data = getDemoDashboardData();
   const featured = PLANS.find((plan) => plan.code === "PRO") ?? PLANS[1];
   const date = data.period.end.slice(0, 10);
+
+  const pricingPlans = PLANS.map((plan) => ({
+    name: plan.name,
+    price: (plan.priceCents / 100).toFixed(2),
+    yearlyPrice: ((plan.priceCents * 12) / 100).toFixed(2),
+    period: "per month",
+    features: [
+      `${plan.limits.maxAdAccounts} conta(s) de anúncios`,
+      `${plan.limits.maxUsers} usuário(s) na equipe`,
+      `${plan.limits.maxProposalsPerMonth} propostas/mês`,
+      plan.limits.maxReportsPerMonth === null ? "Relatórios ilimitados" : `${plan.limits.maxReportsPerMonth} relatórios/mês`,
+      plan.limits.chatHistoryRetentionDays === null ? "Histórico ilimitado" : `${plan.limits.chatHistoryRetentionDays} dias de histórico`,
+      ...(plan.code === "PREMIUM" ? [PREMIUM_FEATURES[0].label] : []),
+    ],
+    description: plan.description,
+    buttonText: "Começar",
+    href: "/cadastro",
+    isPopular: plan.code === "PRO",
+  }));
 
   return (
     <TealTreasuryLanding
@@ -72,8 +92,8 @@ export default function ChatPage() {
         label: "Leitura consolidada",
         text: "Você não precisa de mais uma planilha. Precisa de *evidência* antes de mexer no orçamento.",
         stats: [
-          { value: data.current.spendCents / 1_000_000, prefix: "R$ ", suffix: " mi", decimals: 2, label: "Investimento acompanhado" },
-          { value: data.current.leads, suffix: "+", label: "Leads no período" },
+          { value: data.current.spendCents / 1_000_000, prefix: "R$ ", suffix: "mi", decimals: 2, label: "Investimento no período" },
+          { value: data.current.leads, label: "Leads qualificados no período" },
           { value: data.current.cplCents / 100, prefix: "R$ ", decimals: 2, label: "CPL médio" },
         ],
       }}
@@ -86,14 +106,23 @@ export default function ChatPage() {
         ],
       }}
       coverage={{
-        title: "Segurança e isolamento",
+        title: "Controle de orçamento, com aprovação",
+        limit: 40000,
+        perBank: 250,
         items: [
-          { title: "Dados separados", text: "Cada organização tem seus próprios dados, membros e permissões." },
+          { title: "Limites por campanha", text: "Cada campanha tem seu próprio teto diário e alertas de desvio." },
           { title: "Aprovação humana", text: "Nenhuma otimização é aplicada sem um usuário autorizado." },
           { title: "Rastreabilidade", text: "Cada decisão fica registrada no histórico da conta." },
           { title: "Origem dos números", text: `Os valores desta demonstração vêm de um gerador local (${DEMO_LABEL.toLowerCase()}).` },
         ],
       }}
+      pricingSlot={
+        <Pricing
+          plans={pricingPlans}
+          title="Planos por capacidade"
+          description="Escolha o plano que acompanha o tamanho da sua operação.\nAssinaturas mensais em BRL, cobradas pelo Stripe."
+        />
+      }
       pricing={{
         label: "Planos",
         price: featured.priceLabel.replace("/mês", ""),
@@ -107,7 +136,7 @@ export default function ChatPage() {
           `${featured.limits.chatHistoryRetentionDays} dias de histórico`,
           PREMIUM_FEATURES[0].label,
         ],
-        annual: (featured.priceCents * 12) / 100,
+        annual: null,
         note: "Não anunciamos descontos ou garantias. A execução automática exige aprovação e configuração explícita.",
       }}
       faq={{
