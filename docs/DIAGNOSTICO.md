@@ -35,7 +35,7 @@
 `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `NEXT_PUBLIC_APP_URL`, `CRON_SECRET`.
 
 ### Configurações manuais
-- Criar produtos e preços no Stripe: R$ 49,99 / 79,99 / 139,99 mensais.
+- Os preços R$ 49,99 / 79,99 / 139,99 são enviados como `price_data` pelo backend; não é preciso criar produtos no painel do Stripe.
 - Registrar webhook `https://SEU_DOMINIO/api/billing/webhook` com os eventos de checkout, assinatura e falha de pagamento.
 - No app Meta: domínio, URI de redirect, escopos `ads_read` e (se desejar execução) `ads_management`.
 - Registrar webhook da Meta e token de verificação.

@@ -49,5 +49,5 @@ o checkout responde 503 e a seleção de plano funciona apenas como demonstraç�
 ## Recursos exclusivos do Premium
 
 - Execução de otimizações aprovadas (além de `OPTIMIZATION_EXECUTION_ENABLED=true`, aprovação e permissão `ads_management`).
-- Relatórios sem cota mensal (Básico: 4; Profissional: 20).
+- Relatórios sem cota mensal (Básico: 2; Profissional: 10).
 - Histórico de conversas ilimitado (Básico: 7 dias; Profissional: 30 dias).
