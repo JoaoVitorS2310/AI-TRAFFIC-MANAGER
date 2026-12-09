@@ -35,10 +35,12 @@ export function TrendChart({ data }: { data: DailyPoint[] }) {
               background: "var(--popover)",
               border: "1px solid var(--border)",
               borderRadius: "var(--atm-radius-md)",
-              color: "var(--popover-foreground)",
+              color: "var(--foreground)",
               boxShadow: "var(--atm-shadow-md)",
               fontSize: 12,
             }}
+            labelStyle={{ color: "var(--foreground)", fontWeight: 600 }}
+            itemStyle={{ color: "var(--foreground)", fontWeight: 600 }}
             formatter={(value, name) => {
               const numeric = Number(value);
               return [name === "Investimento" ? formatCents(numeric) : formatNumber(numeric), name];

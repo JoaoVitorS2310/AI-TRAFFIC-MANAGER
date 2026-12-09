@@ -741,8 +741,6 @@
 }
 .atm-lift:hover {
   transform: translateY(-2px);
-  box-shadow: var(--atm-shadow-md);
-  border-color: var(--border-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -900,8 +898,7 @@
   background: var(--card);
   transition: border-color 200ms ease, transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
 }
-.ctrl-card:hover { border-color: var(--border-strong); }
-.ctrl-card-lift:hover { transform: translateY(-3px); box-shadow: var(--atm-shadow-lg); }
+.ctrl-card-lift:hover { transform: translateY(-3px); }
 .ctrl-soft { background: var(--muted); border-color: transparent; }
 .ctrl-deep { background: var(--deep); color: var(--deep-ink); border-color: var(--border); }
 

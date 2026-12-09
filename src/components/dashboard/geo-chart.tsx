@@ -15,15 +15,17 @@ export function GeoChart({ data }: { data: DemoGeo[] }) {
           <XAxis type="number" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} tickLine={false} axisLine={false} />
           <YAxis type="category" dataKey="location" width={130} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} tickLine={false} axisLine={false} />
           <Tooltip
-            cursor={{ fill: "var(--accent)" }}
+            cursor={{ fill: "transparent" }}
             contentStyle={{
               background: "var(--popover)",
-              border: "1px solid var(--border)",
+              border: "1px solid var(--border-strong)",
               borderRadius: "var(--atm-radius-md)",
-              color: "var(--popover-foreground)",
+              color: "var(--foreground)",
               boxShadow: "var(--atm-shadow-md)",
               fontSize: 12,
             }}
+            labelStyle={{ color: "var(--foreground)", fontWeight: 600 }}
+            itemStyle={{ color: "var(--foreground)", fontWeight: 600 }}
             formatter={(value) => [formatNumber(Number(value)), "Leads"]}
           />
           <Bar dataKey="leads" radius={[0, 6, 6, 0]}>

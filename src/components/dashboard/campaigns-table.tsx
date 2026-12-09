@@ -38,7 +38,7 @@ export function CampaignsTable({ campaigns }: { campaigns: DemoCampaign[] }) {
           type="button"
           onClick={() => toggle(sortKey)}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-xs px-1 py-0.5 transition-colors hover:bg-accent hover:text-foreground",
+            "inline-flex items-center gap-1.5 rounded-xs px-1 py-0.5 transition-colors hover:-translate-y-px ",
             active && "text-primary",
             align === "right" && "flex-row-reverse",
           )}
@@ -66,7 +66,7 @@ export function CampaignsTable({ campaigns }: { campaigns: DemoCampaign[] }) {
         </thead>
         <tbody className="divide-y divide-border">
           {rows.map((campaign) => (
-            <tr key={campaign.id} className="group transition-colors hover:bg-accent/40">
+            <tr key={campaign.id} className="group transition-colors hover:-translate-y-px/40">
               <th scope="row" className="px-5 py-3 text-left font-medium">
                 <span className="flex items-center gap-3">
                   <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-soft text-[11px] font-bold text-primary">

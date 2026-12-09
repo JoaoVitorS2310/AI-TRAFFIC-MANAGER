@@ -15,6 +15,7 @@ import {
   YAxis,
 } from "recharts";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
@@ -28,6 +29,7 @@ const RANGES = [
   { key: "15d", label: "15 dias", days: 15 },
   { key: "30d", label: "1 mês", days: 30 },
   { key: "60d", label: "2 meses", days: 60 },
+  { key: "90d", label: "3 meses", days: 90 },
   { key: "180d", label: "6 meses", days: 180 },
 ] as const;
 
@@ -45,10 +47,10 @@ function seeded(i: number, seed: number) {
   return x - Math.floor(x);
 }
 
-function buildSeries(days: number, seed: number): Point[] {
-  const count = days <= 7 ? days : days <= 30 ? 30 : days <= 60 ? 30 : 24;
+function buildSeries(days: number, seed: number, endDate: Date = new Date()): Point[] {
+  const count = days <= 7 ? days : days <= 30 ? 30 : days <= 60 ? 30 : days <= 90 ? 30 : 24;
   const step = days / count;
-  const today = new Date();
+  const today = endDate;
   const out: Point[] = [];
   for (let i = 0; i < count; i++) {
     const dayOffset = Math.round((count - 1 - i) * step);
@@ -121,10 +123,30 @@ function DistributionCard({
   );
 }
 
-export function AnalyticsView({ showAudience = false }: { showAudience?: boolean }) {
+export function AnalyticsView({ showAudience = false, startDate }: { showAudience?: boolean; startDate?: string }) {
   const [rangeKey, setRangeKey] = useState<string>("30d");
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const firstDay = startDate ? startDate.slice(0, 10) : todayIso;
+  const [customFrom, setCustomFrom] = useState(firstDay);
+  const [customTo, setCustomTo] = useState(todayIso);
+  const [appliedRange, setAppliedRange] = useState<{ from: string; to: string } | null>(null);
   const range = RANGES.find((item) => item.key === rangeKey) ?? RANGES[3];
-  const data = useMemo(() => buildSeries(range.days, 5), [range.days]);
+
+  const data = useMemo(() => {
+    if (appliedRange) {
+      const from = new Date(`${appliedRange.from}T00:00:00`);
+      const to = new Date(`${appliedRange.to}T00:00:00`);
+      if (!Number.isNaN(from.getTime()) && !Number.isNaN(to.getTime()) && to >= from) {
+        const days = Math.max(1, Math.round((to.getTime() - from.getTime()) / 86_400_000) + 1);
+        return buildSeries(days, 5, to);
+      }
+    }
+    return buildSeries(range.days, 5);
+  }, [range.days, appliedRange]);
+
+  const periodLabel = appliedRange
+    ? `${new Date(`${appliedRange.from}T00:00:00`).toLocaleDateString("pt-BR")} a ${new Date(`${appliedRange.to}T00:00:00`).toLocaleDateString("pt-BR")}`
+    : range.label.toLowerCase();
 
   const totals = useMemo(() => {
     const spendCents = data.reduce((sum, point) => sum + point.spendCents, 0);
@@ -201,7 +223,7 @@ export function AnalyticsView({ showAudience = false }: { showAudience?: boolean
                 size="sm"
                 variant={rangeKey === item.key ? "default" : "ghost"}
                 aria-pressed={rangeKey === item.key}
-                onClick={() => setRangeKey(item.key)}
+                onClick={() => { setRangeKey(item.key); setAppliedRange(null); }}
                 className="h-8 shrink-0 whitespace-nowrap px-3"
               >
                 {item.label}
@@ -211,8 +233,48 @@ export function AnalyticsView({ showAudience = false }: { showAudience?: boolean
         }
       />
 
+      <div className="ctrl-card flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm font-medium">Escolha um período livre</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Disponível desde {new Date(`${firstDay}T00:00:00`).toLocaleDateString("pt-BR")} (primeiro dia da conta) até hoje.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+            De
+            <Input
+              type="date"
+              value={customFrom}
+              min={firstDay}
+              max={customTo}
+              onChange={(event) => setCustomFrom(event.target.value)}
+              className="w-40"
+            />
+          </label>
+          <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+            Até
+            <Input
+              type="date"
+              value={customTo}
+              min={customFrom}
+              max={todayIso}
+              onChange={(event) => setCustomTo(event.target.value)}
+              className="w-40"
+            />
+          </label>
+          <Button
+            type="button"
+            onClick={() => setAppliedRange({ from: customFrom, to: customTo })}
+            disabled={!customFrom || !customTo || customFrom > customTo}
+          >
+            Ver período
+          </Button>
+        </div>
+      </div>
+
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <Metric label="Investimento" value={formatCents(totals.spendCents)} hint={`${range.label} · valores ${DEMO_LABEL.toLowerCase()}`} />
+        <Metric label="Investimento" value={formatCents(totals.spendCents)} hint={`${periodLabel} · valores ${DEMO_LABEL.toLowerCase()}`} />
         <Metric label="Leads" value={formatNumber(totals.leads)} hint="contatos recebidos no período" tone="good" />
         <Metric label="CPL médio" value={formatCents(totals.cplCents)} hint="custo por lead" />
         <Metric label="Cliques" value={formatNumber(totals.clicks)} hint="cliques nos anúncios" />
@@ -224,9 +286,9 @@ export function AnalyticsView({ showAudience = false }: { showAudience?: boolean
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
           <div>
             <CardTitle>Investimento e leads</CardTitle>
-            <p className="mt-1 text-sm text-muted-foreground">Evolução diária · {range.label.toLowerCase()}</p>
+            <p className="mt-1 text-sm text-muted-foreground">Evolução diária · {periodLabel}</p>
           </div>
-          <Badge variant="outline">{range.label}</Badge>
+          <Badge variant="outline">{appliedRange ? "Período livre" : range.label}</Badge>
         </CardHeader>
         <CardContent>
           <div className="h-80 w-full" role="img" aria-label="Gráfico de investimento e leads no período selecionado">
@@ -269,7 +331,7 @@ export function AnalyticsView({ showAudience = false }: { showAudience?: boolean
               </thead>
               <tbody className="divide-y divide-border">
                 {campaigns.map((campaign) => (
-                  <tr key={campaign.name} className="transition-colors hover:bg-accent/30">
+                  <tr key={campaign.name} className="transition-colors hover:-translate-y-px">
                     <th scope="row" className="py-3 text-left font-medium">{campaign.name}</th>
                     <td className="py-3 tabular-nums">{formatCents(campaign.spendCents)}</td>
                     <td className="py-3 tabular-nums">{formatNumber(campaign.leads)}</td>
@@ -321,7 +383,7 @@ export function AnalyticsView({ showAudience = false }: { showAudience?: boolean
               </thead>
               <tbody className="divide-y divide-border">
                 {cities.map((city) => (
-                  <tr key={city.name} className="transition-colors hover:bg-accent/30">
+                  <tr key={city.name} className="transition-colors hover:-translate-y-px">
                     <th scope="row" className="py-3 text-left font-medium">{city.name}</th>
                     <td className="py-3 tabular-nums">{formatNumber(city.leads)}</td>
                     <td className="py-3 tabular-nums">{formatCents(city.spendCents)}</td>

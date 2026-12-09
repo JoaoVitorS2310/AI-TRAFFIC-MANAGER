@@ -221,7 +221,7 @@ export function InsightsPanel({
               ? insight.evidenceJson as Record<string, unknown>
               : {};
             return (
-              <Card key={insight.id} className="atm-stagger atm-surface relative flex flex-col overflow-hidden transition-shadow duration-200 hover:shadow-md" style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
+              <Card key={insight.id} className="atm-stagger atm-surface relative flex flex-col overflow-hidden transition-shadow duration-200 " style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
                 <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${
                   insight.severity === "HIGH" || insight.severity === "CRITICAL"
                     ? "bg-destructive"

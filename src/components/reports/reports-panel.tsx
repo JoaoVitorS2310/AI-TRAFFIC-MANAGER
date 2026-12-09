@@ -123,7 +123,7 @@ export function ReportsPanel({ initialReports }: { initialReports: ReportView[] 
             return (
               <li key={report.id} className="atm-stagger relative" style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
                 <span aria-hidden className="absolute -left-[31px] top-5 size-3 rounded-full border-2 border-primary bg-background" />
-                <Card className="transition-shadow duration-200 hover:shadow-md">
+                <Card className="transition-shadow duration-200 ">
                   <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
                     <div>
                       <CardTitle>{report.type === "WEEKLY" ? "Relatório semanal" : "Relatório mensal"}</CardTitle>
@@ -148,7 +148,7 @@ export function ReportsPanel({ initialReports }: { initialReports: ReportView[] 
                       <a
                         href={`/api/reports/${report.id}/pdf`}
                         onClick={() => setMessage("Download do PDF iniciado.")}
-                        className="inline-flex h-9 shrink-0 items-center gap-2 rounded-sm border border-border-strong bg-card px-3 text-xs font-medium shadow-sm hover:bg-accent"
+                        className="inline-flex h-9 shrink-0 items-center gap-2 rounded-sm border border-border-strong bg-card px-3 text-xs font-medium shadow-sm hover:-translate-y-px"
                       >
                         <Download aria-hidden className="size-4" /> Baixar PDF
                       </a>

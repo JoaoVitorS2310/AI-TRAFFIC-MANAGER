@@ -217,7 +217,7 @@ export function DashboardShell({
               aria-expanded={productsOpen}
               aria-haspopup="true"
               onClick={() => setProductsOpen((value) => !value)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:-translate-y-px "
             >
               Produtos
               <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-200", productsOpen && "rotate-180")} />
@@ -233,7 +233,7 @@ export function DashboardShell({
                         href={item.href}
                         transitionTypes={["nav-forward"]}
                         onClick={() => setProductsOpen(false)}
-                        className="flex items-center gap-3 rounded-lg p-2.5 transition-colors hover:bg-accent"
+                        className="flex items-center gap-3 rounded-lg p-2.5 transition-colors hover:-translate-y-px"
                       >
                         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
                           <item.icon aria-hidden className="size-4" />
@@ -252,7 +252,7 @@ export function DashboardShell({
 
           <button
             onClick={() => setSearchOpen(true)}
-            className="ml-auto hidden h-9 w-full max-w-xs items-center gap-2 rounded-md border border-input bg-card px-3 text-sm text-muted-foreground shadow-sm transition-all hover:border-border-strong hover:shadow-md lg:flex"
+            className="ml-auto hidden h-9 w-full max-w-xs items-center gap-2 rounded-md border border-input bg-card px-3 text-sm text-muted-foreground shadow-sm transition-all   lg:flex"
             aria-label="Buscar página (atalho /)"
           >
             <Search aria-hidden className="size-4" />
@@ -276,7 +276,7 @@ export function DashboardShell({
             <Link
               href="/boas-vindas?nova=1"
               transitionTypes={["nav-forward"]}
-              className="hidden items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs transition-colors hover:-translate-y-px  sm:inline-flex"
               title="Criar outra organização"
             >
               <Plus aria-hidden className="size-3.5" /> Nova organização
@@ -334,7 +334,7 @@ export function DashboardShell({
                       href={item.href}
                       transitionTypes={["nav-forward"]}
                       onClick={() => { setSearchOpen(false); setQuery(""); }}
-                      className="group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-accent"
+                      className="group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors hover:-translate-y-px"
                     >
                       <span className="flex size-8 items-center justify-center rounded-sm bg-primary-soft text-primary">
                         <item.icon aria-hidden className="size-4" />

@@ -45,7 +45,7 @@ export default async function WelcomePage({
     <PageTransition>
       <main className="atm-fade-in flex min-h-screen items-start justify-center bg-background px-4 py-10 sm:py-16">
         <div className="w-full max-w-3xl">
-          <Link href="/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+          <Link href="/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground ">
             ← Voltar à visão geral
           </Link>
           <div className="mb-8 flex items-start gap-3">

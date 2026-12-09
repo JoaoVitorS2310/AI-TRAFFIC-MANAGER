@@ -42,7 +42,7 @@ export function SignalHero({ data }: { data: DashboardData }) {
           <Link href="/ai" className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-transform hover:-translate-y-0.5">
             Ver diagnóstico <ArrowUpRight aria-hidden className="size-4" />
           </Link>
-          <Link href="/chat" className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 px-5 text-sm text-deep-ink transition-colors hover:bg-white/10">
+          <Link href="/chat" className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 px-5 text-sm text-deep-ink transition-colors ">
             Perguntar à IA
           </Link>
         </div>

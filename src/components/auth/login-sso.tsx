@@ -109,7 +109,7 @@ export function LoginSso({ callbackUrl = "/dashboard", demoAvailable = false }: 
         </span>
         AI Traffic Manager
       </div>
-      <Link href="/" className="absolute right-6 top-6 inline-flex items-center gap-2 text-sm text-white/80 transition-colors hover:text-white">
+      <Link href="/" className="absolute right-6 top-6 inline-flex items-center gap-2 text-sm text-white/80 transition-colors ">
         <ArrowLeft aria-hidden className="size-4" /> Voltar ao site
       </Link>
 
@@ -157,8 +157,8 @@ export function LoginSso({ callbackUrl = "/dashboard", demoAvailable = false }: 
                   <ShieldCheck aria-hidden /> Continuar com SSO
                 </Button>
                 <div className="flex justify-between text-sm text-muted-foreground">
-                  <Link href="/cadastro" className="underline underline-offset-4 hover:text-foreground">Criar conta</Link>
-                  <Link href="/recuperar-senha" className="underline underline-offset-4 hover:text-foreground">Esqueci minha senha</Link>
+                  <Link href="/cadastro" className="underline underline-offset-4 ">Criar conta</Link>
+                  <Link href="/recuperar-senha" className="underline underline-offset-4 ">Esqueci minha senha</Link>
                 </div>
               </form>
             )}

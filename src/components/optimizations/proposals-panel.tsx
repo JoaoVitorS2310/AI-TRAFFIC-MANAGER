@@ -158,7 +158,7 @@ export function ProposalsPanel({
             {items.map((proposal, index) => {
               const demo = proposal.reason.startsWith("[DEMONSTRAÇÃO]");
               return (
-                <Card key={proposal.id} className="atm-stagger atm-surface relative overflow-hidden transition-shadow duration-200 hover:shadow-md" style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
+                <Card key={proposal.id} className="atm-stagger atm-surface relative overflow-hidden transition-shadow duration-200 " style={{ "--stagger-index": Math.min(index, 6) } as React.CSSProperties}>
                   <span aria-hidden className={`absolute inset-x-0 top-0 h-0.5 ${
                     proposal.status === "APPLIED" ? "bg-success"
                       : proposal.status === "REJECTED" ? "bg-destructive"

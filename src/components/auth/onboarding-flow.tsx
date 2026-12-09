@@ -190,7 +190,7 @@ export function OnboardingFlow({
                 onClick={() => void choosePlan(item.code)}
                 disabled={loading}
                 className={cn(
-                  "flex flex-col rounded-lg border p-4 text-left transition-all hover:border-primary",
+                  "flex flex-col rounded-lg border p-4 text-left transition-all ",
                   item.code === "PRO" ? "border-primary bg-primary-soft" : "border-border bg-card",
                 )}
               >

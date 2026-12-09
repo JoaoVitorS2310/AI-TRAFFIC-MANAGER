@@ -76,7 +76,7 @@ export function PlansPanel({
               key={item.code}
               className={cn(
                 "atm-surface relative flex flex-col overflow-hidden rounded-xl border p-5 transition-all duration-200",
-                isActive ? "border-primary shadow-md" : "border-border hover:border-border-strong hover:shadow-sm",
+                isActive ? "border-primary shadow-md" : "border-border  hover:shadow-sm",
               )}
               style={{ "--stagger-index": index } as React.CSSProperties}
             >

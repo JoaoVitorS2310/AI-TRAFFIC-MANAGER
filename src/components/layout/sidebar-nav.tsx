@@ -77,13 +77,13 @@ export function SidebarNav({
                     collapsed && "justify-center px-0",
                     active
                       ? "bg-primary-soft text-foreground shadow-sm"
-                      : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground",
+                      : "text-muted-foreground  ",
                   )}
                 >
                   {active && <span aria-hidden className="atm-rail absolute left-0 top-2 h-[calc(100%-1rem)] w-1 rounded-full bg-accent" />}
                   <span className={cn(
                     "flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-                    active ? "bg-primary text-primary-foreground" : "group-hover:bg-sidebar-accent",
+                    active ? "bg-primary text-primary-foreground" : "group-",
                   )}>
                     <item.icon aria-hidden className="size-4" />
                   </span>
@@ -105,7 +105,7 @@ export function SidebarNav({
           href="/"
           transitionTypes={["nav-back"]}
           className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
+            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs text-muted-foreground transition-colors  ",
             collapsed && "justify-center px-0",
           )}
         >

@@ -29,7 +29,7 @@ export function PageHeader({
               <span key={`${crumb.label}-${index}`} className="flex items-center gap-1">
                 {index > 0 && <ChevronRight aria-hidden className="size-3" />}
                 {crumb.href ? (
-                  <Link href={crumb.href} transitionTypes={["nav-back"]} className="transition-colors hover:text-foreground">
+                  <Link href={crumb.href} transitionTypes={["nav-back"]} className="transition-colors ">
                     {crumb.label}
                   </Link>
                 ) : (

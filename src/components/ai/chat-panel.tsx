@@ -321,7 +321,7 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
                     onClick={() => void selectConversation(conversation.id)}
                     aria-current={active ? "true" : undefined}
                     className={cn(
-                      "group relative w-full rounded-sm py-2 pl-4 pr-3 text-left transition-colors hover:bg-accent",
+                      "group relative w-full rounded-sm py-2 pl-4 pr-3 text-left transition-colors hover:-translate-y-px",
                       active ? "bg-accent" : "",
                     )}
                     title={conversation.title}
@@ -383,7 +383,7 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
                     <button
                       key={suggestion.title}
                       onClick={() => void send(suggestion.prompt)}
-                      className="atm-suggestion group flex flex-col items-start gap-2 rounded-lg border border-border bg-card p-4 text-left hover:border-primary/40"
+                      className="atm-suggestion group flex flex-col items-start gap-2 rounded-lg border border-border bg-card p-4 text-left "
                     >
                       <span className="flex size-8 items-center justify-center rounded-sm bg-primary-soft text-primary">
                         <suggestion.icon aria-hidden className="size-4" />

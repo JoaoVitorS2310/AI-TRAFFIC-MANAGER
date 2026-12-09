@@ -58,7 +58,7 @@ export function AuthShell({
             <Link
               href={backHref}
               transitionTypes={["nav-back"]}
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors "
             >
               <ArrowLeft aria-hidden className="size-4" /> {backLabel}
             </Link>

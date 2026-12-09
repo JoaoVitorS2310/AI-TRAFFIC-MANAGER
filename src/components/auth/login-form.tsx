@@ -89,8 +89,8 @@ export function LoginForm({
       )}
 
       <div className="flex justify-between text-sm text-muted-foreground">
-        <Link href="/cadastro" transitionTypes={["nav-forward"]} className="underline underline-offset-4 hover:text-foreground">Criar conta</Link>
-        <Link href="/recuperar-senha" transitionTypes={["nav-forward"]} className="underline underline-offset-4 hover:text-foreground">Esqueci minha senha</Link>
+        <Link href="/cadastro" transitionTypes={["nav-forward"]} className="underline underline-offset-4 ">Criar conta</Link>
+        <Link href="/recuperar-senha" transitionTypes={["nav-forward"]} className="underline underline-offset-4 ">Esqueci minha senha</Link>
       </div>
     </form>
   );

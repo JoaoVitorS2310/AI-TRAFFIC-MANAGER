@@ -75,7 +75,7 @@ export function CancelPanel({ planName, currentPeriodEnd }: { planName: string; 
                   onClick={() => setReason(item)}
                   className={cn(
                     "rounded-lg border px-3 py-2 text-left text-sm transition-colors",
-                    reason === item ? "border-primary bg-primary-soft text-primary" : "border-border hover:border-border-strong",
+                    reason === item ? "border-primary bg-primary-soft text-primary" : "border-border ",
                   )}
                 >
                   {item}
