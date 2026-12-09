@@ -458,6 +458,60 @@
 .auth-form-in form > *:nth-child(8) { animation-delay: 455ms; }
 .auth-form-in form > *:nth-child(n + 9) { animation-delay: 500ms; }
 
+/* Chat: movimento curto de estado, não coreografia de carga. */
+@keyframes atm-bubble-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes atm-typing-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+@keyframes atm-history-bar {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.atm-bubble-in {
+  animation: atm-bubble-in 260ms var(--ease-out) both;
+}
+
+.atm-typing-dot {
+  animation: atm-typing-dot 1s ease-in-out infinite;
+}
+.atm-typing-dot:nth-child(2) { animation-delay: 120ms; }
+.atm-typing-dot:nth-child(3) { animation-delay: 240ms; }
+
+.atm-history-bar {
+  transform-origin: center;
+  animation: atm-history-bar 180ms var(--ease-out) both;
+}
+
+.atm-suggestion {
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
+}
+.atm-suggestion:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--atm-shadow-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atm-bubble-in,
+  .atm-typing-dot,
+  .atm-history-bar {
+    animation: none !important;
+    transform: none !important;
+  }
+  .atm-suggestion {
+    transition: none !important;
+  }
+}
+
 .auth-field-in {
   animation: atm-auth-form 320ms var(--ease-out) both;
   animation-delay: calc(var(--field-index, 0) * 45ms);
