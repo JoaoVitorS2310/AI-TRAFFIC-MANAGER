@@ -41,7 +41,9 @@ export function PageHeader({
         )}
         <div className="flex flex-wrap items-center gap-3">
           <span aria-hidden className="atm-rail h-8 w-1 shrink-0 rounded-full bg-primary" />
-          <h1 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] sm:text-3xl">{title}</h1>
+          <span className="atm-mask">
+            <h1 className="atm-mask-word atm-display text-[1.85rem] sm:text-4xl">{title}</h1>
+          </span>
           {badge}
         </div>
         {description && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:pl-4">{description}</p>}

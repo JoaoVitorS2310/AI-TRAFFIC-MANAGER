@@ -87,21 +87,23 @@ export default async function DashboardPage() {
         </section>
 
         {best && worst && (
-          <section className="atm-surface atm-lift overflow-hidden rounded-xl border border-primary/25 p-5 shadow-sm sm:p-6">
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <section className="atm-deep-panel relative overflow-hidden rounded-xl p-5 shadow-sm sm:p-6">
+            <div aria-hidden className="atm-glow -right-16 -top-24 h-72 w-72 opacity-30" />
+            <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-sky">
                   <Bot aria-hidden className="size-4" /> Leitura rápida
+                  <span aria-hidden className="atm-live-dot ml-1 size-1.5 rounded-full bg-sky" />
                 </div>
-                <p className="mt-3 text-lg font-semibold leading-snug tracking-tight">
+                <p className="atm-count mt-3 text-lg font-semibold leading-snug tracking-tight text-deep-ink">
                   {worst.name} custou {ratio.toFixed(2).replace(".", ",")}x mais por lead que {best.name}.
                 </p>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-2 text-sm text-deep-muted">
                   Evidência: {formatCents(worst.cplCents)} contra {formatCents(best.cplCents)}. Esta é uma
                   diferença observada nos dados de demonstração, não uma recomendação aplicada.
                 </p>
               </div>
-              <Button asChild className="shrink-0 self-start lg:self-center">
+              <Button asChild className="shrink-0 self-start bg-sky text-sky-ink hover:bg-sky/90 lg:self-center">
                 <Link href="/ai" transitionTypes={["nav-forward"]}>
                   Ver diagnóstico <ArrowRight aria-hidden />
                 </Link>

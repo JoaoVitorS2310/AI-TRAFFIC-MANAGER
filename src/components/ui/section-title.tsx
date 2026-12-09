@@ -22,7 +22,7 @@ export function SectionTitle({
               {index}
             </span>
           )}
-          <h2 className="text-lg font-semibold tracking-tight sm:text-xl">{title}</h2>
+          <h2 className="atm-display text-xl sm:text-2xl">{title}</h2>
         </div>
         {description && <p className="mt-2 text-sm text-muted-foreground">{description}</p>}
       </div>

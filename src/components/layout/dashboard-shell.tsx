@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   BarChart3,
+  ChevronDown,
   ChevronsLeft,
   ChevronsRight,
   Command,
@@ -52,13 +53,16 @@ export function DashboardShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [productsOpen, setProductsOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const productsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setMobileOpen(false);
         setSearchOpen(false);
+        setProductsOpen(false);
       }
       if (
         event.key === "/" &&
@@ -72,8 +76,15 @@ export function DashboardShell({
         setSearchOpen(true);
       }
     }
+    function onPointerDown(event: PointerEvent) {
+      if (productsRef.current && !productsRef.current.contains(event.target as Node)) setProductsOpen(false);
+    }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
   }, []);
 
   const results = useMemo(() => {
@@ -131,6 +142,11 @@ export function DashboardShell({
           >
             {collapsed ? <ChevronsRight aria-hidden /> : <ChevronsLeft aria-hidden />}
           </Button>
+          {!collapsed && (
+            <div aria-hidden className="pointer-events-none overflow-hidden pt-2 opacity-[0.07]">
+              <span className="atm-giant-wordmark !text-[2.6rem]">ATM</span>
+            </div>
+          )}
         </div>
       </aside>
 
@@ -171,7 +187,7 @@ export function DashboardShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header
           style={{ viewTransitionName: "app-header" }}
-          className="sticky top-0 z-[var(--z-sticky)] flex h-16 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6"
+          className="relative sticky top-0 z-[var(--z-sticky)] flex h-16 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6"
         >
           <Button
             variant="ghost"
@@ -186,6 +202,45 @@ export function DashboardShell({
           <div className="hidden min-w-0 flex-col lg:flex">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Área de trabalho</span>
             <span className="truncate text-sm font-medium">{currentLabel}</span>
+          </div>
+
+          <div ref={productsRef} className="relative hidden lg:block">
+            <button
+              type="button"
+              aria-expanded={productsOpen}
+              aria-haspopup="true"
+              onClick={() => setProductsOpen((value) => !value)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              Produtos
+              <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-200", productsOpen && "rotate-180")} />
+            </button>
+            {productsOpen && (
+              <div className="atm-state-in absolute left-0 top-[calc(100%+10px)] z-50 w-[340px] rounded-xl border border-border bg-popover p-2 shadow-lg">
+                {navGroups.map((group) => (
+                  <div key={group.label} className="p-1">
+                    <p className="atm-kicker px-2 py-1 !text-[10px]">{group.label}</p>
+                    {group.items.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        transitionTypes={["nav-forward"]}
+                        onClick={() => setProductsOpen(false)}
+                        className="flex items-center gap-3 rounded-lg p-2.5 transition-colors hover:bg-accent"
+                      >
+                        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
+                          <item.icon aria-hidden className="size-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-medium">{item.label}</span>
+                          <span className="block text-xs text-muted-foreground">{group.label}</span>
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <button
@@ -216,6 +271,8 @@ export function DashboardShell({
             <ThemeToggle />
             <SignOutButton />
           </div>
+
+          <span aria-hidden className="atm-scroll-progress pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-sky" />
         </header>
 
         {searchOpen && (

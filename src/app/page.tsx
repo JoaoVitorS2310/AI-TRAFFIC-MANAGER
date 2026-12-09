@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PLANS, PREMIUM_FEATURES } from "@/lib/plans/catalog";
 import { PageTransition } from "@/components/ui/page-transition";
+import { CtaGlow } from "@/components/landing/cta-glow";
 
 const steps = [
   {
@@ -201,12 +202,16 @@ export default function HomePage() {
         </header>
 
         <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <section className="grid items-end gap-12 pb-16 pt-14 lg:grid-cols-[1.08fr_1fr] lg:gap-16 lg:pb-20 lg:pt-20">
+          <section className="relative isolate grid items-end gap-12 pb-16 pt-14 lg:grid-cols-[1.08fr_1fr] lg:gap-16 lg:pb-20 lg:pt-20">
+            <div aria-hidden className="atm-grid-bg pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px]" />
+            <div aria-hidden className="atm-glow pointer-events-none -z-10 left-[8%] top-10 h-80 w-[34rem]" />
             <div className="pb-2">
-              <h1 className="landing-headline max-w-[15ch] text-5xl font-semibold leading-[0.98] tracking-[-0.035em] sm:text-6xl lg:text-7xl">
-                Pare de adivinhar.{" "}
-                <span className="relative inline-block text-primary">
-                  Entenda
+              <h1 className="landing-headline atm-display max-w-[15ch] text-5xl font-normal leading-[1.02] sm:text-6xl lg:text-7xl">
+                <span className="atm-mask"><span className="atm-mask-word" style={{ "--word-index": 0 } as React.CSSProperties}>Pare de adivinhar.</span></span>{" "}
+                <span className="relative inline-block">
+                  <span className="atm-mask">
+                    <span className="atm-mask-word text-primary" style={{ "--word-index": 1 } as React.CSSProperties}>Entenda</span>
+                  </span>
                   <svg
                     aria-hidden
                     viewBox="0 0 200 10"
@@ -225,7 +230,7 @@ export default function HomePage() {
                     />
                   </svg>
                 </span>{" "}
-                cada real investido.
+                <span className="atm-mask"><span className="atm-mask-word" style={{ "--word-index": 2 } as React.CSSProperties}>cada real investido.</span></span>
               </h1>
 
               <p className="landing-copy mt-8 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -256,7 +261,8 @@ export default function HomePage() {
             </div>
 
             <div className="landing-panel relative mb-32 sm:mb-36">
-              <div className="overflow-hidden rounded-lg border border-border-strong bg-card shadow-lg">
+              <div className="atm-bezel">
+                <div className="atm-device-in overflow-hidden rounded-lg border border-border-strong bg-card shadow-lg">
                 <div className="landing-panel-bar flex items-center gap-2 border-b border-border bg-muted/60 px-4 py-3">
                   <span className="size-2.5 rounded-full bg-destructive/60" />
                   <span className="size-2.5 rounded-full bg-warning/60" />
@@ -304,16 +310,18 @@ export default function HomePage() {
                 <p className="border-t border-border bg-warning-soft px-4 py-2 text-[11px] text-warning">
                   DEMONSTRAÇÃO: valores fictícios, não lidos da Meta Ads.
                 </p>
+                </div>
               </div>
 
-              <div className="landing-diagnostic absolute -bottom-28 left-4 right-4 rounded-lg border border-primary/30 bg-popover p-4 shadow-lg sm:-bottom-32 sm:left-auto sm:right-6 sm:w-80">
-                <div className="flex items-center gap-2 text-xs font-semibold text-primary">
+              <div className="landing-diagnostic atm-flow-card atm-float absolute -bottom-28 left-4 right-4 sm:-bottom-32 sm:left-auto sm:right-6 sm:w-80">
+                <div className="flex items-center gap-2 text-xs font-semibold text-sky">
                   <ScanSearch aria-hidden className="size-4" /> Diagnóstico da IA
+                  <span aria-hidden className="atm-live-dot ml-auto size-1.5 rounded-full bg-sky" />
                 </div>
-                <p className="mt-2 text-sm font-medium">
+                <p className="mt-2 text-sm font-medium text-deep-ink">
                   {worst?.name} teve CPL {ratio.toFixed(2).replace(".", ",")}x maior que {best?.name}.
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-xs text-deep-muted">
                   Evidência: {formatCents(worst?.cplCents ?? 0)} contra {formatCents(best?.cplCents ?? 0)}.
                   Recomendação sujeita à sua aprovação.
                 </p>
@@ -324,6 +332,18 @@ export default function HomePage() {
           <Ticker items={ticker} />
 
           <section id="problema" className="atm-reveal border-b border-border py-20 lg:py-24">
+            <div className="mb-14 grid gap-8 border-y border-border py-7 sm:grid-cols-3">
+              {[
+                { label: "Investimento acompanhado", value: formatCents(data.current.spendCents) },
+                { label: "Leads no período", value: formatNumber(data.current.leads) },
+                { label: "CPL médio", value: formatCents(data.current.cplCents) },
+              ].map((stat) => (
+                <div key={stat.label} className="atm-count">
+                  <p className="atm-kicker">{stat.label}</p>
+                  <p className="mt-3 text-3xl font-semibold tracking-[-0.04em] tabular-nums sm:text-4xl">{stat.value}</p>
+                </div>
+              ))}
+            </div>
             <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr]">
               <div>
                 <h2 className="max-w-md text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
@@ -404,9 +424,11 @@ export default function HomePage() {
                   text: "Você revisa, aprova ou rejeita. Cada escolha fica no histórico.",
                 },
               ].map((item, index, list) => (
-                <div key={item.label} className="group relative rounded-lg border border-border bg-card p-5 transition-shadow duration-200 hover:shadow-md">
+                <div key={item.label} className="atm-surface atm-lift group relative rounded-xl border border-border p-5">
                   <div className="flex items-center gap-2 text-sm font-semibold">
-                    <item.icon aria-hidden className="size-4 text-primary" />
+                    <span className="grid size-8 place-items-center rounded-lg bg-primary-soft text-primary">
+                      <item.icon aria-hidden className="size-4" />
+                    </span>
                     {item.label}
                   </div>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
@@ -446,7 +468,37 @@ export default function HomePage() {
               <Badge variant="primary" className="w-fit">Cobrança mensal via Stripe</Badge>
             </div>
 
-            <div className="mt-10 overflow-x-auto rounded-lg border border-border bg-card">
+            <div className="atm-deep-panel relative mt-10 overflow-hidden rounded-xl p-6 sm:p-8">
+              <div aria-hidden className="atm-glow -right-24 -top-28 h-80 w-80 opacity-40" />
+              <div className="relative">
+                <div className="flex flex-wrap items-end justify-between gap-6">
+                  <div>
+                    <p className="atm-kicker !text-deep-muted">Plano {featuredPlan.name}</p>
+                    <p className="atm-count mt-3 text-5xl font-semibold tracking-[-0.05em] tabular-nums text-deep-ink">
+                      {featuredPlan.priceLabel.replace("/mês", "")}
+                      <span className="ml-1 text-lg font-normal text-deep-muted">/mês</span>
+                    </p>
+                    <p className="mt-3 max-w-lg text-sm text-deep-muted">{featuredPlan.description}</p>
+                  </div>
+                  <span className="rounded-full border border-deep-muted/30 px-3 py-1 text-xs text-deep-muted">
+                    Cobrança mensal via Stripe
+                  </span>
+                </div>
+                <ul className="mt-7 grid gap-2 sm:grid-cols-3">
+                  {[
+                    `${featuredPlan.limits.maxAdAccounts} conta(s) de anúncios`,
+                    `${featuredPlan.limits.maxUsers} usuário(s) na equipe`,
+                    `${featuredPlan.limits.maxProposalsPerMonth} propostas/mês`,
+                  ].map((item) => (
+                    <li key={item} className="flex items-center gap-2 text-sm text-deep-ink">
+                      <CheckCircle2 aria-hidden className="size-4 shrink-0 text-sky" /> {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-card">
               <table className="w-full min-w-[640px] text-sm">
                 <caption className="sr-only">Comparação de limites entre os planos Básico, Profissional e Premium</caption>
                 <thead className="border-b border-border text-left">
@@ -543,22 +595,23 @@ export default function HomePage() {
           </section>
 
           <section className="atm-reveal py-20">
-            <div className="flex flex-col items-start justify-between gap-8 rounded-xl bg-primary p-8 text-primary-foreground sm:p-10 lg:flex-row lg:items-center">
-              <div>
-                <h2 className="max-w-xl text-3xl font-semibold leading-tight tracking-tight">
+            <div className="atm-deep-panel relative flex flex-col items-start justify-between gap-8 overflow-hidden rounded-xl p-8 sm:p-10 lg:flex-row lg:items-center">
+              <CtaGlow />
+              <div className="relative z-10">
+                <h2 className="atm-display max-w-xl text-3xl text-deep-ink sm:text-4xl">
                   Pronto para enxergar o que os números escondem?
                 </h2>
-                <p className="mt-3 text-sm text-primary-foreground/80">
+                <p className="mt-3 text-sm text-deep-muted">
                   Crie sua conta e configure a organização em poucos minutos.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <Button asChild size="lg" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+              <div className="relative z-10 flex flex-wrap gap-3">
+                <Button asChild size="lg" className="bg-sky text-sky-ink hover:bg-sky/90">
                   <Link href="/cadastro" transitionTypes={["nav-forward"]}>
                     Criar conta <ArrowRight aria-hidden />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+                <Button asChild size="lg" variant="outline" className="border-deep-muted/30 bg-transparent text-deep-ink hover:bg-white/10 hover:text-deep-ink">
                   <Link href="/login" transitionTypes={["nav-forward"]}>Entrar</Link>
                 </Button>
               </div>
@@ -624,6 +677,17 @@ export default function HomePage() {
               </nav>
             ))}
           </div>
+
+          <div aria-hidden className="overflow-hidden px-4 pt-4 sm:px-6 lg:px-8">
+            <div className="atm-giant-wordmark mx-auto max-w-7xl">
+              {Array.from("AI TRAFFIC").map((char, index) => (
+                <span key={index} className="atm-word" style={{ "--char-index": index } as React.CSSProperties}>
+                  {char === " " ? "\u00A0" : char}
+                </span>
+              ))}
+            </div>
+          </div>
+
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-6 text-xs text-muted-foreground sm:px-6 lg:px-8">
             <span>© {new Date().getFullYear()} AI Traffic Manager</span>
             <span className="flex items-center gap-1.5">

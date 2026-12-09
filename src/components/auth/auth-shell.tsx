@@ -19,27 +19,28 @@ export function AuthShell({
   return (
     <PageTransition>
       <main className="atm-fade-in flex min-h-screen bg-background">
-        <section className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground lg:flex">
-          <div aria-hidden className="absolute inset-0 opacity-20 [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(70%_70%_at_30%_20%,black,transparent)]" />
-          <div aria-hidden className="absolute -bottom-32 -right-24 size-96 rounded-full border-[3rem] border-primary-foreground/10" />
+        <section className="atm-deep-panel relative hidden w-1/2 flex-col justify-between overflow-hidden p-12 lg:flex">
+          <div aria-hidden className="atm-grid-bg absolute inset-0 !opacity-25" />
+          <div aria-hidden className="atm-glow -left-16 -top-24 h-96 w-96 opacity-50" />
+          <div aria-hidden className="absolute -bottom-32 -right-24 size-96 rounded-full border-[3rem] border-white/10" />
           <div className="auth-brand-in relative">
             <Link href="/" className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight" aria-label="AI Traffic Manager — início">
-              <span className="flex size-9 items-center justify-center rounded-sm bg-primary-foreground/15">
+              <span className="flex size-9 items-center justify-center rounded-lg bg-white/10">
                 <BarChart3 className="size-5" aria-hidden />
               </span>
               AI Traffic Manager
             </Link>
             <div className="mt-20 max-w-md">
-              <h2 className="text-4xl font-semibold leading-tight tracking-tight">
+              <h2 className="atm-display text-4xl text-deep-ink">
                 Decisões melhores começam com dados explicados.
               </h2>
-              <p className="mt-5 text-primary-foreground/80">
+              <p className="mt-5 text-deep-muted">
                 Acompanhe seus resultados, entenda o que a IA encontrou e aprove cada mudança antes
                 que ela aconteça.
               </p>
             </div>
           </div>
-          <div className="auth-brand-in relative flex flex-wrap gap-x-8 gap-y-3 text-sm text-primary-foreground/80">
+          <div className="auth-brand-in relative flex flex-wrap gap-x-8 gap-y-3 text-sm text-deep-muted">
             <span className="flex items-center gap-2"><ShieldCheck aria-hidden className="size-4" /> Aprovação humana</span>
             <span className="flex items-center gap-2"><LockKeyhole aria-hidden className="size-4" /> Tokens cifrados</span>
             <span className="flex items-center gap-2"><Users aria-hidden className="size-4" /> Dados por organização</span>
@@ -49,7 +50,7 @@ export function AuthShell({
         <section className="flex min-h-screen w-full flex-col px-5 py-6 sm:px-8 lg:w-1/2 lg:px-16 lg:py-10">
           <div className="flex items-center justify-between lg:justify-end">
             <Link href="/" className="flex items-center gap-2 font-semibold lg:hidden" aria-label="AI Traffic Manager — início">
-              <span className="flex size-8 items-center justify-center rounded-sm bg-primary text-primary-foreground">
+              <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <BarChart3 aria-hidden className="size-4" />
               </span>
               AI Traffic Manager

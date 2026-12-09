@@ -59,20 +59,20 @@ export function KpiCard({
       className="dash-kpi atm-surface atm-lift group relative overflow-hidden p-5"
       style={{ "--dash-index": index } as React.CSSProperties}
     >
-      <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+      <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-3">
-          <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm transition-transform duration-200 group-hover:scale-105">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-primary-soft text-primary shadow-sm transition-transform duration-200 group-hover:scale-105">
             <Icon aria-hidden className="size-[18px]" />
           </span>
-          <p className="text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground">{label}</p>
+          <p className="atm-kicker !text-[10px] !tracking-[0.12em]">{label}</p>
         </div>
         {sparkline && <Sparkline values={sparkline} good={good !== false} />}
       </div>
-      <p className="atm-count-in mt-3 text-[1.75rem] font-semibold leading-none tracking-[-0.035em] tabular-nums">
+      <p className="atm-count mt-3 text-[2rem] font-semibold leading-none tracking-[-0.045em] tabular-nums">
         {value}
       </p>
-      <div className="mt-4 flex min-h-6 items-center gap-2 border-t border-border/70 pt-3 text-xs">
+      <div className="atm-ledger-row mt-4 flex min-h-6 items-center gap-2 pt-3 text-xs">
         {variationPct !== undefined && (
           <span
             className={cn(
