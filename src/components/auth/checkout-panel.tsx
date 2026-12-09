@@ -20,6 +20,7 @@ export function CheckoutPanel({
   configured,
   merchant,
   publishableKey,
+  initialCycle = "monthly",
 }: {
   planCode: string;
   planName: string;
@@ -30,9 +31,10 @@ export function CheckoutPanel({
   configured: boolean;
   merchant: string;
   publishableKey: string;
+  initialCycle?: "monthly" | "annual";
 }) {
   const router = useRouter();
-  const [cycle, setCycle] = useState<"monthly" | "annual">("monthly");
+  const [cycle, setCycle] = useState<"monthly" | "annual">(initialCycle);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -88,11 +90,20 @@ export function CheckoutPanel({
             </button>
           ))}
         </div>
-        <p className="text-sm text-muted-foreground">
-          {cycle === "monthly"
-            ? `${money(priceCents)} por mês`
-            : `${money(annualPriceCents)} uma vez por ano (12 meses)`}
-        </p>
+        <div className="text-sm">
+          {cycle === "monthly" ? (
+            <p className="text-muted-foreground">{money(priceCents)} por mês</p>
+          ) : (
+            <div className="text-left">
+              <p className="font-semibold text-primary">
+                Economize {annualDiscountPercent}% · {money(priceCents * 12 - annualPriceCents)}
+              </p>
+              <p className="text-muted-foreground">
+                {money(annualPriceCents)} cobrados uma vez · equivale a {money(annualPriceCents / 12)}/mês
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
       <Card className="atm-surface overflow-hidden">

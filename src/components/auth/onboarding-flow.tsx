@@ -34,11 +34,13 @@ export function OnboardingFlow({
   organizationReady = false,
   initialPlan,
   initialProfile,
+  initialCycle = "monthly",
 }: {
   initialStep?: number;
   organizationReady?: boolean;
   initialPlan?: string;
   initialProfile?: string | null;
+  initialCycle?: "monthly" | "annual";
 }) {
   const router = useRouter();
   const [step, setStep] = useState(initialStep);
@@ -118,7 +120,7 @@ export function OnboardingFlow({
     setPlan(nextPlan);
     setError(null);
     // O plano só é ativado depois do pagamento, na página /pagamento.
-    router.push(`/pagamento?plano=${nextPlan}`);
+    router.push(`/pagamento?plano=${nextPlan}${initialCycle === "annual" ? "&ciclo=anual" : ""}`);
   }
 
   async function finish(event: FormEvent) {

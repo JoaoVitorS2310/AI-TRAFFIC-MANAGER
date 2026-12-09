@@ -13,7 +13,7 @@ export const metadata = { title: "Pagamento" };
 export default async function PaymentPage({
   searchParams,
 }: {
-  searchParams: Promise<{ plano?: string; checkout?: string }>;
+  searchParams: Promise<{ plano?: string; checkout?: string; ciclo?: string }>;
 }) {
   const [tenant, query] = await Promise.all([requireTenant(), searchParams]);
   if (!query.plano || !isPlanCode(query.plano)) redirect("/settings");
@@ -48,6 +48,7 @@ export default async function PaymentPage({
           configured={configured}
           merchant={tenant.organizationName}
           publishableKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""}
+          initialCycle={query.ciclo === "anual" ? "annual" : "monthly"}
         />
       </div>
     </PageTransition>

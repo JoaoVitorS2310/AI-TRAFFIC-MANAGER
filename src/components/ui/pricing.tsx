@@ -18,6 +18,8 @@ interface PricingPlan {
   yearlyPrice: string;
   annualDiscountPercent?: number;
   period: string;
+  /** Destino quando o ciclo anual está selecionado (valor e cobrança diferentes). */
+  annualHref?: string;
   features: string[];
   description: string;
   buttonText: string;
@@ -32,6 +34,9 @@ interface PricingProps {
   /** Usuário já autenticado vai direto para o pagamento do plano escolhido. */
   authenticated?: boolean;
 }
+
+const brl = (value: number) =>
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
 
 export function Pricing({
   plans,
@@ -122,6 +127,22 @@ export function Pricing({
               <p className="text-base font-semibold text-muted-foreground">
                 {plan.name}
               </p>
+              {!isMonthly && plan.annualDiscountPercent ? (
+                <div className="mt-3 rounded-xl bg-primary-soft p-3 text-left">
+                  <span className="inline-flex rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground">
+                    Economize {plan.annualDiscountPercent}%
+                  </span>
+                  <p className="mt-2 text-xs text-muted-foreground line-through">
+                    12 meses avulso: {brl(Number(plan.price) * 12)}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-primary">
+                    Você economiza {brl(Number(plan.price) * 12 - Number(plan.yearlyPrice))}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Equivale a {brl(Number(plan.yearlyPrice) / 12)}/mês · cobrado uma única vez
+                  </p>
+                </div>
+              ) : null}
               <div className="mt-6 flex items-center justify-center gap-x-2">
                 <span className="text-[2rem] font-bold tracking-tight text-foreground sm:text-4xl">
                   <NumberFlow
@@ -143,7 +164,7 @@ export function Pricing({
                 </span>
                 {plan.period !== "Next 3 months" && (
                   <span className="whitespace-nowrap text-sm font-semibold leading-6 tracking-wide text-muted-foreground">
-                    / {plan.period === "per month" ? "mês" : plan.period}
+                    / {isMonthly ? "mês" : "ano"}
                   </span>
                 )}
               </div>
@@ -166,13 +187,19 @@ export function Pricing({
               <hr className="my-4 w-full" />
 
               <Link
-                href={authenticated ? plan.href.replace("/cadastro?", "/pagamento?") : plan.href}
+                href={
+                  !isMonthly && plan.annualHref
+                    ? plan.annualHref
+                    : authenticated
+                      ? plan.href.replace("/cadastro?", "/pagamento?")
+                      : plan.href
+                }
                 className={cn(
                   buttonVariants({ variant: "default" }),
                   "w-full text-base font-semibold",
                 )}
               >
-                {plan.buttonText}
+                {isMonthly ? plan.buttonText : "Assinar anual"}
               </Link>
               <p className="mt-6 text-xs leading-5 text-muted-foreground">
                 {plan.description}

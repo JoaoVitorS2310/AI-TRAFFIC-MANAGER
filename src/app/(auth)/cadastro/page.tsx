@@ -7,10 +7,11 @@ export const metadata = { title: "Criar conta" };
 export default async function SignupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ plano?: string }>;
+  searchParams: Promise<{ plano?: string; ciclo?: string }>;
 }) {
-  const { plano } = await searchParams;
+  const { plano, ciclo } = await searchParams;
   const plan = plano && isPlanCode(plano) ? plano : undefined;
+  const cycle = ciclo === "anual" ? "annual" : "monthly";
 
   return (
     <AuthShell
@@ -21,7 +22,7 @@ export default async function SignupPage({
       backHref="/login"
       backLabel="Já tenho conta"
     >
-      <SignupForm plan={plan} />
+      <SignupForm plan={plan} cycle={cycle} />
     </AuthShell>
   );
 }

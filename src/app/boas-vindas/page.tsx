@@ -13,7 +13,7 @@ export const metadata = { title: "Configurar conta" };
 export default async function WelcomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ checkout?: string; plano?: string; etapa?: string; nova?: string }>;
+  searchParams: Promise<{ checkout?: string; plano?: string; etapa?: string; nova?: string; ciclo?: string }>;
 }) {
   const [session, query] = await Promise.all([
     auth.api.getSession({ headers: await headers() }),
@@ -80,6 +80,7 @@ export default async function WelcomePage({
                 organizationReady={organizationReady}
                 initialPlan={query.plano}
                 initialProfile={profile?.trafficProfile ?? null}
+                initialCycle={query.ciclo === "anual" ? "annual" : "monthly"}
               />
             </CardContent>
           </Card>

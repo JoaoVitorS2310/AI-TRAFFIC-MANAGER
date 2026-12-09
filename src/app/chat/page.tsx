@@ -51,6 +51,9 @@ export default async function ChatPage() {
     description: plan.description,
     buttonText: "Começar",
     href: `/cadastro?plano=${plan.code}`,
+    annualHref: authenticated
+      ? `/pagamento?plano=${plan.code}&ciclo=anual`
+      : `/cadastro?plano=${plan.code}&ciclo=anual`,
     isPopular: plan.code === "PRO",
   }));
 

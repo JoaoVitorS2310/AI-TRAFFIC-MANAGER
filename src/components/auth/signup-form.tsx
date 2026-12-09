@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
 
-export function SignupForm({ plan }: { plan?: string }) {
+export function SignupForm({ plan, cycle = "monthly" }: { plan?: string; cycle?: "monthly" | "annual" }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -21,9 +21,10 @@ export function SignupForm({ plan }: { plan?: string }) {
     setError(null);
     setLoading(true);
 
+    const cycleParam = cycle === "annual" ? "&ciclo=anual" : "";
     const destination = plan
-      ? `/boas-vindas?plano=${encodeURIComponent(plan)}&etapa=2`
-      : "/boas-vindas?etapa=2";
+      ? `/boas-vindas?plano=${encodeURIComponent(plan)}&etapa=2${cycleParam}`
+      : `/boas-vindas?etapa=2${cycleParam}`;
     const result = await authClient.signUp.email({
       name, email, password, callbackURL: destination,
     });
