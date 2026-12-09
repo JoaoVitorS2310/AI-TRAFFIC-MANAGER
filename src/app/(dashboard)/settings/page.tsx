@@ -1,4 +1,4 @@
-import { CreditCard, PlugZap, Users } from "lucide-react";
+import { CreditCard, PlugZap, Users, Wallet } from "lucide-react";
 import { requireTenant } from "@/server/auth/tenant";
 import { hasPermission } from "@/server/auth/permissions";
 import { prisma } from "@/server/db/prisma";
@@ -10,6 +10,7 @@ import { StatusPill } from "@/components/ui/status-pill";
 import { MembersPanel } from "@/components/settings/members-panel";
 import { MetaConnectionPanel } from "@/components/settings/meta-connection";
 import { PlansPanel } from "@/components/settings/plans-panel";
+import { PaymentsPanel } from "@/components/settings/payments-panel";
 
 export const metadata = { title: "Configurações" };
 
@@ -87,6 +88,22 @@ export default async function SettingsPage({
               checkoutConfigured={checkoutConfigured}
               hasStripeCustomer={Boolean(subscription?.externalCustomerId)}
             />
+          </CardContent>
+        </Card>
+
+        <Card className="atm-surface atm-lift overflow-hidden">
+          <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+            <div className="flex gap-3">
+              <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm"><Wallet aria-hidden className="size-[18px]" /></span>
+              <div>
+                <CardTitle>Pagamentos</CardTitle>
+                <CardDescription>Cartão de crédito e PIX em um só lugar.</CardDescription>
+              </div>
+            </div>
+            <StatusPill label="Demonstração" tone="warning" />
+          </CardHeader>
+          <CardContent>
+            <PaymentsPanel organizationName={tenant.organizationName} />
           </CardContent>
         </Card>
 
