@@ -42,7 +42,9 @@ export default async function PaymentPage({
           planCode={plan.code}
           planName={plan.name}
           priceLabel={plan.priceLabel}
+          priceCents={plan.priceCents}
           configured={configured}
+          merchant={tenant.organizationName}
         />
       </div>
     </PageTransition>

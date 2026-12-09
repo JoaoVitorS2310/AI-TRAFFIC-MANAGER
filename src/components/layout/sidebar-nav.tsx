@@ -24,7 +24,6 @@ export const navGroups: NavGroup[] = [
     label: "Monitoramento",
     items: [
       { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
-      { href: "/chat", label: "Painel visual", icon: BarChart3 },
       { href: "/analytics", label: "Analytics", icon: Activity },
     ],
   },

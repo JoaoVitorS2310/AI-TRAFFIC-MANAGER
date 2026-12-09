@@ -1,264 +1,249 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import {
+  Area,
   Bar,
   BarChart,
   CartesianGrid,
+  ComposedChart,
   Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { ArrowDown, ArrowUp } from "lucide-react";
-import { PageHeader } from "@/components/ui/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 import { DEMO_LABEL } from "@/lib/demo/dashboard";
+import { formatCents, formatNumber, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/* Dados ilustrativos (mesmo formato da referência), em português. */
+const RANGES = [
+  { key: "1d", label: "1 dia", days: 1 },
+  { key: "7d", label: "1 semana", days: 7 },
+  { key: "15d", label: "15 dias", days: 15 },
+  { key: "30d", label: "1 mês", days: 30 },
+  { key: "60d", label: "2 meses", days: 60 },
+  { key: "180d", label: "6 meses", days: 180 },
+] as const;
 
-const anchors = [120, 119, 110, 100, 93, 75, 60, 56, 50, 55, 67, 85, 100, 115, 120];
-function pointAt(i: number) {
-  const t = (i / 95) * (anchors.length - 1);
-  const a = Math.floor(t);
-  const f = t - a;
-  const all = Math.round(anchors[a] * (1 - f) + anchors[Math.min(a + 1, anchors.length - 1)] * f);
-  const desktopShare = i < 24 ? 0.68 : i < 48 ? 0.55 : i < 72 ? 0.45 : 0.69;
-  const desktop = Math.round(all * desktopShare);
-  return { hour: i, allUsers: all, desktop, mobile: all - desktop };
-}
-const activeUsersData = Array.from({ length: 96 }, (_, i) => pointAt(i));
-const xAxisTicks = [0, 32, 64, 95];
-const xAxisLabels: Record<number, string> = {
-  0: "1 abr 14:00",
-  32: "1 abr 22:00",
-  64: "2 abr 06:00",
-  95: "2 abr 14:00",
+type Point = {
+  label: string;
+  spendCents: number;
+  leads: number;
+  cplCents: number;
+  impressions: number;
+  clicks: number;
 };
 
-const metrics = [
-  { label: "Visitantes mensais", value: "27,3 mil", change: "+18,2%", positive: true, spark: [48, 46, 44, 42, 40, 18, 16, 38, 36, 34, 32, 30, 12, 10, 28, 26, 28, 32, 36, 14, 12, 40, 44, 48, 52, 56, 28, 24, 58, 62] },
-  { label: "Visualizações de página", value: "48,2 mil", change: "+12,5%", positive: true, spark: [36, 38, 35, 37, 36, 14, 12, 38, 36, 34, 37, 35, 12, 10, 36, 34, 36, 35, 38, 14, 12, 40, 44, 50, 54, 56, 26, 22, 58, 60] },
-  { label: "Duração média", value: "4,5 min", change: "-14,3%", positive: false, spark: [58, 56, 60, 58, 62, 30, 26, 60, 58, 62, 60, 58, 28, 24, 56, 54, 50, 46, 42, 18, 14, 38, 36, 34, 32, 30, 10, 8, 28, 26] },
-  { label: "Taxa de rejeição", value: "42,3%", change: "-8,7%", positive: false, spark: [52, 56, 50, 54, 58, 62, 60, 54, 52, 56, 50, 54, 60, 58, 50, 48, 46, 44, 40, 46, 44, 38, 36, 34, 36, 32, 38, 36, 30, 28] },
-];
-
-const regionData = [
-  { label: "América do Norte", value: 38, color: "var(--chart-1)" },
-  { label: "EMEA", value: 28, color: "var(--chart-2)" },
-  { label: "Ásia-Pacífico", value: 22, color: "var(--chart-3)" },
-  { label: "América Latina", value: 8, color: "var(--primary)" },
-  { label: "Outros", value: 4, color: "var(--muted-foreground)" },
-];
-const roleData = [
-  { label: "Engenheiro", value: 45, color: "var(--chart-1)" },
-  { label: "Gestor", value: 20, color: "var(--chart-2)" },
-  { label: "Designer", value: 15, color: "var(--chart-3)" },
-  { label: "Cientista de dados", value: 12, color: "var(--primary)" },
-  { label: "Outros", value: 8, color: "var(--muted-foreground)" },
-];
-
-const topPages = [
-  { page: "/home", views: 8420, newUsers: "62,3%", avgTime: "3:42" },
-  { page: "/produtos", views: 6150, newUsers: "45,1%", avgTime: "4:15" },
-  { page: "/planos", views: 4830, newUsers: "38,7%", avgTime: "2:58" },
-  { page: "/blog", views: 3920, newUsers: "71,4%", avgTime: "5:30" },
-  { page: "/docs", views: 3410, newUsers: "29,8%", avgTime: "6:12" },
-  { page: "/sobre", views: 2980, newUsers: "55,6%", avgTime: "2:15" },
-  { page: "/contato", views: 2540, newUsers: "48,2%", avgTime: "1:48" },
-  { page: "/novidades", views: 2210, newUsers: "22,1%", avgTime: "4:55" },
-  { page: "/suporte", views: 1870, newUsers: "59,3%", avgTime: "3:22" },
-  { page: "/carreiras", views: 1520, newUsers: "83,1%", avgTime: "2:34" },
-];
-const maxViews = Math.max(...topPages.map((item) => item.views));
-
-const topEvents = [
-  { event: "page_view", count: 18420, users: 12300, newUsers: 4920 },
-  { event: "session_start", count: 14850, users: 9870, newUsers: 3950 },
-  { event: "first_visit", count: 8230, users: 8230, newUsers: 8230 },
-  { event: "user_engagement", count: 6120, users: 4510, newUsers: 1580 },
-  { event: "click", count: 3540, users: 2680, newUsers: 940 },
-  { event: "scroll", count: 2910, users: 2140, newUsers: 750 },
-  { event: "form_submit", count: 1870, users: 1350, newUsers: 540 },
-  { event: "video_play", count: 1240, users: 980, newUsers: 390 },
-  { event: "search", count: 960, users: 720, newUsers: 290 },
-  { event: "share", count: 580, users: 410, newUsers: 160 },
-];
-const maxCount = Math.max(...topEvents.map((item) => item.count));
-
-function Sparkline({ data }: { data: number[] }) {
-  return (
-    <div className="h-10 w-full" aria-hidden>
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data.map((v, i) => ({ i, v }))}>
-          <Line type="linear" dataKey="v" stroke="var(--chart-1)" strokeWidth={1.5} dot={false} isAnimationActive={false} />
-        </LineChart>
-      </ResponsiveContainer>
-    </div>
-  );
+function seeded(i: number, seed: number) {
+  const x = Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453;
+  return x - Math.floor(x);
 }
 
-function MetricCard({ label, value, change, positive, spark }: (typeof metrics)[number]) {
+function buildSeries(days: number, seed: number): Point[] {
+  const count = days <= 7 ? days : days <= 30 ? 30 : days <= 60 ? 30 : 24;
+  const step = days / count;
+  const today = new Date();
+  const out: Point[] = [];
+  for (let i = 0; i < count; i++) {
+    const dayOffset = Math.round((count - 1 - i) * step);
+    const date = new Date(today);
+    date.setDate(today.getDate() - dayOffset);
+    const wave = 0.82 + 0.26 * Math.sin((i / count) * Math.PI * 2 + seed) + seeded(i, seed) * 0.14;
+    const spendCents = Math.round(145000 * wave * step);
+    const cplCents = Math.round(4800 + 1200 * (1 - wave) + seeded(i, seed + 3) * 900);
+    const leads = Math.max(1, Math.round(spendCents / cplCents));
+    const impressions = Math.round(spendCents / 22 * (0.9 + seeded(i, seed + 7) * 0.2));
+    const clicks = Math.round(impressions * (0.012 + seeded(i, seed + 11) * 0.006));
+    out.push({
+      label: date.toLocaleDateString("pt-BR", days <= 7 ? { weekday: "short" } : { day: "2-digit", month: "short" }),
+      spendCents,
+      leads,
+      cplCents: Math.round(spendCents / leads),
+      impressions,
+      clicks,
+    });
+  }
+  return out;
+}
+
+function Metric({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "good" | "bad" }) {
   return (
     <Card className="atm-surface atm-lift">
-      <CardContent className="flex flex-col gap-3 p-5">
+      <CardContent className="flex flex-col gap-2 p-5">
         <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">{label}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-3xl font-semibold tracking-tight tabular-nums">{value}</span>
-          <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", positive ? "bg-success-soft text-success" : "bg-destructive/10 text-destructive")}>
-            {positive ? <ArrowUp aria-hidden className="size-3" /> : <ArrowDown aria-hidden className="size-3" />}
-            {change}
-          </span>
-        </div>
-        <p className="text-xs text-muted-foreground">Últimos 30 dias vs. período anterior</p>
-        <Sparkline data={spark} />
+        <p className="text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
+        {hint && (
+          <p className={cn("text-xs", tone === "good" ? "text-success" : tone === "bad" ? "text-destructive" : "text-muted-foreground")}>
+            {hint}
+          </p>
+        )}
       </CardContent>
     </Card>
-  );
-}
-
-function StackedBarCard({ title, data }: { title: string; data: typeof regionData }) {
-  const total = data.reduce((sum, item) => sum + item.value, 0);
-  const chartData = [Object.fromEntries(data.map((item) => [item.label, item.value]))];
-  return (
-    <Card className="atm-surface">
-      <CardHeader className="pb-2"><CardTitle>{title}</CardTitle></CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <div className="h-6 w-full overflow-hidden rounded-md">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} layout="vertical" margin={{ top: 0, right: 0, bottom: 0, left: 0 }} barCategoryGap={0}>
-              <XAxis type="number" hide />
-              <YAxis type="category" hide />
-              {data.map((item, index) => (
-                <Bar key={item.label} dataKey={item.label} stackId="stack" fill={item.color} isAnimationActive={false} radius={index === 0 ? [4, 0, 0, 4] : index === data.length - 1 ? [0, 4, 4, 0] : [0, 0, 0, 0]} />
-              ))}
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {data.map((item) => (
-            <li key={item.label} className="flex flex-wrap items-center gap-2 text-xs">
-              <span aria-hidden className="size-2.5 rounded-sm" style={{ background: item.color }} />
-              <span className="font-medium">{item.label}</span>
-              <span className="text-muted-foreground">{item.value}% · {((item.value / total) * 100).toFixed(0)}%</span>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
-  );
-}
-
-function Progress({ value, max }: { value: number; max: number }) {
-  return (
-    <span className="block h-1.5 w-full min-w-16 overflow-hidden rounded-full bg-muted">
-      <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(4, (value / max) * 100)}%` }} />
-    </span>
   );
 }
 
 export default function AnalyticsPage() {
+  const [rangeKey, setRangeKey] = useState<string>("30d");
+  const range = RANGES.find((item) => item.key === rangeKey) ?? RANGES[3];
+  const data = useMemo(() => buildSeries(range.days, 5), [range.days]);
+
+  const totals = useMemo(() => {
+    const spendCents = data.reduce((sum, point) => sum + point.spendCents, 0);
+    const leads = data.reduce((sum, point) => sum + point.leads, 0);
+    const impressions = data.reduce((sum, point) => sum + point.impressions, 0);
+    const clicks = data.reduce((sum, point) => sum + point.clicks, 0);
+    return {
+      spendCents,
+      leads,
+      impressions,
+      clicks,
+      cplCents: leads ? Math.round(spendCents / leads) : 0,
+      cpcCents: clicks ? Math.round(spendCents / clicks) : 0,
+      ctr: impressions ? clicks / impressions : 0,
+    };
+  }, [data]);
+
+  const campaigns = useMemo(() => {
+    const names = ["Captação · Goiânia", "Especialidades · Conversão", "Retargeting WhatsApp"];
+    const shares = [0.46, 0.31, 0.23];
+    return names.map((name, index) => {
+      const spendCents = Math.round(totals.spendCents * shares[index]);
+      const leads = Math.round(totals.leads * shares[index] * (index === 2 ? 1.12 : index === 1 ? 0.94 : 1));
+      return { name, spendCents, leads, cplCents: leads ? Math.round(spendCents / leads) : 0, share: shares[index] };
+    });
+  }, [totals]);
+
+  const maxCpl = Math.max(...campaigns.map((campaign) => campaign.cplCents), 1);
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Analytics"
-        description={`Visão ilustrativa de audiência, engajamento e eventos · ${DEMO_LABEL.toLowerCase()}.`}
-        breadcrumb={[{ label: "Painel" }, { label: "Analytics" }]}
+        title="Tráfego pago"
+        description={`Investimento, leads e eficiência das campanhas · ${DEMO_LABEL.toLowerCase()}.`}
+        breadcrumb={[{ label: "Painel" }, { label: "Tráfego pago" }]}
         badge={<Badge variant="warning">{DEMO_LABEL}</Badge>}
+        actions={
+          <div className="flex flex-wrap gap-1 rounded-full border border-border bg-muted p-1" role="group" aria-label="Período do relatório">
+            {RANGES.map((item) => (
+              <Button
+                key={item.key}
+                type="button"
+                size="sm"
+                variant={rangeKey === item.key ? "default" : "ghost"}
+                aria-pressed={rangeKey === item.key}
+                onClick={() => setRangeKey(item.key)}
+                className="h-8 px-3"
+              >
+                {item.label}
+              </Button>
+            ))}
+          </div>
+        }
       />
+
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <Metric label="Investimento" value={formatCents(totals.spendCents)} hint={`${range.label} · valores ${DEMO_LABEL.toLowerCase()}`} />
+        <Metric label="Leads" value={formatNumber(totals.leads)} hint="contatos recebidos no período" tone="good" />
+        <Metric label="CPL médio" value={formatCents(totals.cplCents)} hint="custo por lead" />
+        <Metric label="Cliques" value={formatNumber(totals.clicks)} hint="cliques nos anúncios" />
+        <Metric label="CPC" value={formatCents(totals.cpcCents)} hint="custo por clique" />
+        <Metric label="CTR" value={formatPercent(totals.ctr)} hint="cliques por impressão" tone="good" />
+      </section>
 
       <Card className="atm-surface">
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
           <div>
-            <CardTitle>Usuários ativos</CardTitle>
-            <p className="mt-1 text-sm text-muted-foreground">96 intervalos de 15 minutos · 1 a 2 de abril</p>
+            <CardTitle>Investimento e leads</CardTitle>
+            <p className="mt-1 text-sm text-muted-foreground">Evolução diária · {range.label.toLowerCase()}</p>
           </div>
+          <Badge variant="outline">{range.label}</Badge>
         </CardHeader>
         <CardContent>
-          <div className="h-72 w-full" role="img" aria-label="Gráfico de usuários ativos por dispositivo">
+          <div className="h-80 w-full" role="img" aria-label="Gráfico de investimento e leads no período selecionado">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={activeUsersData} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
+              <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="atm-atm-spend" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
-                <XAxis dataKey="hour" type="number" domain={[0, 95]} ticks={xAxisTicks} tickFormatter={(v: number) => xAxisLabels[v] ?? ""} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis domain={[0, 120]} ticks={[0, 20, 40, 60, 80, 100, 120]} width={40} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="label" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={24} />
+                <YAxis yAxisId="left" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} tickFormatter={(value: number) => `${Math.round(value / 1000)}k`} tickLine={false} axisLine={false} />
+                <YAxis yAxisId="right" orientation="right" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} tickLine={false} axisLine={false} width={28} />
                 <Tooltip
                   cursor={{ stroke: "var(--border-strong)", strokeDasharray: "3 3" }}
                   contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: "0.75rem", color: "var(--foreground)", fontSize: 12 }}
+                  formatter={(value, name) => [name === "Investimento" ? formatCents(Number(value)) : formatNumber(Number(value)), name]}
                 />
-                <Line type="linear" dataKey="allUsers" name="Todos" stroke="var(--chart-1)" strokeWidth={2} dot={false} />
-                <Line type="linear" dataKey="desktop" name="Desktop" stroke="var(--chart-2)" strokeWidth={2} dot={false} />
-                <Line type="linear" dataKey="mobile" name="Mobile" stroke="var(--chart-3)" strokeWidth={2} dot={false} />
-              </LineChart>
+                <Area yAxisId="left" type="monotone" dataKey="spendCents" name="Investimento" stroke="var(--chart-1)" fill="url(#atm-atm-spend)" strokeWidth={2} />
+                <Line yAxisId="right" type="monotone" dataKey="leads" name="Leads" stroke="var(--chart-2)" strokeWidth={2} dot={false} />
+              </ComposedChart>
             </ResponsiveContainer>
           </div>
           <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-2"><span aria-hidden className="size-2.5 rounded-full bg-chart-1" /> Todos</span>
-            <span className="inline-flex items-center gap-2"><span aria-hidden className="size-2.5 rounded-full bg-chart-2" /> Desktop</span>
-            <span className="inline-flex items-center gap-2"><span aria-hidden className="size-2.5 rounded-full bg-chart-3" /> Mobile</span>
+            <span className="inline-flex items-center gap-2"><span aria-hidden className="size-2.5 rounded-full bg-chart-1" /> Investimento</span>
+            <span className="inline-flex items-center gap-2"><span aria-hidden className="size-2.5 rounded-full bg-chart-2" /> Leads</span>
           </div>
         </CardContent>
       </Card>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {metrics.map((metric, index) => <MetricCard key={metric.label} {...metric} spark={metrics[index].spark} />)}
+      <section className="flex flex-col gap-4">
+        <h2 className="atm-display text-2xl">Desempenho por campanha</h2>
+        <Card className="atm-surface">
+          <CardContent className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-sm">
+              <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr><th className="py-3 font-medium">Campanha</th><th className="py-3 font-medium">Investimento</th><th className="py-3 font-medium">Leads</th><th className="py-3 font-medium">CPL</th><th className="py-3 font-medium">Participação</th></tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {campaigns.map((campaign) => (
+                  <tr key={campaign.name} className="transition-colors hover:bg-accent/30">
+                    <th scope="row" className="py-3 text-left font-medium">{campaign.name}</th>
+                    <td className="py-3 tabular-nums">{formatCents(campaign.spendCents)}</td>
+                    <td className="py-3 tabular-nums">{formatNumber(campaign.leads)}</td>
+                    <td className="py-3 font-semibold tabular-nums">{formatCents(campaign.cplCents)}</td>
+                    <td className="py-3">
+                      <div className="flex items-center gap-3">
+                        <span className="block h-1.5 w-24 overflow-hidden rounded-full bg-muted">
+                          <span className="block h-full rounded-full bg-primary" style={{ width: `${campaign.share * 100}%` }} />
+                        </span>
+                        <span className="text-xs tabular-nums text-muted-foreground">{Math.round(campaign.share * 100)}%</span>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="atm-display text-2xl">Demografia</h2>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <StackedBarCard title="Região" data={regionData} />
-          <StackedBarCard title="Cargo" data={roleData} />
-        </div>
-      </section>
-
-      <section className="flex flex-col gap-4">
-        <h2 className="atm-display text-2xl">Engajamento</h2>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card className="atm-surface">
-            <CardHeader><CardTitle>Páginas mais visitadas</CardTitle></CardHeader>
-            <CardContent className="overflow-x-auto">
-              <table className="w-full min-w-[420px] text-sm">
-                <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                  <tr><th className="py-2 font-medium">Página</th><th className="py-2 font-medium">Visualizações</th><th className="py-2 font-medium">Novos</th><th className="py-2 font-medium">Tempo</th></tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {topPages.map((item) => (
-                    <tr key={item.page} className="transition-colors hover:bg-accent/30">
-                      <th scope="row" className="py-2 text-left font-medium">{item.page}</th>
-                      <td className="py-2"><div className="flex flex-col gap-1"><Progress value={item.views} max={maxViews} /><span className="text-xs tabular-nums text-muted-foreground">{item.views.toLocaleString("pt-BR")}</span></div></td>
-                      <td className="py-2 tabular-nums">{item.newUsers}</td>
-                      <td className="py-2 tabular-nums">{item.avgTime}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </CardContent>
-          </Card>
-
-          <Card className="atm-surface">
-            <CardHeader><CardTitle>Eventos mais comuns</CardTitle></CardHeader>
-            <CardContent className="overflow-x-auto">
-              <table className="w-full min-w-[420px] text-sm">
-                <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                  <tr><th className="py-2 font-medium">Evento</th><th className="py-2 font-medium">Contagem</th><th className="py-2 font-medium">Usuários</th><th className="py-2 font-medium">Novos</th></tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {topEvents.map((item) => (
-                    <tr key={item.event} className="transition-colors hover:bg-accent/30">
-                      <th scope="row" className="py-2 text-left font-medium">{item.event}</th>
-                      <td className="py-2"><div className="flex flex-col gap-1"><Progress value={item.count} max={maxCount} /><span className="text-xs tabular-nums text-muted-foreground">{item.count.toLocaleString("pt-BR")}</span></div></td>
-                      <td className="py-2 tabular-nums">{item.users.toLocaleString("pt-BR")}</td>
-                      <td className="py-2 tabular-nums">{item.newUsers.toLocaleString("pt-BR")}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </CardContent>
-          </Card>
-        </div>
+        <h2 className="atm-display text-2xl">Qualidade por campanha</h2>
+        <Card className="atm-surface">
+          <CardHeader className="pb-2"><CardTitle>CPL por campanha</CardTitle></CardHeader>
+          <CardContent className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={campaigns} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 0 }}>
+                <CartesianGrid horizontal={false} stroke="var(--border)" strokeDasharray="3 4" />
+                <XAxis type="number" tickFormatter={(value: number) => `${Math.round(value / 100)}`} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis type="category" dataKey="name" width={150} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip formatter={(value) => formatCents(Number(value))} contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: "0.75rem", fontSize: 12 }} />
+                <Bar dataKey="cplCents" name="CPL" fill="var(--chart-1)" radius={[0, 6, 6, 0]} maxBarSize={22} />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+        <p className="text-xs text-muted-foreground">
+          Intervalo de referência: {Math.min(...campaigns.map((campaign) => campaign.cplCents))} a {maxCpl} centavos por lead. Dados ilustrativos, não lidos da Meta Ads.
+        </p>
       </section>
     </div>
   );

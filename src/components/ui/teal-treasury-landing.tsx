@@ -1530,7 +1530,11 @@ function Cta({ c, brand, onGetStarted, openSignal, reduced, go }: { c: NonNullab
     }
     setState("sending")
     const ok = await settle(onGetStarted ? () => onGetStarted(email.trim()) : undefined, 900)
-    setState(ok ? "done" : "error")
+    if (ok) {
+      window.location.assign("/cadastro")
+      return
+    }
+    setState("error")
   }
   return (
     <section className="ttl-sec ttl-cta-sec" data-sec="get-started">
@@ -1550,7 +1554,7 @@ function Cta({ c, brand, onGetStarted, openSignal, reduced, go }: { c: NonNullab
                 <span className="ttl-done-ic">
                   <Icon d={I.check} size={16} stroke={2.4} />
                 </span>
-                Enviamos o link de acesso para {email.trim()}.
+                Redirecionando para a criação de conta...
               </div>
             ) : (
               <form className="ttl-cta-row" onSubmit={submit} noValidate>

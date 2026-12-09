@@ -64,8 +64,8 @@ export default function ChatPage() {
           { label: "Planos", href: "#pricing" },
           { label: "Perguntas", href: "#faq" },
         ],
-        login: { label: "Assistente", href: "/chat/assistente" },
-        cta: { label: "Abrir painel", href: "/dashboard" },
+        login: { label: "Entrar", href: "/login" },
+        cta: { label: "Criar conta", href: "/cadastro" },
       }}
       hero={{
         title: "Tráfego pago,\n*uma* leitura clara",

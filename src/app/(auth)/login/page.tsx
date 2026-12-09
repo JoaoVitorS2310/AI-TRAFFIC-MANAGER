@@ -1,5 +1,4 @@
-import { AuthShell } from "@/components/auth/auth-shell";
-import { LoginForm } from "@/components/auth/login-form";
+import { LoginSso } from "@/components/auth/login-sso";
 import { getServerEnv } from "@/lib/env";
 
 export const metadata = { title: "Entrar" };
@@ -14,14 +13,5 @@ export default async function LoginPage({
     callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/dashboard";
   const demoAvailable = env.NODE_ENV !== "production" && env.DEV_MAIL_FALLBACK === "true";
 
-  return (
-    <AuthShell
-      title="Bem-vindo de volta"
-      description="Entre com sua conta para acessar o painel da sua organização."
-      backHref="/"
-      backLabel="Voltar ao site"
-    >
-      <LoginForm callbackUrl={safeCallback} demoAvailable={demoAvailable} />
-    </AuthShell>
-  );
+  return <LoginSso callbackUrl={safeCallback} demoAvailable={demoAvailable} />;
 }

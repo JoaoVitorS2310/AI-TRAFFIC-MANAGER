@@ -75,7 +75,8 @@ export function Pricing({
         </p>
       </div>
 
-      <div className="mb-10 flex items-center justify-center">
+      <div className="mb-10 flex flex-wrap items-center justify-center gap-3">
+        <span className={cn("text-sm font-semibold", isMonthly ? "text-primary" : "text-muted-foreground")}>Mensal</span>
         <label className="relative inline-flex cursor-pointer items-center">
           <Label>
             <Switch
@@ -86,8 +87,8 @@ export function Pricing({
             />
           </Label>
         </label>
-        <span className="ml-2 font-semibold">
-          Visão anual <span className="text-primary">(12 parcelas, sem desconto)</span>
+        <span className={cn("text-sm font-semibold", !isMonthly ? "text-primary" : "text-muted-foreground")}>
+          Anual <span className="font-normal text-muted-foreground">(12 parcelas, sem desconto)</span>
         </span>
       </div>
 
