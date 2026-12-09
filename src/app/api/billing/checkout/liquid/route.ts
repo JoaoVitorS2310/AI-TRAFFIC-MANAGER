@@ -8,7 +8,7 @@ import { getStripe } from "@/server/billing/stripe";
 import { syncStripeSubscription } from "@/server/billing/subscriptions";
 
 const schema = z.object({
-  token: z.string().min(4).max(200),
+  paymentMethodId: z.string().min(4).max(200),
   planCode: z.string().refine(isPlanCode, "Plano inválido"),
   cycle: z.enum(["monthly", "annual"]).default("monthly"),
 });
@@ -53,8 +53,13 @@ export async function POST(request: Request) {
       customerId = customer.id;
     }
 
-    const paymentMethod = await stripe.paymentMethods.create({ type: "card", card: { token: parsed.data.token } });
-    await stripe.paymentMethods.attach(paymentMethod.id, { customer: customerId });
+    const paymentMethod = await stripe.paymentMethods.retrieve(parsed.data.paymentMethodId);
+    if (paymentMethod.customer && paymentMethod.customer !== customerId) {
+      throw new Error("Método de pagamento inválido para esta organização");
+    }
+    if (!paymentMethod.customer) {
+      await stripe.paymentMethods.attach(paymentMethod.id, { customer: customerId });
+    }
 
     const product = await stripe.products.create({
       name: `AI Traffic Manager — ${plan.name}`,

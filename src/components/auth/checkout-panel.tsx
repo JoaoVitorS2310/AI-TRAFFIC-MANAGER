@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { loadStripe, type Stripe } from "@stripe/stripe-js";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
@@ -20,6 +19,8 @@ export function CheckoutPanel({
   configured,
   merchant,
   publishableKey,
+  provider = "stripe",
+  pagarmePublicKey = "",
   initialCycle = "monthly",
 }: {
   planCode: string;
@@ -31,21 +32,14 @@ export function CheckoutPanel({
   configured: boolean;
   merchant: string;
   publishableKey: string;
+  provider?: "stripe" | "pagarme";
+  pagarmePublicKey?: string;
   initialCycle?: "monthly" | "annual";
 }) {
   const router = useRouter();
   const [cycle, setCycle] = useState<"monthly" | "annual">(initialCycle);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [stripe, setStripe] = useState<Stripe | null>(null);
-
-  useEffect(() => {
-    if (!configured || !publishableKey) return;
-    let active = true;
-    void loadStripe(publishableKey).then((loaded) => { if (active) setStripe(loaded); });
-    return () => { active = false; };
-  }, [configured, publishableKey]);
-
   const money = (cents: number) =>
     new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
 
@@ -56,43 +50,60 @@ export function CheckoutPanel({
 
   async function gatewayPay(details: LiquidPayDetails) {
     setError(null);
-    if (!stripe) throw new Error("Stripe ainda está carregando. Tente novamente.");
     if (details.method !== "card") throw new Error("Use o formulário de cartão para pagar.");
     const [mm, yy] = details.expiry.split("/");
     const month = Number(mm);
     const year = 2000 + Number(yy);
     if (!month || !year) throw new Error("Validade inválida.");
 
-    const token = await (stripe as unknown as {
-      createToken: (type: "card", data: Record<string, unknown>) => Promise<{ token?: { id: string } | null; error?: { message?: string } | null }>;
-    }).createToken("card", {
-      number: details.number,
-      exp_month: month,
-      exp_year: year,
-      cvc: details.cvc,
-      name: details.name,
-    });
-    if (token.error) throw new Error(token.error.message ?? "Cartão recusado.");
-    if (!token.token) throw new Error("Não foi possível tokenizar o cartão.");
+    let payload: { error?: string; ok?: boolean };
 
-    const response = await fetch("/api/billing/checkout/liquid", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token: token.token.id, planCode, cycle }),
-    });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error ?? "Pagamento recusado.");
+    if (provider === "pagarme") {
+      if (!pagarmePublicKey) throw new Error("PAGARME_PUBLIC_KEY não configurada.");
+      // Tokenização feita diretamente na Pagar.me com a chave pública — a secret nunca sai do servidor.
+      const tokenResponse = await fetch(
+        `https://api.pagar.me/core/v5/tokens?appId=${encodeURIComponent(pagarmePublicKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "card",
+            card: {
+              number: details.number,
+              holder_name: details.name,
+              exp_month: String(month),
+              exp_year: String(year),
+              cvv: details.cvc,
+            },
+          }),
+        },
+      );
+      const tokenPayload = await tokenResponse.json();
+      if (!tokenResponse.ok || !tokenPayload.id) {
+        throw new Error(tokenPayload.message ?? "Não foi possível tokenizar o cartão.");
+      }
 
-    if (payload.requiresAction && payload.clientSecret) {
-      const confirmation = await stripe.confirmCardPayment(payload.clientSecret);
-      if (confirmation.error) throw new Error(confirmation.error.message ?? "Confirmação recusada.");
+      const response = await fetch("/api/billing/pagarme/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: tokenPayload.id,
+          planCode,
+          cycle,
+          holderName: details.name,
+        }),
+      });
+      payload = await response.json();
+    } else {
+      // Stripe exige Elements para cartão; use o checkout incorporado nesse modo.
+      throw new Error("Para Stripe, use o checkout incorporado. Troque PAYMENT_PROVIDER para pagarme.");
     }
 
+    if (payload.error) throw new Error(payload.error);
     window.setTimeout(() => {
       router.replace("/dashboard?checkout=success");
       router.refresh();
     }, 1800);
-
     return { paid: true };
   }
 
@@ -168,7 +179,7 @@ export function CheckoutPanel({
               layout="form"
               onPay={configured ? gatewayPay : demoPay}
               note={configured
-                ? `Cartão tokenizado pelo Stripe · ${cycle === "annual" ? "cobrança anual única" : "cobrança mensal"}`
+                ? `Cartão tokenizado pela ${provider === "pagarme" ? "Pagar.me" : "Stripe"} · ${cycle === "annual" ? "cobrança anual única" : "cobrança mensal"}`
                 : "Checkout visual · nenhuma cobrança é feita"}
               resetAfter={0}
             />

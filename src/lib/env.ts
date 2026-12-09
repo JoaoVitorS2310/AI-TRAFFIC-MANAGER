@@ -15,6 +15,11 @@ const serverEnvSchema = z.object({
   META_WEBHOOK_VERIFY_TOKEN: z.string().default(""),
   TOKEN_ENCRYPTION_KEY: z.string().default(""),
   // Stripe: cobrança real das assinaturas mensais.
+  /** Provedor ativo: stripe ou pagarme. */
+  PAYMENT_PROVIDER: z.enum(["stripe", "pagarme"]).default("stripe"),
+  PAGARME_SECRET_KEY: z.string().default(""),
+  PAGARME_PUBLIC_KEY: z.string().default(""),
+  PAGARME_WEBHOOK_SECRET: z.string().default(""),
   STRIPE_SECRET_KEY: z.string().default(""),
   STRIPE_WEBHOOK_SECRET: z.string().default(""),
   /** Chave pública (pk_test_/pk_live_) usada apenas no navegador para o checkout incorporado. */

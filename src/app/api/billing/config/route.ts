@@ -4,9 +4,15 @@ import { PLANS, PREMIUM_FEATURES } from "@/lib/plans/catalog";
 
 /** Configuração pública de cobrança: nunca expõe chaves do Stripe. */
 export async function GET() {
-  const configured = Boolean(getServerEnv().STRIPE_SECRET_KEY);
+  const env = getServerEnv();
+  const provider = env.PAYMENT_PROVIDER;
+  const configured = provider === "pagarme"
+    ? Boolean(env.PAGARME_SECRET_KEY && env.PAGARME_PUBLIC_KEY)
+    : Boolean(env.STRIPE_SECRET_KEY);
   return NextResponse.json({
     configured,
+    provider,
+    publicKey: provider === "pagarme" ? env.PAGARME_PUBLIC_KEY : env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
     currency: "BRL",
     plans: PLANS.map((plan) => ({
       code: plan.code,

@@ -19,7 +19,10 @@ export default async function PaymentPage({
   if (!query.plano || !isPlanCode(query.plano)) redirect("/settings");
 
   const plan = getPlan(query.plano)!;
-  const configured = Boolean(getServerEnv().STRIPE_SECRET_KEY);
+  const env = getServerEnv();
+  const configured = env.PAYMENT_PROVIDER === "pagarme"
+    ? Boolean(env.PAGARME_SECRET_KEY && env.PAGARME_PUBLIC_KEY)
+    : Boolean(env.STRIPE_SECRET_KEY);
   const paid = query.checkout === "success";
 
   return (
@@ -48,6 +51,8 @@ export default async function PaymentPage({
           configured={configured}
           merchant={tenant.organizationName}
           publishableKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""}
+          provider={env.PAYMENT_PROVIDER}
+          pagarmePublicKey={env.PAGARME_PUBLIC_KEY}
           initialCycle={query.ciclo === "anual" ? "annual" : "monthly"}
         />
       </div>

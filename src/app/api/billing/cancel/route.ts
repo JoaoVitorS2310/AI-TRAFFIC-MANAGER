@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getTenantFromRequest, requirePermission } from "@/server/auth/tenant";
+import { getServerEnv } from "@/lib/env";
 import { prisma } from "@/server/db/prisma";
 
 const schema = z.object({
@@ -22,6 +23,15 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Informe o motivo do cancelamento" }, { status: 400 });
 
   const current = await prisma.subscription.findUnique({ where: { organizationId: tenant.organizationId } });
+  const env = getServerEnv();
+  if (env.PAYMENT_PROVIDER === "pagarme" && current?.externalSubscriptionId) {
+    try {
+      const { pagarme, pagarmeConfigured } = await import("@/server/billing/pagarme");
+      if (pagarmeConfigured()) await pagarme.cancelSubscription(current.externalSubscriptionId);
+    } catch (cause) {
+      return NextResponse.json({ error: cause instanceof Error ? cause.message : "Não foi possível cancelar no gateway." }, { status: 400 });
+    }
+  }
   const currentPeriodEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
   await prisma.$transaction([
