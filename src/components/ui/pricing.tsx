@@ -78,21 +78,22 @@ export function Pricing({
         </p>
       </div>
 
-      <div className="mb-10 flex flex-wrap items-center justify-center gap-3">
-        <span className={cn("text-sm font-semibold", isMonthly ? "text-primary" : "text-muted-foreground")}>Mensal</span>
-        <label className="relative inline-flex cursor-pointer items-center">
-          <Label>
-            <Switch
-              ref={switchRef}
-              checked={!isMonthly}
-              onCheckedChange={handleToggle}
-              className="relative"
-            />
-          </Label>
-        </label>
-        <span className={cn("text-sm font-semibold", !isMonthly ? "text-primary" : "text-muted-foreground")}>
-          Anual <span className="font-normal text-muted-foreground">(12 parcelas, sem desconto)</span>
-        </span>
+      <div className="mb-10 flex flex-col items-center gap-2">
+        <div className="flex items-center gap-3">
+          <span className={cn("whitespace-nowrap text-sm font-semibold", isMonthly ? "text-primary" : "text-muted-foreground")}>Mensal</span>
+          <label className="relative inline-flex cursor-pointer items-center">
+            <Label>
+              <Switch
+                ref={switchRef}
+                checked={!isMonthly}
+                onCheckedChange={handleToggle}
+                className="relative"
+              />
+            </Label>
+          </label>
+          <span className={cn("whitespace-nowrap text-sm font-semibold", !isMonthly ? "text-primary" : "text-muted-foreground")}>Anual</span>
+        </div>
+        <span className="text-center text-xs text-muted-foreground">12 parcelas, sem desconto</span>
       </div>
 
       <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

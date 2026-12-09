@@ -13,6 +13,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Permite que o celular na mesma rede carregue os recursos de dev do Next
+  // (HMR e stack frames). Sem isso o JS não hidrata e a página fica estática.
+  allowedDevOrigins: ["192.168.1.25", "localhost"],
   async headers() {
     return [
       {

@@ -2735,6 +2735,11 @@ const TTL_CSS = `
 .ttl-flow{width:min(300px,calc(100vw - 48px))}
 .ttl-device-wrap{padding:0 12px;margin-top:44px}
 .ttl-device-bezel{padding:6px;border-radius:16px}
+.ttl-nav-in{gap:8px;padding:0 12px}
+.ttl-brand span{max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.ttl-nav-end{gap:6px}
+.ttl-btn-sm{padding:0 14px;font-size:13px}
+.ttl-hero{padding-top:56px}
 }
 
 @media (prefers-reduced-motion:reduce){
