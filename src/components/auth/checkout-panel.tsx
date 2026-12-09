@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { loadStripe, type Stripe } from "@stripe/stripe-js";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
@@ -8,7 +9,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { LiquidCheckout, type LiquidPayDetails } from "@/components/ui/liquid-glass-checkout";
-import { EmbeddedCheckoutPanel } from "@/components/billing/embedded-checkout";
 
 export function CheckoutPanel({
   planCode,
@@ -37,6 +37,14 @@ export function CheckoutPanel({
   const [cycle, setCycle] = useState<"monthly" | "annual">(initialCycle);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [stripe, setStripe] = useState<Stripe | null>(null);
+
+  useEffect(() => {
+    if (!configured || !publishableKey) return;
+    let active = true;
+    void loadStripe(publishableKey).then((loaded) => { if (active) setStripe(loaded); });
+    return () => { active = false; };
+  }, [configured, publishableKey]);
 
   const money = (cents: number) =>
     new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
@@ -44,6 +52,48 @@ export function CheckoutPanel({
   async function demoPay(_details: LiquidPayDetails) {
     await new Promise((resolve) => setTimeout(resolve, 1100));
     return { demo: true };
+  }
+
+  async function gatewayPay(details: LiquidPayDetails) {
+    setError(null);
+    if (!stripe) throw new Error("Stripe ainda está carregando. Tente novamente.");
+    if (details.method !== "card") throw new Error("Use o formulário de cartão para pagar.");
+    const [mm, yy] = details.expiry.split("/");
+    const month = Number(mm);
+    const year = 2000 + Number(yy);
+    if (!month || !year) throw new Error("Validade inválida.");
+
+    const token = await (stripe as unknown as {
+      createToken: (type: "card", data: Record<string, unknown>) => Promise<{ token?: { id: string } | null; error?: { message?: string } | null }>;
+    }).createToken("card", {
+      number: details.number,
+      exp_month: month,
+      exp_year: year,
+      cvc: details.cvc,
+      name: details.name,
+    });
+    if (token.error) throw new Error(token.error.message ?? "Cartão recusado.");
+    if (!token.token) throw new Error("Não foi possível tokenizar o cartão.");
+
+    const response = await fetch("/api/billing/checkout/liquid", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: token.token.id, planCode, cycle }),
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.error ?? "Pagamento recusado.");
+
+    if (payload.requiresAction && payload.clientSecret) {
+      const confirmation = await stripe.confirmCardPayment(payload.clientSecret);
+      if (confirmation.error) throw new Error(confirmation.error.message ?? "Confirmação recusada.");
+    }
+
+    window.setTimeout(() => {
+      router.replace("/dashboard?checkout=success");
+      router.refresh();
+    }, 1800);
+
+    return { paid: true };
   }
 
   async function enterDemo() {
@@ -108,21 +158,21 @@ export function CheckoutPanel({
 
       <Card className="atm-surface overflow-hidden">
         <CardContent className="p-4 sm:p-6">
-          {configured ? (
-            <EmbeddedCheckoutPanel planCode={planCode} cycle={cycle} publishableKey={publishableKey} />
-          ) : (
-            <div className="flex flex-col items-center gap-4">
-              <LiquidCheckout
-                amount={(cycle === "annual" ? annualPriceCents : priceCents) / 100}
-                currency="BRL"
-                locale="pt-BR"
-                merchant={merchant}
-                tone="dark"
-                onPay={demoPay}
-                note="Checkout visual · nenhuma cobrança é feita"
-              />
-            </div>
-          )}
+          <div className="flex flex-col items-center gap-4">
+            <LiquidCheckout
+              amount={(cycle === "annual" ? annualPriceCents : priceCents) / 100}
+              currency="BRL"
+              locale="pt-BR"
+              merchant={merchant}
+              tone="dark"
+              layout="form"
+              onPay={configured ? gatewayPay : demoPay}
+              note={configured
+                ? `Cartão tokenizado pelo Stripe · ${cycle === "annual" ? "cobrança anual única" : "cobrança mensal"}`
+                : "Checkout visual · nenhuma cobrança é feita"}
+              resetAfter={0}
+            />
+          </div>
         </CardContent>
       </Card>
 
