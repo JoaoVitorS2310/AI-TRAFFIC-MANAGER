@@ -45,6 +45,7 @@ export default async function PaymentPage({
           priceCents={plan.priceCents}
           configured={configured}
           merchant={tenant.organizationName}
+          publishableKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""}
         />
       </div>
     </PageTransition>

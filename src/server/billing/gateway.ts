@@ -15,6 +15,7 @@ export type CheckoutInput = {
 export interface PaymentGateway {
   readonly configured: boolean;
   createCheckoutSession(input: CheckoutInput): Promise<{ url: string }>;
+  createEmbeddedCheckout(input: CheckoutInput): Promise<{ clientSecret: string }>;
 }
 
 /** Usado quando não há chave Stripe: falha de forma explícita, nunca finge cobrança. */
@@ -22,6 +23,10 @@ export class NotConfiguredGateway implements PaymentGateway {
   readonly configured = false;
 
   async createCheckoutSession(_input: CheckoutInput): Promise<{ url: string }> {
+    throw new Error("Gateway de pagamento não configurado");
+  }
+
+  async createEmbeddedCheckout(_input: CheckoutInput): Promise<{ clientSecret: string }> {
     throw new Error("Gateway de pagamento não configurado");
   }
 }
@@ -72,6 +77,51 @@ export class StripeGateway implements PaymentGateway {
     if (!session.url) throw new Error("Stripe não retornou a URL do checkout");
     return { url: session.url };
   }
+
+  /** Checkout incorporado: o formulário aparece dentro da nossa página. */
+  async createEmbeddedCheckout(input: CheckoutInput): Promise<{ clientSecret: string }> {
+    const plan = getPlan(input.planCode);
+    if (!plan) throw new Error("Plano inválido");
+
+    const session = await getStripe().checkout.sessions.create({
+      mode: "subscription",
+      ui_mode: "embedded_page",
+      locale: "pt-BR",
+      client_reference_id: input.organizationId,
+      customer_email: input.customerEmail || undefined,
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: "brl",
+            unit_amount: plan.priceCents,
+            recurring: { interval: "month" },
+            product_data: {
+              name: `AI Traffic Manager — ${plan.name}`,
+              description: plan.description,
+            },
+          },
+        },
+      ],
+      metadata: {
+        organizationId: input.organizationId,
+        userId: input.userId,
+        planCode: input.planCode,
+      },
+      subscription_data: {
+        metadata: {
+          organizationId: input.organizationId,
+          userId: input.userId,
+          planCode: input.planCode,
+        },
+      },
+      allow_promotion_codes: true,
+      return_url: `${input.successUrl}&session_id={CHECKOUT_SESSION_ID}`,
+    });
+
+    if (!session.client_secret) throw new Error("Stripe não retornou o client_secret do checkout");
+    return { clientSecret: session.client_secret };
+  }
 }
 
 export function getPaymentGateway(): PaymentGateway {
@@ -84,5 +134,8 @@ export const paymentGateway: PaymentGateway = {
   },
   createCheckoutSession(input) {
     return getPaymentGateway().createCheckoutSession(input);
+  },
+  createEmbeddedCheckout(input) {
+    return getPaymentGateway().createEmbeddedCheckout(input);
   },
 };

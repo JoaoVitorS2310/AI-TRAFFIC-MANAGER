@@ -17,6 +17,8 @@ const serverEnvSchema = z.object({
   // Stripe: cobrança real das assinaturas mensais.
   STRIPE_SECRET_KEY: z.string().default(""),
   STRIPE_WEBHOOK_SECRET: z.string().default(""),
+  /** Chave pública (pk_test_/pk_live_) usada apenas no navegador para o checkout incorporado. */
+  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string().default(""),
   // Provedor de IA. Gemini tem nível gratuito (cotas); OpenAI exige chave paga.
   AI_PROVIDER: z.enum(["google", "openai"]).default("google"),
   GEMINI_API_KEY: z.string().default(""),
