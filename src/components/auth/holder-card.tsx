@@ -6,8 +6,20 @@ export type HolderField = "cpf" | "cep" | "addressNumber" | "phone";
 
 export type HolderValues = Record<HolderField, string>;
 
+/** Helpers fornecidos pelo checkout: ligam os campos à água e alinham a largura ao cartão. */
+export type HolderWaterHelpers = {
+  bind: (key: string) => (el: HTMLElement | null) => void;
+  focus: (key: string) => void;
+  width: number;
+};
+
 const HOLDER_CSS = `
-.hcard{width:100%;color:var(--p-fg,#F1F7FF);font-family:inherit}
+.hcard{position:relative;isolation:isolate;box-sizing:border-box;padding:16px;border-radius:20px;
+  color:var(--p-fg,#F1F7FF);font-family:inherit}
+.hcard::before{content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;
+  background:var(--p-tint,rgba(10,18,40,.3));
+  -webkit-backdrop-filter:blur(14px) saturate(1.2) brightness(1.06);backdrop-filter:blur(14px) saturate(1.2) brightness(1.06);
+  box-shadow:inset 0 1px 1px var(--p-rim,rgba(255,255,255,.3)),inset 0 0 0 1px rgba(255,255,255,.18),0 18px 40px -26px rgba(0,40,90,.55)}
 .hcard-head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
 .hcard-chip{position:relative;flex:none;width:27px;height:20px;border-radius:5px;overflow:hidden;
   background:linear-gradient(135deg,#F6E7B0,#D9B865 52%,#F3DE98);box-shadow:inset 0 0 0 1px rgba(120,90,20,.45),0 2px 6px rgba(0,0,0,.3)}
@@ -17,7 +29,8 @@ const HOLDER_CSS = `
 .hcard-title{font-size:13px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
 .hcard-sub{font-size:11px;line-height:1.2;color:var(--p-soft,rgba(241,247,255,.66))}
 .hcard-lock{margin-left:auto;color:#6EE7D8;flex:none}
-.hcard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hcard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hcard[data-compact="true"] .hcard-grid{grid-template-columns:1fr}
 .hcard-field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .hcard-field[data-wide="true"]{grid-column:1/-1}
 .hcard-label{font-size:10px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--p-soft,rgba(241,247,255,.66))}
@@ -67,15 +80,17 @@ export function HolderCard({
   fields,
   values,
   onChange,
+  helpers,
 }: {
   fields: HolderField[];
   values: HolderValues;
   onChange: (field: HolderField, value: string) => void;
+  helpers: HolderWaterHelpers;
 }) {
   if (!fields.length) return null;
 
   return (
-    <div className="hcard">
+    <div className="hcard" data-compact={helpers.width < 300} style={{ width: helpers.width }}>
       <style>{HOLDER_CSS}</style>
       <div className="hcard-head">
         <span className="hcard-chip" aria-hidden="true" />
@@ -89,12 +104,18 @@ export function HolderCard({
         {fields.map((field) => {
           const config = FIELDS[field];
           return (
-            <label key={field} className="hcard-field" data-wide={fields.length === 1}>
+            <label
+              key={field}
+              className="hcard-field"
+              data-wide={fields.length === 1}
+              ref={helpers.bind(`holder-${field}`)}
+            >
               <span className="hcard-label">{config.label}</span>
               <input
                 className="hcard-input"
                 value={values[field]}
                 onChange={(event) => onChange(field, config.format(event.target.value))}
+                onFocus={() => helpers.focus(`holder-${field}`)}
                 placeholder={config.placeholder}
                 inputMode={config.inputMode}
                 maxLength={config.maxLength}

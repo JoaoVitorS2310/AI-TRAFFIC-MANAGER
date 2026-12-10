@@ -18,11 +18,12 @@ export function AuthShell({
 }) {
   return (
     <PageTransition>
-      <main className="atm-fade-in flex min-h-screen bg-background">
+      <main className="atm-fade-in relative flex min-h-screen bg-background">
+        <div aria-hidden className="auth-light" />
         <section className="atm-deep-panel relative hidden w-1/2 flex-col justify-between overflow-hidden p-12 lg:flex">
           <div aria-hidden className="atm-grid-bg absolute inset-0 !opacity-25" />
-          <div aria-hidden className="atm-glow -left-16 -top-24 h-96 w-96 opacity-50" />
-          <div aria-hidden className="absolute -bottom-32 -right-24 size-96 rounded-full border-[3rem] border-white/10" />
+          <div aria-hidden className="auth-orbit atm-glow -left-16 -top-24 h-96 w-96 opacity-50" />
+          <div aria-hidden className="auth-orbit absolute -bottom-32 -right-24 size-96 rounded-full border-[3rem] border-white/10" />
           <div className="auth-brand-in relative">
             <Link href="/" className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight" aria-label="AI Traffic Manager — início">
               <span className="flex size-9 items-center justify-center rounded-lg bg-white/10">
@@ -65,9 +66,9 @@ export function AuthShell({
           </div>
 
           <div className="auth-form-in mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
-            <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
-            <div className="mt-8 rounded-lg border border-border bg-card p-6 shadow-sm">{children}</div>
+            <h1 className="auth-line-in text-3xl font-semibold tracking-tight">{title}</h1>
+            <p className="auth-line-in mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
+            <div className="auth-card-in mt-8 rounded-lg border border-border bg-card p-6 shadow-sm">{children}</div>
           </div>
         </section>
       </main>

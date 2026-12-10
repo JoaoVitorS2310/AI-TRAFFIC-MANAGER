@@ -255,7 +255,9 @@ export function CheckoutPanel({
         <CardContent className="p-4 sm:p-6">
           <div className="flex flex-col items-center gap-4">
             <LiquidCheckout
-              beforeForm={<HolderCard fields={holderFields} values={holderValues} onChange={setHolderField} />}
+              beforeCard={(helpers) => (
+                <HolderCard fields={holderFields} values={holderValues} onChange={setHolderField} helpers={helpers} />
+              )}
               amount={(cycle === "annual" ? annualPriceCents : priceCents) / 100}
               currency="BRL"
               locale="pt-BR"

@@ -103,6 +103,8 @@ export function LoginSso({ callbackUrl = "/dashboard", demoAvailable = false }: 
 
   return (
     <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden px-4 py-10" style={pageStyle}>
+      <div aria-hidden className="auth-light" />
+      <div aria-hidden className="auth-orbit absolute -left-40 top-1/3 size-[30rem] rounded-full bg-[radial-gradient(circle,rgba(53,224,208,.14),transparent_65%)] blur-2xl" />
       <div className="absolute left-6 top-6 flex items-center gap-2 text-sm font-semibold text-white">
         <span className="flex size-9 items-center justify-center rounded-lg bg-white/15 backdrop-blur">
           <Sparkles aria-hidden className="size-5" />
@@ -115,23 +117,24 @@ export function LoginSso({ callbackUrl = "/dashboard", demoAvailable = false }: 
 
       <div className="relative z-10 grid w-full max-w-5xl items-center gap-10 lg:grid-cols-2">
         <div className="text-white">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs backdrop-blur">
+          <span className="auth-line-in inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs backdrop-blur">
             <Sparkles aria-hidden className="size-3" /> Plataforma premium de tráfego pago
           </span>
-          <h1 className="mt-4 text-3xl font-normal leading-[1.08] tracking-[-0.04em] sm:text-5xl">
+          <h1 className="auth-line-in mt-4 text-3xl font-normal leading-[1.08] tracking-[-0.04em] sm:text-5xl">
             Crescimento com<br />evidência, não<br />achismo.
           </h1>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:mt-6 sm:text-base">
+          <p className="auth-line-in mt-4 max-w-md text-sm leading-relaxed text-white/75 sm:mt-6 sm:text-base">
             Conecte sua conta de anúncios, entenda cada real investido e aprove cada mudança antes que ela aconteça.
           </p>
-          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/70 sm:mt-8 sm:text-sm">
+          <div className="auth-line-in mt-5 flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/70 sm:mt-8 sm:text-sm">
             <span className="flex items-center gap-2"><ShieldCheck aria-hidden className="size-4" /> Aprovação humana</span>
             <span className="flex items-center gap-2"><Sparkles aria-hidden className="size-4" /> IA especializada em Meta Ads</span>
           </div>
         </div>
 
-        <Card className="w-full max-w-md justify-self-center border-white/15 bg-card/95 shadow-2xl backdrop-blur-lg">
+        <Card className="auth-card-in w-full max-w-md justify-self-center border-white/15 bg-card/95 shadow-2xl backdrop-blur-lg">
           <CardContent className="p-7">
+            <div key={step} className="auth-step-in">
             {step === "email" && (
               <form className="flex flex-col gap-4" onSubmit={(event: FormEvent) => { event.preventDefault(); handleContinue(); }}>
                 <h2 className="text-3xl font-semibold tracking-tight">Bem-vindo de volta</h2>
@@ -205,6 +208,8 @@ export function LoginSso({ callbackUrl = "/dashboard", demoAvailable = false }: 
                 <Button variant="ghost" size="lg" className="w-full" onClick={handleBack}>Usar outro e-mail</Button>
               </div>
             )}
+
+            </div>
 
             {demoAvailable && (
               <div className="mt-5 border-t border-border pt-5">

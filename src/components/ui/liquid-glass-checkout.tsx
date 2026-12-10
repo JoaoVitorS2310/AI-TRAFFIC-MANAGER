@@ -425,8 +425,12 @@ export type LiquidCheckoutProps = {
   sound?: boolean
   /** small line under the button */
   note?: string
-  /** extra fields rendered inside the same glass panel, above the card form */
-  beforeForm?: React.ReactNode
+  /** card-like block rendered above the preview card; receives helpers so its fields drive the water */
+  beforeCard?: React.ReactNode | ((helpers: {
+    bind: (key: string) => (el: HTMLElement | null) => void
+    focus: (key: string) => void
+    width: number
+  }) => React.ReactNode)
   className?: string
   style?: React.CSSProperties
 }
@@ -779,7 +783,6 @@ const LC_CSS = `
 .nimbus-pay[data-tone="dark"] .lc-glass{box-shadow:inset 0 1px 1px var(--p-rim),inset 0 0 0 1px rgba(255,255,255,.1),0 22px 50px -24px rgba(0,0,0,.7)}
 .lc-water{position:absolute;left:${-PAD}px;top:${-PAD}px;z-index:-1;pointer-events:none}
 .nimbus-pay[data-gl="off"] .lc-water{display:none}
-.lc-extra{margin:-6px 0 16px;padding-top:15px;border-top:1px solid var(--p-line)}
 .lc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
 .lc-merchant{display:flex;flex-direction:column;gap:4px;min-width:0}
 .lc-kicker{font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--p-faint)}
@@ -845,7 +848,7 @@ export function LiquidCheckout({
   resetAfter = 3200,
   sound = false,
   note,
-  beforeForm,
+  beforeCard,
   className,
   style,
 }: LiquidCheckoutProps) {
@@ -855,6 +858,7 @@ export function LiquidCheckout({
   const payRef = React.useRef<HTMLButtonElement>(null)
   const cardRef = React.useRef<WaterCardHandle>(null)
   const boxRefs = React.useRef<Record<string, HTMLDivElement | null>>({})
+  const extraBoxes = React.useRef<Record<string, HTMLElement | null>>({})
   const inputRefs = React.useRef<Record<string, HTMLInputElement | null>>({})
   const rowRef = React.useRef<HTMLDivElement>(null)
   const audio = React.useRef<AudioContext | null>(null)
@@ -906,10 +910,19 @@ export function LiquidCheckout({
       return { x: PAD + b.left - pr.left + w, y: PAD + b.top - pr.top + hh, w, h: hh, r: hh }
     }
     if (mode === "wallet") return rel(rowRef.current, 16)
-    return rel(boxRefs.current[focus] ?? boxRefs.current.number ?? null, 14, 2)
+    return rel(boxRefs.current[focus] ?? extraBoxes.current[focus] ?? boxRefs.current.number ?? null, 14, 2)
   }, [phase, mode, focus])
 
   const water = useWater(panelRef, canvasRef, getTarget, tone)
+
+  const cardWidth = Math.min(340, Math.max(260, width - 480))
+  const beforeCardNode = typeof beforeCard === "function"
+    ? beforeCard({
+        bind: (key) => (el) => { extraBoxes.current[key] = el },
+        focus: (key) => setFocus(key),
+        width: cardWidth,
+      })
+    : beforeCard
 
   /* layout width */
   React.useLayoutEffect(() => {
@@ -1118,6 +1131,7 @@ export function LiquidCheckout({
 
       {mode === "form" ? (
         <div className="lc-stage">
+          {beforeCardNode}
           <WaterCard
             ref={cardRef}
             theme={brand.theme}
@@ -1130,7 +1144,7 @@ export function LiquidCheckout({
             level={level}
             bubbles={phase === "processing"}
             success={phase === "success"}
-            width={Math.min(340, Math.max(260, width - 480))}
+            width={cardWidth}
           />
         </div>
       ) : (
@@ -1175,7 +1189,6 @@ export function LiquidCheckout({
         <span className="lc-glass" aria-hidden="true" />
         <canvas className="lc-water" ref={canvasRef} aria-hidden="true" />
         {head}
-        {beforeForm ? <div className="lc-extra">{beforeForm}</div> : null}
         {mode === "form" ? (
           <form className="lc-form" noValidate onSubmit={(e) => { e.preventDefault(); pay() }} aria-describedby={declined ? `${uid}-declined` : undefined}>
             {([
