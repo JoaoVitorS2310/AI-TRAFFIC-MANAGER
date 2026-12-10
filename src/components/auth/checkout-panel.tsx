@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { LiquidCheckout, type LiquidPayDetails } from "@/components/ui/liquid-glass-checkout";
+import { HolderCard, type HolderField, type HolderValues } from "@/components/auth/holder-card";
 
 export function CheckoutPanel({
   planCode,
@@ -48,6 +49,19 @@ export function CheckoutPanel({
   const [error, setError] = useState<string | null>(null);
   const money = (cents: number) =>
     new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
+  const holderFields: HolderField[] =
+    provider === "asaas"
+      ? ["cpf", "cep", "addressNumber", "phone"]
+      : provider === "mercadopago"
+        ? ["cpf"]
+        : [];
+  const holderValues: HolderValues = { cpf, cep, addressNumber, phone };
+  const setHolderField = (field: HolderField, value: string) => {
+    if (field === "cpf") setCpf(value);
+    else if (field === "cep") setCep(value);
+    else if (field === "addressNumber") setAddressNumber(value);
+    else setPhone(value);
+  };
 
   async function loadMercadoPago(publicKey: string) {
     const w = window as unknown as {
@@ -240,31 +254,8 @@ export function CheckoutPanel({
       <Card className="atm-surface overflow-hidden">
         <CardContent className="p-4 sm:p-6">
           <div className="flex flex-col items-center gap-4">
-            {(provider === "mercadopago" || provider === "asaas") && (
-              <div className="grid w-full max-w-md gap-3 sm:grid-cols-2">
-                <label className="flex flex-col gap-1.5 text-sm">
-                  CPF do titular
-                  <input value={cpf} onChange={(event) => setCpf(event.target.value)} placeholder="000.000.000-00" inputMode="numeric" maxLength={14} className="h-12 rounded-xl border border-border bg-muted px-4 text-foreground outline-none focus:border-primary" />
-                </label>
-                {provider === "asaas" && (
-                  <>
-                    <label className="flex flex-col gap-1.5 text-sm">
-                      CEP
-                      <input value={cep} onChange={(event) => setCep(event.target.value)} placeholder="00000-000" inputMode="numeric" maxLength={9} className="h-12 rounded-xl border border-border bg-muted px-4 text-foreground outline-none focus:border-primary" />
-                    </label>
-                    <label className="flex flex-col gap-1.5 text-sm">
-                      Número do endereço
-                      <input value={addressNumber} onChange={(event) => setAddressNumber(event.target.value)} placeholder="123" maxLength={20} className="h-12 rounded-xl border border-border bg-muted px-4 text-foreground outline-none focus:border-primary" />
-                    </label>
-                    <label className="flex flex-col gap-1.5 text-sm">
-                      Telefone com DDD
-                      <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="(62) 99999-0000" inputMode="tel" maxLength={16} className="h-12 rounded-xl border border-border bg-muted px-4 text-foreground outline-none focus:border-primary" />
-                    </label>
-                  </>
-                )}
-              </div>
-            )}
             <LiquidCheckout
+              beforeForm={<HolderCard fields={holderFields} values={holderValues} onChange={setHolderField} />}
               amount={(cycle === "annual" ? annualPriceCents : priceCents) / 100}
               currency="BRL"
               locale="pt-BR"

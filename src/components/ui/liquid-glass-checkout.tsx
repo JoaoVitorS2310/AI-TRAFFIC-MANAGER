@@ -425,6 +425,8 @@ export type LiquidCheckoutProps = {
   sound?: boolean
   /** small line under the button */
   note?: string
+  /** extra fields rendered inside the same glass panel, above the card form */
+  beforeForm?: React.ReactNode
   className?: string
   style?: React.CSSProperties
 }
@@ -777,6 +779,7 @@ const LC_CSS = `
 .nimbus-pay[data-tone="dark"] .lc-glass{box-shadow:inset 0 1px 1px var(--p-rim),inset 0 0 0 1px rgba(255,255,255,.1),0 22px 50px -24px rgba(0,0,0,.7)}
 .lc-water{position:absolute;left:${-PAD}px;top:${-PAD}px;z-index:-1;pointer-events:none}
 .nimbus-pay[data-gl="off"] .lc-water{display:none}
+.lc-extra{margin:-6px 0 16px;padding-top:15px;border-top:1px solid var(--p-line)}
 .lc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
 .lc-merchant{display:flex;flex-direction:column;gap:4px;min-width:0}
 .lc-kicker{font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--p-faint)}
@@ -842,6 +845,7 @@ export function LiquidCheckout({
   resetAfter = 3200,
   sound = false,
   note,
+  beforeForm,
   className,
   style,
 }: LiquidCheckoutProps) {
@@ -1171,6 +1175,7 @@ export function LiquidCheckout({
         <span className="lc-glass" aria-hidden="true" />
         <canvas className="lc-water" ref={canvasRef} aria-hidden="true" />
         {head}
+        {beforeForm ? <div className="lc-extra">{beforeForm}</div> : null}
         {mode === "form" ? (
           <form className="lc-form" noValidate onSubmit={(e) => { e.preventDefault(); pay() }} aria-describedby={declined ? `${uid}-declined` : undefined}>
             {([
