@@ -239,15 +239,21 @@ export function CheckoutPanel({
         </div>
         <div className="text-sm">
           {cycle === "monthly" && (
-            <label className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
-              <input
-                type="checkbox"
-                checked={autoRenew}
-                onChange={(event) => setAutoRenew(event.target.checked)}
-                className="size-4 accent-[var(--primary)]"
-              />
-              Cobrar mensalmente de forma recorrente
-            </label>
+            <button
+              type="button"
+              aria-pressed={autoRenew}
+              onClick={() => setAutoRenew((value) => !value)}
+              className={`mb-2 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all hover:-translate-y-px ${
+                autoRenew
+                  ? "border-primary/40 bg-primary-soft text-primary"
+                  : "border-border bg-muted text-muted-foreground"
+              }`}
+            >
+              <span className={`flex h-4 w-7 items-center rounded-full p-0.5 transition-colors ${autoRenew ? "bg-primary" : "bg-muted-foreground/40"}`}>
+                <span className={`size-3 rounded-full bg-white shadow-sm transition-transform ${autoRenew ? "translate-x-3" : ""}`} />
+              </span>
+              Cobrança recorrente {autoRenew ? "ativada" : "desativada"}
+            </button>
           )}
           {cycle === "monthly" ? (
             <p className="text-muted-foreground">{money(priceCents)} por mês</p>

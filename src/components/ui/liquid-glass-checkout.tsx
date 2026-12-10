@@ -781,9 +781,9 @@ const LC_CSS = `
 .nimbus-pay[data-tone="dark"]{--p-fg:#F1F7FF;--p-soft:rgba(241,247,255,.66);--p-faint:rgba(241,247,255,.45);--p-line:rgba(241,247,255,.12);--p-tint:rgba(10,18,40,.3);--p-rim:rgba(255,255,255,.3)}
 .nimbus-pay *{box-sizing:border-box}
 .lc-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px}
-.nimbus-pay[data-pair="true"]{gap:56px}
-.nimbus-pay[data-pair="true"] .lc-stage{flex-direction:column;align-items:center;gap:22px}
-.nimbus-pay[data-pair="true"] .lc-panel{width:380px}
+.nimbus-pay[data-pair="true"]{gap:28px}
+.nimbus-pay[data-pair="true"] .lc-stage{flex-direction:column;align-items:center;gap:18px;position:relative;top:-8px}
+.nimbus-pay[data-pair="true"] .lc-panel{width:360px}
 .lc-extra{margin:-6px 0 16px;padding-top:15px;border-top:1px solid var(--p-line)}
 .lc-panel{position:relative;isolation:isolate;width:380px;max-width:100%;padding:26px 24px 22px;border-radius:28px}
 .lc-glass{position:absolute;inset:0;border-radius:inherit;z-index:-2;background:var(--p-tint);
@@ -926,7 +926,7 @@ export function LiquidCheckout({
   const water = useWater(panelRef, canvasRef, getTarget, tone)
 
   const paired = Boolean(beforeCard)
-  const cardWidth = Math.min(340, Math.max(260, width - 480))
+  const cardWidth = Math.min(360, Math.max(280, width - 400))
   const beforeCardNode = typeof beforeCard === "function"
     ? beforeCard({
         bind: (key) => (el) => { extraBoxes.current[key] = el },
