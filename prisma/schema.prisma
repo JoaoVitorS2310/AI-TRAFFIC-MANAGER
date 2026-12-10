@@ -157,6 +157,9 @@ model Subscription {
   trialEndsAt            DateTime?
   externalCustomerId     String?
   externalSubscriptionId String?
+  /** MONTHLY | ANNUAL — anual são 12 parcelas mensais com fidelidade de 12 meses. */
+  billingCycle           String             @default("MONTHLY")
+  commitmentEnd          DateTime?
   createdAt              DateTime           @default(now())
   updatedAt              DateTime           @updatedAt
 

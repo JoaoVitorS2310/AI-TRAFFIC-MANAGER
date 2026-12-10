@@ -7,9 +7,9 @@ export type PlanDefinition = {
   /** Valores definidos pelo proprietário do produto, em centavos por mês. */
   priceCents: number;
   priceLabel: string;
-  /** Desconto aplicado quando o cliente paga 12 meses de uma vez. */
+  /** Desconto aplicado quando o cliente assina 12 meses. */
   annualDiscountPercent: number;
-  /** Total anual já com desconto, em centavos, cobrado uma única vez. */
+  /** Total anual com desconto, em centavos, dividido em 12 parcelas mensais. */
   yearlyPriceCents: number;
   yearlyPriceLabel: string;
   limits: PlanLimits;

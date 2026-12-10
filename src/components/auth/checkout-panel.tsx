@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { LiquidCheckout, type LiquidPayDetails } from "@/components/ui/liquid-glass-checkout";
-import { HolderCard, type HolderField, type HolderValues } from "@/components/auth/holder-card";
+import { HolderCard, HolderFields, type HolderField, type HolderValues } from "@/components/auth/holder-card";
 
 export function CheckoutPanel({
   planCode,
@@ -244,7 +244,7 @@ export function CheckoutPanel({
                 Economize {annualDiscountPercent}% · {money(priceCents * 12 - annualPriceCents)}
               </p>
               <p className="text-muted-foreground">
-                {money(annualPriceCents)} cobrados uma vez · equivale a {money(annualPriceCents / 12)}/mês
+                12 parcelas de {money(Math.round(annualPriceCents / 12))} · total {money(annualPriceCents)} · fidelidade de 12 meses
               </p>
             </div>
           )}
@@ -255,10 +255,11 @@ export function CheckoutPanel({
         <CardContent className="p-4 sm:p-6">
           <div className="flex flex-col items-center gap-4">
             <LiquidCheckout
-              beforeCard={(helpers) => (
-                <HolderCard fields={holderFields} values={holderValues} onChange={setHolderField} helpers={helpers} />
+              beforeCard={(helpers) => <HolderCard values={holderValues} width={helpers.width} />}
+              beforeForm={(helpers) => (
+                <HolderFields fields={holderFields} values={holderValues} onChange={setHolderField} helpers={helpers} />
               )}
-              amount={(cycle === "annual" ? annualPriceCents : priceCents) / 100}
+              amount={(cycle === "annual" ? Math.round(annualPriceCents / 12) : priceCents) / 100}
               currency="BRL"
               locale="pt-BR"
               merchant={merchant}
@@ -266,7 +267,7 @@ export function CheckoutPanel({
               layout="form"
               onPay={configured ? gatewayPay : demoPay}
               note={configured
-                ? `Cartão tokenizado pelo ${provider === "pagarme" ? "Pagar.me" : provider === "mercadopago" ? "Mercado Pago" : provider === "asaas" ? "Asaas" : "Stripe"} · ${cycle === "annual" ? "cobrança anual única" : "cobrança mensal"}`
+                ? `Cartão tokenizado pelo ${provider === "pagarme" ? "Pagar.me" : provider === "mercadopago" ? "Mercado Pago" : provider === "asaas" ? "Asaas" : "Stripe"} · ${cycle === "annual" ? `12 parcelas de ${money(Math.round(annualPriceCents / 12))} · total ${money(annualPriceCents)} · fidelidade de 12 meses` : "cobrança mensal"}`
                 : "Checkout visual · nenhuma cobrança é feita"}
               resetAfter={0}
             />

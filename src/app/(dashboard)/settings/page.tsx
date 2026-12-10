@@ -34,7 +34,7 @@ export default async function SettingsPage({
   const [subscription, connections, accounts] = await Promise.all([
     prisma.subscription.findUnique({
       where: { organizationId: tenant.organizationId },
-      select: { planCode: true, status: true, externalCustomerId: true, currentPeriodEnd: true },
+      select: { planCode: true, status: true, externalCustomerId: true, currentPeriodEnd: true, commitmentEnd: true },
     }),
     prisma.metaConnection.findMany({
       where: { organizationId: tenant.organizationId },
@@ -143,6 +143,7 @@ export default async function SettingsPage({
             <CancelPanel
               planName={getPlan(subscription?.planCode ?? "BASIC")?.name ?? "Básico"}
               currentPeriodEnd={subscription?.currentPeriodEnd?.toISOString() ?? null}
+              commitmentEnd={subscription?.commitmentEnd?.toISOString() ?? null}
             />
           </CardContent>
         </Card>

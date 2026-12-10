@@ -119,7 +119,7 @@ export default async function ChatPage() {
           plans={pricingPlans}
           authenticated={authenticated}
           title="Planos por capacidade"
-          description={"Escolha o plano que acompanha o tamanho da sua operação.\nMensal em BRL ou anual com desconto, cobrada uma vez."}
+          description={"Escolha o plano que acompanha o tamanho da sua operação.\nMensal sem fidelidade ou anual em 12 parcelas com desconto."}
         />
       }
       pricing={null}

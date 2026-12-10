@@ -49,8 +49,13 @@ export async function POST(request: Request) {
 
   try {
     const plan = getPlan(parsed.data.planCode)!;
-    const value = parsed.data.cycle === "annual" ? plan.yearlyPriceCents / 100 : plan.priceCents / 100;
-    const cycle = parsed.data.cycle === "annual" ? "YEARLY" : "MONTHLY";
+    // Anual = 12 parcelas mensais do total com desconto ÷ 12, com fidelidade de 12 meses.
+    const annual = parsed.data.cycle === "annual";
+    const value = annual
+      ? Math.round(plan.yearlyPriceCents / 12) / 100
+      : plan.priceCents / 100;
+    const cycle = "MONTHLY" as const;
+    const commitmentEnd = annual ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000) : null;
     const holder: AsaasHolder = {
       name: parsed.data.holderName,
       email: tenant.userEmail,
@@ -98,7 +103,7 @@ export async function POST(request: Request) {
       cycle,
       creditCardToken: token.creditCardToken,
       externalReference,
-      description: `AI Traffic Manager — ${plan.name}`,
+      description: `AI Traffic Manager — ${plan.name}${annual ? " (12 parcelas mensais)" : ""}`,
       remoteIp,
     });
 
@@ -109,6 +114,8 @@ export async function POST(request: Request) {
       customerId,
       subscriptionId: subscription.id,
       currentPeriodEnd: subscription.nextDueDate ? new Date(subscription.nextDueDate) : null,
+      billingCycle: annual ? "ANNUAL" : "MONTHLY",
+      commitmentEnd,
       eventId: `asaas:${subscription.id}:${Date.now()}`,
     });
 

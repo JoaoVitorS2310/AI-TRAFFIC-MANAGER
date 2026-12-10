@@ -18,7 +18,7 @@ const REASONS = [
 
 type Step = "closed" | "survey" | "offer" | "done";
 
-export function CancelPanel({ planName, currentPeriodEnd }: { planName: string; currentPeriodEnd?: string | null }) {
+export function CancelPanel({ planName, currentPeriodEnd, commitmentEnd }: { planName: string; currentPeriodEnd?: string | null; commitmentEnd?: string | null }) {
   const [step, setStep] = useState<Step>("closed");
   const [reason, setReason] = useState(REASONS[0]);
   const [note, setNote] = useState("");
@@ -57,6 +57,11 @@ export function CancelPanel({ planName, currentPeriodEnd }: { planName: string; 
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
             Se cancelar, você continua com o plano {planName} pelos próximos <strong className="text-foreground">30 dias</strong>. Depois disso, a conta volta ao plano Básico.
           </p>
+          {commitmentEnd && new Date(commitmentEnd).getTime() > Date.now() && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Plano anual: 12 parcelas mensais. O cancelamento só é permitido após {new Date(commitmentEnd).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}.
+            </p>
+          )}
         </div>
       </div>
 

@@ -23,6 +23,13 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Informe o motivo do cancelamento" }, { status: 400 });
 
   const current = await prisma.subscription.findUnique({ where: { organizationId: tenant.organizationId } });
+  if (current?.billingCycle === "ANNUAL" && current.commitmentEnd && current.commitmentEnd.getTime() > Date.now()) {
+    const date = current.commitmentEnd.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+    return NextResponse.json(
+      { error: `O plano anual é pago em 12 parcelas mensais e só pode ser cancelado após os 12 meses (${date}).` },
+      { status: 400 },
+    );
+  }
   const env = getServerEnv();
   if (env.PAYMENT_PROVIDER === "asaas" && current?.externalSubscriptionId) {
     try {
@@ -59,7 +66,7 @@ export async function POST(request: Request) {
         status: "CANCELED",
         currentPeriodEnd,
       },
-      update: { status: "CANCELED", currentPeriodEnd },
+      update: { status: "CANCELED", currentPeriodEnd, billingCycle: "MONTHLY", commitmentEnd: null },
     }),
     prisma.auditLog.create({
       data: {
