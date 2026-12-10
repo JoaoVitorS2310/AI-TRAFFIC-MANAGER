@@ -4,6 +4,7 @@ import { getTenantFromRequest } from "@/server/auth/tenant";
 import { assertMetaConfigured } from "@/server/integrations/meta/config";
 import { signPayload } from "@/server/integrations/meta/crypto";
 import { startOAuthFlow } from "@/server/integrations/meta/oauth";
+import { apiError } from "@/server/api-errors";
 
 const COOKIE_NAME = "atm_meta_oauth";
 
@@ -14,10 +15,7 @@ export async function GET(request: Request) {
   try {
     assertMetaConfigured();
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Integração não configurada" },
-      { status: 503 },
-    );
+    return apiError(error, "Integração com a Meta não configurada.", "META_NOT_CONFIGURED", 503);
   }
 
   const flow = startOAuthFlow();

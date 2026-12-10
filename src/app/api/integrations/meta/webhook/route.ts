@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/server/db/prisma";
 import { metaConfig } from "@/server/integrations/meta/config";
 import { verifyWebhookSignature } from "@/server/integrations/meta/crypto";
+import { revokeActiveConnections } from "@/server/integrations/meta/oauth";
 
 type WebhookPayload = {
   entry?: Array<{
@@ -55,10 +56,7 @@ export async function POST(request: Request) {
     const organizationIds = [...new Set(accounts.map((account) => account.organizationId))];
 
     for (const organizationId of organizationIds) {
-      await prisma.metaConnection.updateMany({
-        where: { organizationId, status: "ACTIVE" },
-        data: { status: "REVOKED", lastError: "Permissão revogada pela Meta" },
-      });
+      await revokeActiveConnections(organizationId, "Permissão revogada pela Meta");
       await prisma.auditLog.create({
         data: {
           organizationId,

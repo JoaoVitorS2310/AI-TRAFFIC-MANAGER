@@ -1,6 +1,12 @@
 import { getServerEnv } from "@/lib/env";
 
 export const META_SCOPES = ["ads_read", "ads_management"] as const;
+/** Escopo mínimo para salvar uma conexão — usado no OAuth e no token manual. */
+export const META_REQUIRED_SCOPES = ["ads_read"] as const;
+
+export function hasRequiredScopes(scopes: readonly string[]) {
+  return META_REQUIRED_SCOPES.every((scope) => scopes.includes(scope));
+}
 
 export function metaConfig() {
   const env = getServerEnv();

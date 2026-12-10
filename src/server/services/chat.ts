@@ -49,7 +49,7 @@ export async function appendMessage(
   content: string,
   contextJson?: Prisma.InputJsonValue,
 ) {
-  await prisma.chatMessage.create({
+  const created = await prisma.chatMessage.create({
     data: {
       organizationId,
       conversationId,
@@ -57,10 +57,50 @@ export async function appendMessage(
       content,
       ...(contextJson ? { contextJson } : {}),
     },
+    select: { id: true },
   });
   await prisma.chatConversation.update({
     where: { id: conversationId },
     data: { updatedAt: new Date() },
+  });
+  return created;
+}
+
+/** Confere que a mensagem existe e pertence à conversa da organização. */
+export async function findConversationMessage(
+  organizationId: string,
+  conversationId: string,
+  messageId: string,
+) {
+  return prisma.chatMessage.findFirst({
+    where: { id: messageId, conversationId, organizationId, role: "ASSISTANT" },
+    select: { id: true, content: true },
+  });
+}
+
+/**
+ * Feedback por mensagem salvo em ClientFeedback. O schema não tem coluna
+ * messageId, então o ID da mensagem é registrado no início de `content`.
+ */
+export async function recordMessageFeedback(params: {
+  organizationId: string;
+  userId: string;
+  conversationId: string;
+  messageId: string;
+  sentiment: "POSITIVE" | "NEGATIVE";
+  excerpt?: string;
+}) {
+  const label = params.sentiment === "POSITIVE" ? "👍 Resposta útil" : "👎 Resposta não útil";
+  const excerpt = params.excerpt ? `: ${params.excerpt.slice(0, 200)}` : "";
+  return prisma.clientFeedback.create({
+    data: {
+      organizationId: params.organizationId,
+      userId: params.userId,
+      conversationId: params.conversationId,
+      sentiment: params.sentiment,
+      content: `[${params.messageId}] ${label}${excerpt}`,
+    },
+    select: { id: true },
   });
 }
 

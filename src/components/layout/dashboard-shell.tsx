@@ -25,6 +25,31 @@ import { cn } from "@/lib/utils";
 
 type OrganizationOption = { id: string; name: string };
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Mantém o foco dentro do diálogo enquanto ele estiver aberto. */
+function keepFocusInside(event: KeyboardEvent, container: HTMLElement | null) {
+  if (event.key !== "Tab" || !container) return;
+  const items = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (item) => item.getClientRects().length > 0,
+  );
+  if (items.length === 0) {
+    event.preventDefault();
+    container.focus();
+    return;
+  }
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary text-primary-foreground shadow-md">
@@ -56,26 +81,73 @@ export function DashboardShell({
   const [searchOpen, setSearchOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
   const productsRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const searchTriggerRef = useRef<HTMLElement | null>(null);
+
+  /** Busca local e honesta: apenas páginas do menu, nenhuma entidade do banco. */
+  const results = useMemo(() => {
+    const items = navGroups.flatMap((group) => group.items);
+    const term = query.trim().toLocaleLowerCase("pt-BR");
+    return term ? items.filter((item) => item.label.toLocaleLowerCase("pt-BR").includes(term)) : items;
+  }, [query]);
+
+  const currentLabel =
+    navGroups.flatMap((group) => group.items).find((item) => pathname === item.href)?.label ??
+    "Painel";
+
+  function openSearch(trigger?: HTMLElement | null) {
+    searchTriggerRef.current = trigger ?? (document.activeElement as HTMLElement | null);
+    setActiveIndex(0);
+    setSearchOpen(true);
+  }
+
+  function closeSearch() {
+    setSearchOpen(false);
+    setQuery("");
+    setActiveIndex(0);
+    const trigger = searchTriggerRef.current;
+    searchTriggerRef.current = null;
+    if (trigger?.isConnected) requestAnimationFrame(() => trigger.focus());
+  }
+
+  function closeDrawer() {
+    setMobileOpen(false);
+    const trigger = menuTriggerRef.current;
+    if (trigger?.isConnected) requestAnimationFrame(() => trigger.focus());
+  }
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setMobileOpen(false);
-        setSearchOpen(false);
-        setProductsOpen(false);
+        if (searchOpen) {
+          event.preventDefault();
+          closeSearch();
+        } else if (mobileOpen) {
+          event.preventDefault();
+          closeDrawer();
+        } else if (productsOpen) {
+          setProductsOpen(false);
+        }
+        return;
       }
       if (
         event.key === "/" &&
         !["INPUT", "TEXTAREA"].includes((event.target as HTMLElement).tagName)
       ) {
         event.preventDefault();
-        setSearchOpen(true);
+        openSearch();
       }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setSearchOpen(true);
+        openSearch();
       }
+      if (searchOpen) keepFocusInside(event, dialogRef.current);
+      if (mobileOpen) keepFocusInside(event, drawerRef.current);
     }
     function onPointerDown(event: PointerEvent) {
       if (productsRef.current && !productsRef.current.contains(event.target as Node)) setProductsOpen(false);
@@ -86,20 +158,45 @@ export function DashboardShell({
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
     };
-  }, []);
+  }, [searchOpen, mobileOpen, productsOpen]);
 
-  const results = useMemo(() => {
-    const items = navGroups.flatMap((group) => group.items);
-    const term = query.trim().toLowerCase();
-    return term ? items.filter((item) => item.label.toLowerCase().includes(term)) : items;
+  useEffect(() => {
+    if (searchOpen) inputRef.current?.focus();
+  }, [searchOpen]);
+
+  useEffect(() => {
+    setActiveIndex(0);
   }, [query]);
 
-  const currentLabel =
-    navGroups.flatMap((group) => group.items).find((item) => pathname === item.href)?.label ??
-    "Painel";
+  function onSearchKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveIndex((index) => (results.length ? (index + 1) % results.length : 0));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveIndex((index) => (results.length ? (index - 1 + results.length) % results.length : 0));
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      setActiveIndex(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      setActiveIndex(Math.max(results.length - 1, 0));
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      const target = results[activeIndex];
+      if (target) {
+        router.push(target.href, { transitionTypes: ["nav-forward"] });
+        closeSearch();
+      }
+    }
+  }
 
   return (
     <div className="flex min-h-screen bg-background">
+      <a href="#conteudo-principal" className="atm-skip-link">
+        Pular para o conteúdo principal
+      </a>
+
       {/* Sidebar desktop */}
       <aside
         className={cn(
@@ -145,6 +242,7 @@ export function DashboardShell({
             size="icon"
             onClick={() => setCollapsed((value) => !value)}
             aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+            aria-expanded={!collapsed}
             className="w-full"
           >
             {collapsed ? <ChevronsRight aria-hidden /> : <ChevronsLeft aria-hidden />}
@@ -157,34 +255,39 @@ export function DashboardShell({
         </div>
       </aside>
 
-      {/* Drawer mobile */}
+      {/* Drawer mobile: inerte e fora da árvore de acessibilidade quando fechado */}
       <div
         className={cn(
           "fixed inset-0 z-[var(--z-overlay)] bg-foreground/40 backdrop-blur-sm transition-opacity duration-200 lg:hidden",
           mobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
-        onClick={() => setMobileOpen(false)}
+        onClick={() => closeDrawer()}
         aria-hidden
       />
       <aside
+        id="menu-mobile"
+        ref={drawerRef}
         role="dialog"
-        aria-modal={mobileOpen}
+        aria-modal={mobileOpen ? true : undefined}
         aria-label="Menu de navegação"
+        aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
+        tabIndex={-1}
         className={cn(
           "fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-72 flex-col border-r border-border bg-sidebar p-4 shadow-lg transition-transform duration-200 lg:hidden",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         <div className="mb-8 flex items-center justify-between">
-          <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="flex items-center gap-3 font-semibold">
+          <Link href="/dashboard" onClick={() => closeDrawer()} className="flex items-center gap-3 font-semibold">
             <BrandMark />
             AI Traffic Manager
           </Link>
-          <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} aria-label="Fechar menu">
+          <Button variant="ghost" size="icon" onClick={() => closeDrawer()} aria-label="Fechar menu">
             <X aria-hidden />
           </Button>
         </div>
-        <SidebarNav onNavigate={() => setMobileOpen(false)} />
+        <SidebarNav onNavigate={() => closeDrawer()} />
         <div className="mt-4 flex items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
           <span className="truncate" title={organizationName}>{organizationName}</span>
           <span className="shrink-0 capitalize">{role}</span>
@@ -197,11 +300,14 @@ export function DashboardShell({
           className="relative sticky top-0 z-[var(--z-sticky)] flex h-16 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6"
         >
           <Button
+            ref={menuTriggerRef}
             variant="ghost"
             size="icon"
             className="lg:hidden"
             onClick={() => setMobileOpen(true)}
             aria-label="Abrir menu"
+            aria-expanded={mobileOpen}
+            aria-controls="menu-mobile"
           >
             <Menu aria-hidden />
           </Button>
@@ -251,12 +357,13 @@ export function DashboardShell({
           </div>
 
           <button
-            onClick={() => setSearchOpen(true)}
-            className="ml-auto hidden h-9 w-full max-w-xs items-center gap-2 rounded-md border border-input bg-card px-3 text-sm text-muted-foreground shadow-sm transition-all   lg:flex"
-            aria-label="Buscar página (atalho /)"
+            onClick={(event) => openSearch(event.currentTarget)}
+            className="ml-auto hidden h-9 w-full max-w-xs items-center gap-2 rounded-md border border-input bg-card px-3 text-sm text-muted-foreground shadow-sm transition-all lg:flex"
+            aria-label="Buscar página do painel (atalho /)"
+            aria-haspopup="dialog"
           >
             <Search aria-hidden className="size-4" />
-            <span className="truncate">Buscar página...</span>
+            <span className="truncate">Buscar páginas do painel...</span>
             <span className="ml-auto flex items-center gap-0.5 rounded-xs border border-border px-1.5 py-0.5 text-[10px] font-medium">
               <Command aria-hidden className="size-2.5" /> K
             </span>
@@ -266,8 +373,9 @@ export function DashboardShell({
             variant="ghost"
             size="icon"
             className="ml-auto lg:hidden"
-            onClick={() => setSearchOpen(true)}
-            aria-label="Buscar página"
+            onClick={(event) => openSearch(event.currentTarget)}
+            aria-label="Buscar página do painel"
+            aria-haspopup="dialog"
           >
             <Search aria-hidden />
           </Button>
@@ -293,66 +401,85 @@ export function DashboardShell({
         {searchOpen && (
           <div
             className="fixed inset-0 z-[var(--z-modal)] flex items-start justify-center bg-foreground/40 px-4 pt-24 backdrop-blur-sm"
-            onClick={() => setSearchOpen(false)}
+            onClick={() => closeSearch()}
             role="presentation"
           >
             <div
+              ref={dialogRef}
               role="dialog"
               aria-modal="true"
-              aria-label="Busca de páginas"
+              aria-label="Busca de páginas do painel"
+              tabIndex={-1}
               className="atm-state-in w-full max-w-lg overflow-hidden rounded-xl border border-border bg-popover shadow-lg"
               onClick={(event) => event.stopPropagation()}
             >
               <div className="flex items-center gap-2 border-b border-border p-3">
                 <Search aria-hidden className="size-4 text-muted-foreground" />
                 <Input
+                  ref={inputRef}
                   autoFocus
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" && results[0]) {
-                      router.push(results[0].href, { transitionTypes: ["nav-forward"] });
-                      setSearchOpen(false);
-                      setQuery("");
-                    }
-                  }}
-                  placeholder="Buscar campanhas, insights, relatórios..."
-                  aria-label="Buscar página"
+                  onKeyDown={onSearchKeyDown}
+                  role="combobox"
+                  aria-expanded
+                  aria-controls="atm-search-results"
+                  aria-autocomplete="list"
+                  aria-activedescendant={results.length ? `atm-search-option-${activeIndex}` : undefined}
+                  placeholder="Buscar páginas do painel..."
+                  aria-label="Buscar páginas do painel"
                   className="border-0 shadow-none focus-visible:ring-0"
                 />
-                <Button variant="ghost" size="icon" onClick={() => setSearchOpen(false)} aria-label="Fechar busca">
+                <Button variant="ghost" size="icon" onClick={() => closeSearch()} aria-label="Fechar busca">
                   <X aria-hidden />
                 </Button>
               </div>
-              <ul className="max-h-80 overflow-y-auto p-2">
-                {results.length === 0 && (
-                  <li className="px-3 py-6 text-center text-sm text-muted-foreground">Nenhuma página encontrada.</li>
-                )}
-                {results.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      transitionTypes={["nav-forward"]}
-                      onClick={() => { setSearchOpen(false); setQuery(""); }}
-                      className="group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors hover:-translate-y-px"
-                    >
-                      <span className="flex size-8 items-center justify-center rounded-sm bg-primary-soft text-primary">
-                        <item.icon aria-hidden className="size-4" />
-                      </span>
-                      <span className="font-medium">{item.label}</span>
-                      <ArrowLeft aria-hidden className="ml-auto size-3.5 rotate-180 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                    </Link>
+              <ul id="atm-search-results" role="listbox" aria-label="Páginas do painel" className="max-h-80 overflow-y-auto p-2">
+                {results.length === 0 ? (
+                  <li className="px-3 py-6 text-center text-sm text-muted-foreground" role="status">
+                    Nenhuma página do painel corresponde a “{query.trim()}”.
                   </li>
-                ))}
+                ) : (
+                  results.map((item, index) => (
+                    <li
+                      key={item.href}
+                      id={`atm-search-option-${index}`}
+                      role="option"
+                      aria-selected={index === activeIndex}
+                    >
+                      <Link
+                        href={item.href}
+                        transitionTypes={["nav-forward"]}
+                        tabIndex={-1}
+                        onClick={() => closeSearch()}
+                        onMouseEnter={() => setActiveIndex(index)}
+                        className={cn(
+                          "group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors",
+                          index === activeIndex ? "bg-primary-soft text-foreground" : "hover:-translate-y-px",
+                        )}
+                      >
+                        <span className="flex size-8 items-center justify-center rounded-sm bg-primary-soft text-primary">
+                          <item.icon aria-hidden className="size-4" />
+                        </span>
+                        <span className="font-medium">{item.label}</span>
+                        <ArrowLeft aria-hidden className="ml-auto size-3.5 rotate-180 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                      </Link>
+                    </li>
+                  ))
+                )}
               </ul>
               <p className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
-                Enter para abrir · Esc para fechar
+                Busca por nome das páginas do menu · ↑↓ navegar · Enter abrir · Esc fechar
               </p>
             </div>
           </div>
         )}
 
-        <main className="atm-ambient atm-fade-in dash-enter mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main
+          id="conteudo-principal"
+          tabIndex={-1}
+          className="atm-ambient atm-fade-in dash-enter mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+        >
           {children}
         </main>
       </div>

@@ -4,6 +4,14 @@ import { prisma } from "@/server/db/prisma";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { RenewalNotice } from "@/components/billing/renewal-notice";
 
+function accessExpired(subscription: { status: string; currentPeriodEnd: Date | null } | null | undefined) {
+  return (
+    subscription?.status === "PAST_DUE" ||
+    (subscription?.status === "CANCELED" &&
+      (!subscription.currentPeriodEnd || subscription.currentPeriodEnd.getTime() <= Date.now()))
+  );
+}
+
 export default async function DashboardLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -20,11 +28,7 @@ export default async function DashboardLayout({
     }),
   ]);
 
-  const accessExpired =
-    subscription?.status === "PAST_DUE" ||
-    (subscription?.status === "CANCELED" &&
-      (!subscription.currentPeriodEnd || subscription.currentPeriodEnd.getTime() <= Date.now()));
-  if (accessExpired) redirect("/regularizar");
+  if (accessExpired(subscription)) redirect("/regularizar");
 
   return (
     <DashboardShell

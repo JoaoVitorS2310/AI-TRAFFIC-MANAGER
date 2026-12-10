@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Permissão insuficiente" }, { status: 403 });
   }
 
-  const rate = checkRateLimit(`proposals:${tenant.organizationId}`, 10, 60_000);
+  const rate = await checkRateLimit(`proposals:${tenant.organizationId}`, 10, 60_000);
   if (!rate.allowed) return NextResponse.json({ error: "Muitas solicitações" }, { status: 429 });
 
   try {

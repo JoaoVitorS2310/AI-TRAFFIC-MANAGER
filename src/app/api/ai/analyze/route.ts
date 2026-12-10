@@ -4,6 +4,12 @@ import { getTenantFromRequest } from "@/server/auth/tenant";
 import { checkRateLimit } from "@/server/lib/rate-limit";
 import { analyzeOrganization } from "@/server/ai/analysis";
 import { saveInsights } from "@/server/ai/insights-store";
+import {
+  checkDailyAiBudget,
+  estimateTokens,
+  friendlyErrorMessage,
+  recordAiCost,
+} from "@/server/ai/resilience";
 import { checkAiQuota, recordUsage } from "@/server/billing/usage";
 
 const schema = z.object({
@@ -15,7 +21,7 @@ export async function POST(request: Request) {
   const tenant = await getTenantFromRequest(request);
   if (!tenant) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
 
-  const rate = checkRateLimit(`analyze:${tenant.organizationId}:${tenant.userId}`, 10, 60_000);
+  const rate = await checkRateLimit(`analyze:${tenant.organizationId}:${tenant.userId}`, 10, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Muitas análises em pouco tempo. Tente novamente em instantes." },
@@ -39,9 +45,22 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Teto diário por organização: excedido → regras locais, sem chamada ao modelo.
+    const budget = await checkDailyAiBudget(tenant.organizationId);
+    const forceRules = !budget.allowed;
+    if (!forceRules) {
+      await recordAiCost({
+        organizationId: tenant.organizationId,
+        actorUserId: tenant.userId,
+        units: estimateTokens(JSON.stringify(parsed.data)),
+        entityId: `analyze:${Date.now()}`,
+      });
+    }
+
     const result = await analyzeOrganization(tenant.organizationId, {
       campaignId: parsed.data.campaignId,
       userMessage: parsed.data.userMessage,
+      forceRules,
     });
     const saved = await saveInsights(tenant.organizationId, result.insights, {
       campaignId: result.campaignId,
@@ -55,9 +74,18 @@ export async function POST(request: Request) {
       action: "AI_INSIGHT",
       entityId: `insight:${saved}:${Date.now()}`,
     });
-    return NextResponse.json({ ...result, saved });
+    return NextResponse.json({
+      ...result,
+      saved,
+      ...(forceRules
+        ? { budget: { limited: true, usedUnits: budget.usedUnits, limitUnits: budget.limitUnits } }
+        : {}),
+    });
   } catch (error) {
     console.error("Falha na análise:", error);
-    return NextResponse.json({ error: "Não foi possível concluir a análise." }, { status: 500 });
+    return NextResponse.json(
+      { error: friendlyErrorMessage(error, "Não foi possível concluir a análise.") },
+      { status: 500 },
+    );
   }
 }

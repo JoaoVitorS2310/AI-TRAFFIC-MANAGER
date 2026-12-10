@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { isPlanCode } from "@/lib/plans/catalog";
-import { pagarme, pagarmeConfigured } from "@/server/billing/pagarme";
+import { pagarme, pagarmeConfigured, verifyPagarmeWebhook } from "@/server/billing/pagarme";
 import { prisma } from "@/server/db/prisma";
 import { syncStripeSubscription } from "@/server/billing/subscriptions";
+import { apiError } from "@/server/api-errors";
 
 type Payload = {
   event?: string;
@@ -26,7 +27,18 @@ function subscriptionIdOf(data: Record<string, unknown>) {
 export async function POST(request: Request) {
   if (!pagarmeConfigured()) return NextResponse.json({ error: "Pagar.me não configurado" }, { status: 503 });
 
-  const payload = (await request.json().catch(() => null)) as Payload | null;
+  const raw = await request.text();
+  if (!verifyPagarmeWebhook(request, raw)) {
+    return NextResponse.json({ error: "Assinatura inválida" }, { status: 401 });
+  }
+
+  const payload = (() => {
+    try {
+      return raw ? (JSON.parse(raw) as Payload) : null;
+    } catch {
+      return null;
+    }
+  })();
   if (!payload?.data) return NextResponse.json({ ignored: true });
 
   const event = payload.event ?? payload.type ?? "";
@@ -72,6 +84,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true });
   } catch (cause) {
-    return NextResponse.json({ error: cause instanceof Error ? cause.message : "Falha no webhook" }, { status: 400 });
+    return apiError(cause, "Falha ao processar o webhook", "PAGARME_WEBHOOK_FAILED", 400);
   }
 }

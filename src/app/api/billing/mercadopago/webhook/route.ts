@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { isPlanCode } from "@/lib/plans/catalog";
-import { mercadopago, mpConfigured } from "@/server/billing/mercadopago";
+import { mercadopago, mpConfigured, verifyMercadoPagoWebhook } from "@/server/billing/mercadopago";
 import { prisma } from "@/server/db/prisma";
 import { syncStripeSubscription } from "@/server/billing/subscriptions";
+import { apiError } from "@/server/api-errors";
 
 type Payload = { type?: string; action?: string; data?: { id?: string } };
 
@@ -15,9 +16,25 @@ function statusFromMp(status: string) {
 export async function POST(request: Request) {
   if (!mpConfigured()) return NextResponse.json({ error: "Mercado Pago não configurado" }, { status: 503 });
 
-  const payload = (await request.json().catch(() => null)) as Payload | null;
-  const id = payload?.data?.id;
+  const raw = await request.text();
+  const payload = (() => {
+    try {
+      return raw ? (JSON.parse(raw) as Payload) : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const id =
+    new URL(request.url).searchParams.get("data.id") ??
+    new URL(request.url).searchParams.get("data[id]") ??
+    payload?.data?.id;
   if (!id) return NextResponse.json({ ignored: true });
+
+  // O manifesto assinado usa o id da notificação; validar antes de qualquer efeito.
+  if (!verifyMercadoPagoWebhook(request, id)) {
+    return NextResponse.json({ error: "Assinatura inválida" }, { status: 401 });
+  }
 
   try {
     // Confere o estado real na API antes de alterar o banco.
@@ -49,6 +66,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true });
   } catch (cause) {
-    return NextResponse.json({ error: cause instanceof Error ? cause.message : "Falha no webhook" }, { status: 400 });
+    return apiError(cause, "Falha ao processar o webhook", "MP_WEBHOOK_FAILED", 400);
   }
 }

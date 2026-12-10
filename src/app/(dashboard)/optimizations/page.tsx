@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { requireTenant } from "@/server/auth/tenant";
 import { hasPermission } from "@/server/auth/permissions";
 import { prisma } from "@/server/db/prisma";
@@ -5,17 +6,13 @@ import { getServerEnv } from "@/lib/env";
 import { getInsight } from "@/server/ai/insights-store";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageTransition } from "@/components/ui/page-transition";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ProposalsPanel, type ProposalView } from "@/components/optimizations/proposals-panel";
 
 export const metadata = { title: "Otimizações" };
 
-export default async function OptimizationsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ insightId?: string }>;
-}) {
+async function ProposalsContent({ insightId }: { insightId?: string }) {
   const tenant = await requireTenant();
-  const { insightId } = await searchParams;
   const insight = insightId ? await getInsight(tenant.organizationId, insightId) : null;
 
   const proposals = await prisma.optimizationProposal.findMany({
@@ -44,23 +41,33 @@ export default async function OptimizationsPage({
   }));
 
   return (
+    <ProposalsPanel
+      proposals={items}
+      canApprove={hasPermission(tenant.role, "PROPOSAL_APPROVE")}
+      executionEnabled={getServerEnv().OPTIMIZATION_EXECUTION_ENABLED === "true"}
+      insight={insight ? { id: insight.id, title: insight.title } : null}
+    />
+  );
+}
+
+export default async function OptimizationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ insightId?: string }>;
+}) {
+  const { insightId } = await searchParams;
+
+  return (
     <PageTransition>
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Otimizações"
-          description={
-            insight
-              ? `Propostas vinculadas ao insight “${insight.title}”.`
-              : "Propostas da IA, aprovação humana e histórico completo de alterações."
-          }
+          description="Propostas da IA, aprovação humana e histórico completo de alterações."
           breadcrumb={[{ label: "Painel" }, { label: "Inteligência" }, { label: "Otimizações" }]}
         />
-        <ProposalsPanel
-          proposals={items}
-          canApprove={hasPermission(tenant.role, "PROPOSAL_APPROVE")}
-          executionEnabled={getServerEnv().OPTIMIZATION_EXECUTION_ENABLED === "true"}
-          insight={insight ? { id: insight.id, title: insight.title } : null}
-        />
+        <Suspense fallback={<div aria-busy="true" className="flex flex-col gap-4"><Skeleton className="h-24 rounded-xl" /><Skeleton className="h-72 rounded-xl" /></div>}>
+          <ProposalsContent insightId={insightId} />
+        </Suspense>
       </div>
     </PageTransition>
   );

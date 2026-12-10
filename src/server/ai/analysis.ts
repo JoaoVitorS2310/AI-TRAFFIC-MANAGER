@@ -1,12 +1,19 @@
-import { generateObject, generateText } from "ai";
+import { generateObject, generateText, streamText } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { google } from "@ai-sdk/google";
 import { z } from "zod";
 import { getServerEnv } from "@/lib/env";
 import { formatCents, formatNumber, formatPercent } from "@/lib/format";
 import { contextSummary, filterContextByCampaign, getAnalyticsContext, type AnalyticsContext } from "@/server/services/metrics";
+import { aiCallSettings, ExternalServiceError } from "./resilience";
 import { generateInsights, type InsightDraft } from "./insights-engine";
-import { buildChatPrompt, buildRefinePrompt, SYSTEM_PROMPT } from "./prompt";
+import {
+  buildChatPrompt,
+  buildRefinePrompt,
+  collectAllowedNumbers,
+  SYSTEM_PROMPT,
+  validateNumericClaims,
+} from "./prompt";
 
 const explanationSchema = z.object({
   explanations: z
@@ -33,7 +40,11 @@ export type AnalysisResult = {
 export type AnalysisInput = {
   campaignId?: string | null;
   userMessage?: string;
+  /** Quando o teto diário foi excedido, usa apenas regras locais. */
+  forceRules?: boolean;
 };
+
+export type AiCallOptions = { forceRules?: boolean };
 
 function model() {
   const env = getServerEnv();
@@ -49,21 +60,22 @@ export function hasLlmCredentials() {
     : Boolean(env.OPENAI_API_KEY);
 }
 
-function currencyValues(text: string) {
-  return text.match(/R\$\s?\d[\d.,]*/g) ?? [];
-}
-
-/** Rejeita explicações que introduzam valores monetários ausentes das evidências. */
-function safeExplanation(original: InsightDraft, description: string, recommendation: string) {
-  const allowed = new Set(
-    currencyValues(
-      [original.description, original.recommendation, ...Object.values(original.evidence).map(String)].join(" "),
-    ),
-  );
-  const proposed = currencyValues(`${description} ${recommendation}`);
-  if (proposed.some((value) => !allowed.has(value))) {
-    return original;
-  }
+/**
+ * Rejeita explicações que introduzam QUALQUER número ausente das evidências —
+ * não apenas valores monetários. Em caso de dúvida, mantém o texto determinístico.
+ */
+export function safeExplanation(
+  original: InsightDraft,
+  description: string,
+  recommendation: string,
+) {
+  const allowed = collectAllowedNumbers([
+    original.description,
+    original.recommendation,
+    original.evidence,
+  ]);
+  const check = validateNumericClaims(`${description} ${recommendation}`, allowed);
+  if (!check.valid) return original;
   return { ...original, description, recommendation };
 }
 
@@ -94,7 +106,7 @@ export async function analyzeOrganization(
     campaignName: context.selectedCampaignName ?? null,
   };
 
-  if (!hasLlmCredentials() || drafts.length === 0) return base;
+  if (options.forceRules || !hasLlmCredentials() || drafts.length === 0) return base;
 
   try {
     const { object } = await generateObject({
@@ -102,6 +114,7 @@ export async function analyzeOrganization(
       schema: explanationSchema,
       system: SYSTEM_PROMPT,
       prompt: buildRefinePrompt(context, drafts, options.userMessage),
+      ...aiCallSettings(),
     });
 
     const insights = drafts.map((draft, index) => {
@@ -114,7 +127,7 @@ export async function analyzeOrganization(
     return { ...base, mode: "llm", insights };
   } catch (error) {
     console.error("Falha ao chamar o modelo de IA; usando análise determinística:", error);
-    return base;
+    return { ...base, mode: "rules" };
   }
 }
 
@@ -126,15 +139,34 @@ export type ChatInsightContext = {
   campaignName?: string | null;
 };
 
+function allowedChatNumbers(
+  context: AnalyticsContext,
+  insights: InsightDraft[],
+  insightContext: ChatInsightContext | null | undefined,
+  deterministic: string,
+) {
+  return collectAllowedNumbers([
+    // JSON de evidências + textos determinísticos calculados a partir dele.
+    contextSummary(context),
+    insights.map((item) => ({ description: item.description, recommendation: item.recommendation, evidence: item.evidence })),
+    insightContext,
+    deterministic,
+  ]);
+}
+
+const INVALID_NUMBERS_NOTE =
+  "Não foi possível validar alguns números da resposta automática, por isso apresentei apenas a análise calculada a partir das métricas.";
+
 export async function generateChatAnswer(
   context: AnalyticsContext,
   insights: InsightDraft[],
   message: string,
   insightContext?: ChatInsightContext | null,
+  options: AiCallOptions = {},
 ): Promise<{ answer: string; mode: "llm" | "rules" }> {
   const deterministic = buildDeterministicAnswer(context, insights, message, insightContext);
 
-  if (!hasLlmCredentials()) {
+  if (options.forceRules || !hasLlmCredentials()) {
     return { answer: deterministic, mode: "rules" };
   }
 
@@ -143,20 +175,100 @@ export async function generateChatAnswer(
       model: model(),
       system: SYSTEM_PROMPT,
       prompt: buildChatPrompt(context, insights, message, insightContext),
+      ...aiCallSettings(),
     });
     if (!text.trim()) return { answer: deterministic, mode: "rules" };
 
-    const allowed = new Set(currencyValues(JSON.stringify(contextSummary(context))).join(" "));
-    const proposed = currencyValues(text);
-    const safe = proposed.every((value) => allowed.has(value));
-    return {
-      answer: safe ? text : `${deterministic}\n\nNão foi possível validar alguns números da resposta automática, por isso apresentei apenas a análise calculada a partir das métricas.`,
-      mode: "llm",
-    };
+    const allowed = allowedChatNumbers(context, insights, insightContext, deterministic);
+    const check = validateNumericClaims(text, allowed);
+    if (!check.valid) {
+      return { answer: `${deterministic}\n\n${INVALID_NUMBERS_NOTE}`, mode: "rules" };
+    }
+    return { answer: text, mode: "llm" };
   } catch (error) {
-    console.error("Falha ao chamar o modelo de IA no chat:", error);
+    if (error instanceof ExternalServiceError) {
+      console.error("Serviço de IA indisponível no chat:", error.message);
+    } else {
+      console.error("Falha ao chamar o modelo de IA no chat:", error);
+    }
     return { answer: deterministic, mode: "rules" };
   }
+}
+
+export type ChatAnswerStream = {
+  chunks: AsyncGenerator<string>;
+  /** Lido após consumir os chunks: o modo final pode mudar ao cair no fallback. */
+  getMode: () => "llm" | "rules";
+  getAnswer: () => string;
+};
+
+function chunkText(text: string) {
+  return text.match(/[\s\S]{1,60}/g) ?? [];
+}
+
+/**
+ * Stream de resposta com o protocolo da AI SDK. O texto das evidências é
+ * validado por completo antes de qualquer delta ser emitido: um número
+ * inventado faz o stream cair no modo determinístico (sem vazar a cifra).
+ */
+export function streamChatAnswer(
+  context: AnalyticsContext,
+  insights: InsightDraft[],
+  message: string,
+  insightContext?: ChatInsightContext | null,
+  options: AiCallOptions = {},
+): ChatAnswerStream {
+  const deterministic = buildDeterministicAnswer(context, insights, message, insightContext);
+  let mode: "llm" | "rules" = "rules";
+  let answer = "";
+
+  const chunks = (async function* () {
+    const emit = async function* (text: string) {
+      answer = text;
+      for (const chunk of chunkText(text)) yield chunk;
+    };
+
+    if (options.forceRules || !hasLlmCredentials()) {
+      yield* emit(deterministic);
+      return;
+    }
+
+    try {
+      const result = streamText({
+        model: model(),
+        system: SYSTEM_PROMPT,
+        prompt: buildChatPrompt(context, insights, message, insightContext),
+        ...aiCallSettings(),
+      });
+
+      let text = "";
+      for await (const delta of result.textStream) text += delta;
+
+      if (!text.trim()) {
+        yield* emit(deterministic);
+        return;
+      }
+
+      const allowed = allowedChatNumbers(context, insights, insightContext, deterministic);
+      const check = validateNumericClaims(text, allowed);
+      if (!check.valid) {
+        yield* emit(`${deterministic}\n\n${INVALID_NUMBERS_NOTE}`);
+        return;
+      }
+
+      mode = "llm";
+      yield* emit(text);
+    } catch (error) {
+      if (error instanceof ExternalServiceError) {
+        console.error("Serviço de IA indisponível no chat:", error.message);
+      } else {
+        console.error("Falha ao gerar resposta em stream:", error);
+      }
+      yield* emit(deterministic);
+    }
+  })();
+
+  return { chunks, getMode: () => mode, getAnswer: () => answer };
 }
 
 function buildDeterministicAnswer(

@@ -6,6 +6,7 @@
    1. Tokens semânticos — cores em oklch, ajustadas para contraste WCAG AA
    -------------------------------------------------------------------------- */
 :root {
+  color-scheme: light;
   /* Midnight signal — variante clara: contraste alto, sem cinzas lavados. */
   --background: #f2f6fb;
   --foreground: #0b1626;
@@ -48,8 +49,8 @@
   --glow-b: #ffe0b8;
   --glow-c: #d8d9ff;
 
-  /* Tipografia */
-  --font-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Tipografia — Inter é cada vez self-hosted por next/font no layout raiz. */
+  --font-body: var(--font-inter, Inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
@@ -135,6 +136,62 @@
   --atm-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
   --atm-shadow-md: 0 10px 24px rgb(0 0 0 / 0.45);
   --atm-shadow-lg: 0 24px 60px rgb(0 0 0 / 0.6);
+}
+
+/*
+  Tema sem script inline: quando não há escolha salva (data-theme ausente),
+  seguimos o sistema. O toggle grava a escolha em data-theme + .dark.
+  Estas declarações espelham .dark para que o first paint já respeite o sistema.
+*/
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not(.dark) {
+    --background: #080d18;
+    --foreground: #eef4ff;
+    --card: #101b2d;
+    --card-foreground: #eef4ff;
+    --popover: #142139;
+    --popover-foreground: #eef4ff;
+    --primary: #35e0d0;
+    --primary-foreground: #042126;
+    --primary-soft: #123b3e;
+    --secondary: #17243a;
+    --secondary-foreground: #eef4ff;
+    --muted: #0d1728;
+    --muted-foreground: #93a6c6;
+    --accent: #ffb35c;
+    --accent-foreground: #2a1600;
+    --destructive: #ff6b6b;
+    --destructive-foreground: #200608;
+    --success: #7be0a1;
+    --success-soft: #123a2a;
+    --warning: #ffb35c;
+    --warning-soft: #3d2a10;
+    --border: #22314a;
+    --border-strong: #364866;
+    --input: #22314a;
+    --ring: #35e0d0;
+    --sidebar: #0a1220;
+    --sidebar-foreground: #dce8fa;
+    --sidebar-accent: #12303a;
+    --deep: #060b14;
+    --deep-ink: #f1f7ff;
+    --deep-muted: #8fa4c4;
+    --sky: #35e0d0;
+    --sky-ink: #042126;
+    --chart-1: #35e0d0;
+    --chart-2: #ffb35c;
+    --chart-3: #7c8cff;
+    --glow-a: #35e0d0;
+    --glow-b: #ffb35c;
+    --glow-c: #7c8cff;
+    --atm-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+    --atm-shadow-md: 0 10px 24px rgb(0 0 0 / 0.45);
+    --atm-shadow-lg: 0 24px 60px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -260,6 +317,33 @@
 
   a[href] {
     text-underline-offset: 3px;
+  }
+
+  /* Acessibilidade: link para pular direto ao conteúdo principal. */
+  .atm-skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 100;
+    transform: translateY(-200%);
+    border-radius: var(--atm-radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    color: var(--foreground);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: var(--atm-shadow-md);
+  }
+  .atm-skip-link:focus {
+    transform: translateY(0);
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  [inert] {
+    pointer-events: none;
+    user-select: none;
   }
 
   html {

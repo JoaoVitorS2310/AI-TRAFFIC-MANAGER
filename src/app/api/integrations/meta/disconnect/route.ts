@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getTenantFromRequest, requirePermission } from "@/server/auth/tenant";
-import { prisma } from "@/server/db/prisma";
+import { getConnectionForOrganization, revokeConnection } from "@/server/integrations/meta/oauth";
 
 const schema = z.object({ connectionId: z.string().min(1) });
 
@@ -18,29 +18,14 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Conexão inválida" }, { status: 400 });
 
-  const connection = await prisma.metaConnection.findFirst({
-    where: { id: parsed.data.connectionId, organizationId: tenant.organizationId },
-  });
+  const connection = await getConnectionForOrganization(tenant.organizationId, parsed.data.connectionId);
   if (!connection) return NextResponse.json({ error: "Conexão não encontrada" }, { status: 404 });
 
-  await prisma.$transaction([
-    prisma.metaConnection.update({
-      where: { id: connection.id },
-      data: { status: "REVOKED", tokenExpiresAt: new Date() },
-    }),
-    prisma.auditLog.create({
-      data: {
-        organizationId: tenant.organizationId,
-        actorUserId: tenant.userId,
-        action: "META_DISCONNECTED",
-        entityType: "MetaConnection",
-        entityId: connection.id,
-        beforeJson: { status: connection.status },
-        afterJson: { status: "REVOKED" },
-        success: true,
-      },
-    }),
-  ]);
+  await revokeConnection({
+    organizationId: tenant.organizationId,
+    connectionId: connection.id,
+    actorUserId: tenant.userId,
+  });
 
   return NextResponse.json({ ok: true });
 }

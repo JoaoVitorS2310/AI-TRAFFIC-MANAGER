@@ -1,37 +1,54 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/server/auth/auth";
-import { prisma } from "@/server/db/prisma";
-import { DEMO_EMAIL, DEMO_PASSWORD, ensureDemoAccount } from "@/server/auth/demo";
 import { getServerEnv } from "@/lib/env";
+import { apiError } from "@/server/api-errors";
+import { auth } from "@/server/auth/auth";
+import { DEMO_EMAIL, DEMO_PASSWORD, ensureDemoAccount } from "@/server/auth/demo";
+import { prisma } from "@/server/db/prisma";
+import { checkRateLimit, clientIpFrom } from "@/server/lib/rate-limit";
 
 export async function POST(request: Request) {
   const env = getServerEnv();
-  // Habilitado explicitamente por DEV_MAIL_FALLBACK=true (demonstrações/endpoint público).
-  if (env.DEV_MAIL_FALLBACK !== "true") {
+  // Flag explícita, desacoplada do fallback de e-mail, e nunca em produção.
+  if (
+    env.DEMO_LOGIN_ENABLED !== "true" ||
+    (env.NODE_ENV === "production" && env.DEMO_LOGIN_ALLOW_PRODUCTION !== "true")
+  ) {
     return NextResponse.json({ error: "Conta demo indisponível neste ambiente" }, { status: 403 });
   }
 
-  const organizationId = await ensureDemoAccount();
-  const signIn = await auth.api.signInEmail({
-    body: { email: DEMO_EMAIL, password: DEMO_PASSWORD },
-    headers: request.headers,
-    returnHeaders: true,
-  });
-
-  const setCookies = signIn.headers.getSetCookie?.() ?? [];
-  const cookieHeader = setCookies.map((cookie) => cookie.split(";")[0]).join("; ");
-  const sessionHeaders = new Headers(request.headers);
-  sessionHeaders.set("cookie", cookieHeader);
-
-  const session = await auth.api.getSession({ headers: sessionHeaders });
-  if (session) {
-    await prisma.session.update({
-      where: { token: session.session.token },
-      data: { activeOrganizationId: organizationId },
-    });
+  const rate = await checkRateLimit(`demo-login:${clientIpFrom(request)}`, 10, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Muitas tentativas. Aguarde antes de continuar." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
   }
 
-  const response = NextResponse.json({ ok: true });
-  for (const cookie of setCookies) response.headers.append("set-cookie", cookie);
-  return response;
+  try {
+    const organizationId = await ensureDemoAccount();
+    const signIn = await auth.api.signInEmail({
+      body: { email: DEMO_EMAIL, password: DEMO_PASSWORD },
+      headers: request.headers,
+      returnHeaders: true,
+    });
+
+    const setCookies = signIn.headers.getSetCookie?.() ?? [];
+    const cookieHeader = setCookies.map((cookie) => cookie.split(";")[0]).join("; ");
+    const sessionHeaders = new Headers(request.headers);
+    sessionHeaders.set("cookie", cookieHeader);
+
+    const session = await auth.api.getSession({ headers: sessionHeaders });
+    if (session) {
+      await prisma.session.update({
+        where: { token: session.session.token },
+        data: { activeOrganizationId: organizationId },
+      });
+    }
+
+    const response = NextResponse.json({ ok: true });
+    for (const cookie of setCookies) response.headers.append("set-cookie", cookie);
+    return response;
+  } catch (cause) {
+    return apiError(cause, "Não foi possível entrar na conta demo.", "DEMO_LOGIN_FAILED");
+  }
 }

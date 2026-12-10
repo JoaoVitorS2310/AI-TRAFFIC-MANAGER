@@ -11,3 +11,5 @@ dist/
 coverage/
 src/generated/prisma/
 prisma/*.db
+storage/
+

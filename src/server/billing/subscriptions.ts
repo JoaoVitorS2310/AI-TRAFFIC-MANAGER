@@ -1,3 +1,4 @@
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/server/db/prisma";
 import { isPlanCode } from "@/lib/plans/catalog";
 import { getPlanLimits } from "@/lib/plans/limits";
@@ -56,49 +57,100 @@ export type StripeSubscriptionState = {
   eventId: string;
 };
 
-/** Atualiza a assinatura a partir de um evento verificado do Stripe, com auditoria e deduplicação. */
+/**
+ * Atualiza a assinatura a partir de um evento verificado do Stripe.
+ * Deduplicação atômica: `ProcessedWebhookEvent` é gravado na MESMA transação do
+ * efeito e da auditoria — um P2002 na chave (provider, eventId) significa que o
+ * evento já foi aplicado e nada é refeito.
+ */
 export async function syncStripeSubscription(state: StripeSubscriptionState) {
-  if (!isPlanCode(state.planCode)) return { error: "Plano inválido no evento do Stripe" } as const;
+  const planCode = state.planCode;
+  if (!isPlanCode(planCode)) return { error: "Plano inválido no evento do Stripe" } as const;
 
-  const seen = await prisma.auditLog.findFirst({
-    where: { action: "STRIPE_WEBHOOK", entityId: state.eventId },
-    select: { id: true },
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      await tx.processedWebhookEvent.create({
+        data: { provider: "stripe", eventId: state.eventId },
+      });
+
+      const current =
+        (await tx.subscription.findUnique({ where: { organizationId: state.organizationId } })) ??
+        (await tx.subscription.create({
+          data: { organizationId: state.organizationId, planCode: "BASIC", status: "ACTIVE" },
+        }));
+
+      const updated = await tx.subscription.update({
+        where: { organizationId: state.organizationId },
+        data: {
+          planCode,
+          status: state.status,
+          ...(state.customerId ? { externalCustomerId: state.customerId } : {}),
+          ...(state.subscriptionId ? { externalSubscriptionId: state.subscriptionId } : {}),
+          ...(state.currentPeriodEnd ? { currentPeriodEnd: state.currentPeriodEnd } : {}),
+          ...(state.billingCycle ? { billingCycle: state.billingCycle } : {}),
+          ...(state.autoRenew !== undefined && state.autoRenew !== null ? { autoRenew: state.autoRenew } : {}),
+          ...(state.commitmentEnd ? { commitmentEnd: state.commitmentEnd } : {}),
+        },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          organizationId: state.organizationId,
+          actorUserId: null,
+          action: "STRIPE_WEBHOOK",
+          entityType: "Subscription",
+          entityId: state.eventId,
+          beforeJson: { planCode: current.planCode, status: current.status },
+          afterJson: {
+            planCode: state.planCode,
+            status: state.status,
+            externalSubscriptionId: updated.externalSubscriptionId,
+          },
+          success: true,
+        },
+      });
+
+      return { duplicate: false, subscription: updated } as const;
+    });
+    return result;
+  } catch (cause) {
+    if (cause instanceof Prisma.PrismaClientKnownRequestError && cause.code === "P2002") {
+      return { duplicate: true } as const;
+    }
+    throw cause;
+  }
+}
+
+/**
+ * Consome uma unidade de cota no mês corrente com incremento atômico.
+ * `limit` ilimitado deve ser representado por um número alto, não por 0.
+ */
+export async function consumeUsage(organizationId: string, action: string, limit: number) {
+  if (limit <= 0) return { allowed: false, used: 0, limit } as const;
+
+  const now = new Date();
+  const periodStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const where = { organizationId, action, periodStart };
+
+  return prisma.$transaction(async (tx) => {
+    try {
+      await tx.usageCounter.create({ data: { ...where, count: 1 } });
+      return { allowed: true, used: 1, limit } as const;
+    } catch (cause) {
+      if (!(cause instanceof Prisma.PrismaClientKnownRequestError && cause.code === "P2002")) throw cause;
+    }
+
+    const claimed = await tx.usageCounter.updateMany({
+      where: { ...where, count: { lt: limit } },
+      data: { count: { increment: 1 } },
+    });
+    const row = await tx.usageCounter.findUnique({
+      where: { organizationId_action_periodStart: where },
+      select: { count: true },
+    });
+    const used = row?.count ?? limit;
+    return { allowed: claimed.count === 1, used, limit } as const;
   });
-  if (seen) return { duplicate: true } as const;
-
-  const current = await getOrCreateSubscription(state.organizationId);
-  const updated = await prisma.subscription.update({
-    where: { organizationId: state.organizationId },
-    data: {
-      planCode: state.planCode,
-      status: state.status,
-      ...(state.customerId ? { externalCustomerId: state.customerId } : {}),
-      ...(state.subscriptionId ? { externalSubscriptionId: state.subscriptionId } : {}),
-      ...(state.currentPeriodEnd ? { currentPeriodEnd: state.currentPeriodEnd } : {}),
-      ...(state.billingCycle ? { billingCycle: state.billingCycle } : {}),
-      ...(state.autoRenew !== undefined && state.autoRenew !== null ? { autoRenew: state.autoRenew } : {}),
-      ...(state.commitmentEnd ? { commitmentEnd: state.commitmentEnd } : {}),
-    },
-  });
-
-  await prisma.auditLog.create({
-    data: {
-      organizationId: state.organizationId,
-      actorUserId: null,
-      action: "STRIPE_WEBHOOK",
-      entityType: "Subscription",
-      entityId: state.eventId,
-      beforeJson: { planCode: current.planCode, status: current.status },
-      afterJson: {
-        planCode: state.planCode,
-        status: state.status,
-        externalSubscriptionId: updated.externalSubscriptionId,
-      },
-      success: true,
-    },
-  });
-
-  return { duplicate: false, subscription: updated } as const;
 }
 
 export async function changePlan(

@@ -1,4 +1,23 @@
+import { timingSafeEqual } from "node:crypto";
 import { getServerEnv } from "@/lib/env";
+
+/** Comparação em tempo constante para tokens de webhook. */
+export function safeEqual(expected: string, provided: string) {
+  const a = Buffer.from(expected);
+  const b = Buffer.from(provided);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Valida o token configurado no webhook do Asaas antes de processar qualquer evento. */
+export function verifyAsaasWebhookToken(request: Request) {
+  const configured = getServerEnv().ASAAS_WEBHOOK_TOKEN;
+  const provided =
+    request.headers.get("asaas-token") ??
+    request.headers.get("x-asaas-token") ??
+    request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
+    "";
+  return Boolean(configured) && Boolean(provided) && safeEqual(configured, provided);
+}
 
 function baseUrl() {
   return getServerEnv().ASAAS_ENV === "production"

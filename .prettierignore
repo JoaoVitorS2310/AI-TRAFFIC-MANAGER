@@ -1,0 +1,9 @@
+.next
+.agents
+.opencode
+node_modules
+src/generated
+coverage
+storage
+prisma/migrations
+package-lock.json

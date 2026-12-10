@@ -3,6 +3,12 @@ import { z } from "zod";
 import { getTenantFromRequest } from "@/server/auth/tenant";
 import { checkAiQuota, recordUsage } from "@/server/billing/usage";
 import { analyzeAdReferences, campaignConversation, generateVideoScripts, type ChatTurn } from "@/server/ai/campaign-builder";
+import {
+  checkDailyAiBudget,
+  estimateTokens,
+  friendlyErrorMessage,
+  recordAiCost,
+} from "@/server/ai/resilience";
 
 const schema = z.object({
   action: z.enum(["chat", "references", "scripts"]),
@@ -29,13 +35,24 @@ export async function POST(request: Request) {
 
   try {
     const { action } = parsed.data;
+    const budget = await checkDailyAiBudget(tenant.organizationId);
+    const forceRules = !budget.allowed;
+    if (!forceRules) {
+      await recordAiCost({
+        organizationId: tenant.organizationId,
+        actorUserId: tenant.userId,
+        units: estimateTokens(JSON.stringify(parsed.data)),
+        entityId: `campaign-builder:${action}:${Date.now()}`,
+      });
+    }
+
     let result: { mode: string; text: string };
     if (action === "chat") {
-      result = await campaignConversation((parsed.data.turns ?? []) as ChatTurn[]);
+      result = await campaignConversation((parsed.data.turns ?? []) as ChatTurn[], { forceRules });
     } else if (action === "references") {
-      result = await analyzeAdReferences(parsed.data.segment ?? "", parsed.data.material ?? "");
+      result = await analyzeAdReferences(parsed.data.segment ?? "", parsed.data.material ?? "", { forceRules });
     } else {
-      result = await generateVideoScripts(parsed.data.business ?? "", parsed.data.segment ?? "");
+      result = await generateVideoScripts(parsed.data.business ?? "", parsed.data.segment ?? "", { forceRules });
     }
     await recordUsage({
       organizationId: tenant.organizationId,
@@ -43,8 +60,15 @@ export async function POST(request: Request) {
       action: "AI_CHAT_MESSAGE",
       entityId: `campaign-builder:${action}:${Date.now()}`,
     });
-    return NextResponse.json(result);
+    return NextResponse.json({
+      ...result,
+      ...(forceRules ? { budget: { limited: true, usedUnits: budget.usedUnits, limitUnits: budget.limitUnits } } : {}),
+    });
   } catch (cause) {
-    return NextResponse.json({ error: cause instanceof Error ? cause.message : "Não foi possível responder agora." }, { status: 500 });
+    console.error("Falha no construtor de campanha:", cause);
+    return NextResponse.json(
+      { error: friendlyErrorMessage(cause, "Não foi possível responder agora.") },
+      { status: 500 },
+    );
   }
 }

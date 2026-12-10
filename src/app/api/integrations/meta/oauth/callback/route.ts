@@ -1,8 +1,8 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { prisma } from "@/server/db/prisma";
-import { readSignedPayload, encryptToken } from "@/server/integrations/meta/crypto";
-import { exchangeCodeForToken, inspectToken } from "@/server/integrations/meta/oauth";
+import { readSignedPayload } from "@/server/integrations/meta/crypto";
+import { hasRequiredScopes } from "@/server/integrations/meta/config";
+import { exchangeCodeForToken, inspectToken, saveActiveConnection } from "@/server/integrations/meta/oauth";
 
 type OAuthCookie = {
   state: string;
@@ -33,37 +33,20 @@ export async function GET(request: Request) {
     const token = await exchangeCodeForToken(code, payload.verifier);
     const info = await inspectToken(token.accessToken);
 
-    if (!info.scopes.includes("ads_read")) {
+    if (!hasRequiredScopes(info.scopes)) {
       return NextResponse.redirect(new URL("/settings?meta=missing_scope", url.origin));
     }
 
-    await prisma.$transaction([
-      prisma.metaConnection.updateMany({
-        where: { organizationId: payload.organizationId },
-        data: { status: "REVOKED" },
-      }),
-      prisma.metaConnection.create({
-        data: {
-          organizationId: payload.organizationId,
-          metaUserId: info.metaUserId,
-          encryptedAccessToken: encryptToken(token.accessToken),
-          encryptedRefreshToken: null,
-          tokenExpiresAt: token.expiresAt ?? info.expiresAt,
-          scopes: info.scopes,
-          status: "ACTIVE",
-        },
-      }),
-      prisma.auditLog.create({
-        data: {
-          organizationId: payload.organizationId,
-          actorUserId: payload.userId,
-          action: "META_CONNECT",
-          entityType: "MetaConnection",
-          success: true,
-          afterJson: { metaUserId: info.metaUserId, scopes: info.scopes },
-        },
-      }),
-    ]);
+    // Revoga a conexão anterior e cria a nova sob lock/advisory; uma única ACTIVE por organização.
+    await saveActiveConnection({
+      organizationId: payload.organizationId,
+      actorUserId: payload.userId,
+      metaUserId: info.metaUserId,
+      accessToken: token.accessToken,
+      tokenExpiresAt: token.expiresAt ?? info.expiresAt,
+      scopes: info.scopes,
+      auditAction: "META_CONNECT",
+    });
 
     return NextResponse.redirect(new URL("/settings?meta=connected", url.origin));
   } catch (error) {

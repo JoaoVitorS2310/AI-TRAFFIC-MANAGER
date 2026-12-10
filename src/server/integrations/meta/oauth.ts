@@ -1,5 +1,7 @@
-import { assertMetaConfigured, META_SCOPES, metaConfig } from "./config";
-import { createOpaqueState, createPkcePair } from "./crypto";
+import { prisma } from "@/server/db/prisma";
+import type { MetaConnection } from "@/generated/prisma/client";
+import { assertMetaConfigured, hasRequiredScopes, META_SCOPES, metaConfig } from "./config";
+import { createOpaqueState, createPkcePair, encryptToken } from "./crypto";
 
 export function buildAuthorizationUrl(input: { state: string; codeChallenge: string }) {
   const config = assertMetaConfigured();
@@ -96,4 +98,118 @@ export async function inspectToken(accessToken: string) {
       ? new Date(payload.data.expires_at * 1000)
       : null,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Conexão ativa: única por organização, seleção e escrita centralizadas.
+// O índice único parcial (migração) é a última linha de defesa; o lock
+// advisory serializa OAuth/manual token/disconnect dentro da mesma transação.
+// ---------------------------------------------------------------------------
+
+/** Única fonte de leitura da conexão ativa — use em vez de findFirst avulso. */
+export async function getActiveConnection(organizationId: string) {
+  return prisma.metaConnection.findFirst({
+    where: { organizationId, status: "ACTIVE" },
+    orderBy: { connectedAt: "desc" },
+  });
+}
+
+export async function getConnectionForOrganization(organizationId: string, connectionId: string) {
+  return prisma.metaConnection.findFirst({ where: { id: connectionId, organizationId } });
+}
+
+export type SaveConnectionInput = {
+  organizationId: string;
+  actorUserId: string;
+  metaUserId: string;
+  accessToken: string;
+  refreshToken?: string | null;
+  tokenExpiresAt?: Date | null;
+  scopes: string[];
+  /** META_CONNECT (OAuth) ou META_TOKEN_SAVED (token manual). */
+  auditAction: "META_CONNECT" | "META_TOKEN_SAVED";
+};
+
+/** Revoga a atual e cria a nova conexão ativa de forma atômica e idempotente por concorrência. */
+export async function saveActiveConnection(input: SaveConnectionInput): Promise<MetaConnection> {
+  if (!hasRequiredScopes(input.scopes)) {
+    throw new Error("A Meta não concedeu o escopo ads_read necessário");
+  }
+
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.organizationId}))`;
+    await tx.metaConnection.updateMany({
+      where: { organizationId: input.organizationId, status: "ACTIVE" },
+      data: {
+        status: "REVOKED",
+        tokenExpiresAt: new Date(),
+        lastError: "Substituída por uma conexão mais recente",
+      },
+    });
+    const connection = await tx.metaConnection.create({
+      data: {
+        organizationId: input.organizationId,
+        metaUserId: input.metaUserId,
+        encryptedAccessToken: encryptToken(input.accessToken),
+        encryptedRefreshToken: input.refreshToken ? encryptToken(input.refreshToken) : null,
+        tokenExpiresAt: input.tokenExpiresAt ?? null,
+        scopes: input.scopes,
+        status: "ACTIVE",
+      },
+    });
+    await tx.auditLog.create({
+      data: {
+        organizationId: input.organizationId,
+        actorUserId: input.actorUserId,
+        action: input.auditAction,
+        entityType: "MetaConnection",
+        entityId: connection.id,
+        afterJson: { metaUserId: input.metaUserId, scopes: input.scopes },
+        success: true,
+      },
+    });
+    return connection;
+  });
+}
+
+export async function revokeConnection(input: {
+  organizationId: string;
+  connectionId: string;
+  actorUserId: string;
+}) {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.organizationId}))`;
+    const connection = await tx.metaConnection.findFirst({
+      where: { id: input.connectionId, organizationId: input.organizationId },
+    });
+    if (!connection) return null;
+    await tx.metaConnection.update({
+      where: { id: connection.id },
+      data: { status: "REVOKED", tokenExpiresAt: new Date() },
+    });
+    await tx.auditLog.create({
+      data: {
+        organizationId: input.organizationId,
+        actorUserId: input.actorUserId,
+        action: "META_DISCONNECTED",
+        entityType: "MetaConnection",
+        entityId: connection.id,
+        beforeJson: { status: connection.status },
+        afterJson: { status: "REVOKED" },
+        success: true,
+      },
+    });
+    return connection;
+  });
+}
+
+/** Para webhooks de revogação da Meta: desativa todas as conexões ativas da organização. */
+export async function revokeActiveConnections(organizationId: string, reason: string) {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${organizationId}))`;
+    return tx.metaConnection.updateMany({
+      where: { organizationId, status: "ACTIVE" },
+      data: { status: "REVOKED", tokenExpiresAt: new Date(), lastError: reason },
+    });
+  });
 }

@@ -8,6 +8,8 @@ export const PERMISSIONS = {
   BILLING_MANAGE: ["owner"],
   INTEGRATION_CONNECT: ["owner", "admin"],
   CAMPAIGN_READ: ["owner", "admin", "member", "viewer"],
+  CREATIVE_UPLOAD: ["owner", "admin", "member"],
+  CREATIVE_READ: ["owner", "admin", "member", "viewer"],
   AI_READ: ["owner", "admin", "member", "viewer"],
   CHAT_WRITE: ["owner", "admin", "member"],
   PROPOSAL_APPROVE: ["owner", "admin"],

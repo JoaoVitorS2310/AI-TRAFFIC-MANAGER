@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { isPlanCode } from "@/lib/plans/catalog";
-import { asaas, asaasConfigured } from "@/server/billing/asaas";
+import { asaas, asaasConfigured, verifyAsaasWebhookToken } from "@/server/billing/asaas";
 import { prisma } from "@/server/db/prisma";
 import { syncStripeSubscription } from "@/server/billing/subscriptions";
+import { apiError } from "@/server/api-errors";
 
 type Payload = {
   event?: string;
@@ -24,6 +25,9 @@ function statusFromAsaas(event?: string, status?: string) {
 
 export async function POST(request: Request) {
   if (!asaasConfigured()) return NextResponse.json({ error: "Asaas não configurado" }, { status: 503 });
+  if (!verifyAsaasWebhookToken(request)) {
+    return NextResponse.json({ error: "Assinatura inválida" }, { status: 401 });
+  }
 
   const payload = (await request.json().catch(() => null)) as Payload | null;
   const id = payload ? subscriptionIdOf(payload) : null;
@@ -59,6 +63,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true });
   } catch (cause) {
-    return NextResponse.json({ error: cause instanceof Error ? cause.message : "Falha no webhook" }, { status: 400 });
+    return apiError(cause, "Falha ao processar o webhook", "ASAAS_WEBHOOK_FAILED", 400);
   }
 }

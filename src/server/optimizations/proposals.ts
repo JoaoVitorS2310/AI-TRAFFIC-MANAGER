@@ -2,6 +2,7 @@ import { prisma } from "@/server/db/prisma";
 import { getServerEnv } from "@/lib/env";
 import { getPlanLimits, validateBudgetChange, type PlanLimits } from "@/lib/plans/limits";
 import { effectivePlanCode } from "@/server/billing/subscriptions";
+import { getActiveConnection } from "@/server/integrations/meta/oauth";
 import type {
   OptimizationAction,
   OptimizationTargetType,
@@ -290,13 +291,6 @@ export async function decideProposal(
   return { error: null, status } as const;
 }
 
-async function activeConnection(organizationId: string) {
-  return prisma.metaConnection.findFirst({
-    where: { organizationId, status: "ACTIVE" },
-    orderBy: { connectedAt: "desc" },
-  });
-}
-
 export async function applyProposal(organizationId: string, proposalId: string, userId: string) {
   const proposal = await prisma.optimizationProposal.findFirst({
     where: { id: proposalId, organizationId },
@@ -322,7 +316,7 @@ export async function applyProposal(organizationId: string, proposalId: string, 
     return { error: "Esta recomendação exige alteração manual (criativo/segmentação)" } as const;
   }
 
-  const connection = await activeConnection(organizationId);
+  const connection = await getActiveConnection(organizationId);
   if (!connection || !connection.scopes.includes("ads_management")) {
     return { error: "Conexão Meta sem permissão ads_management" } as const;
   }
@@ -412,7 +406,7 @@ export async function rollbackProposal(organizationId: string, proposalId: strin
     return { error: "Execução desabilitada" } as const;
   }
 
-  const connection = await activeConnection(organizationId);
+  const connection = await getActiveConnection(organizationId);
   if (!connection) return { error: "Conexão Meta não encontrada" } as const;
 
   const rollback = proposal.rollbackJson as Record<string, string | number | null>;

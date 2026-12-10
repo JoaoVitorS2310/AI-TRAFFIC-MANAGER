@@ -53,7 +53,7 @@ export function ReportsPanel({ initialReports }: { initialReports: ReportView[] 
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6" aria-busy={loading !== null}>
       <div className="grid gap-4 sm:grid-cols-2">
         {[
           {
@@ -111,7 +111,17 @@ export function ReportsPanel({ initialReports }: { initialReports: ReportView[] 
       {message && <Alert variant="info" role="status">{message}</Alert>}
 
       {reports.length === 0 ? (
-        <EmptyState icon={FileText} title="Nenhum relatório gerado" description="Gere um relatório semanal ou mensal para congelar as métricas e exportar em PDF." />
+        <EmptyState
+          icon={FileText}
+          title="Nenhum relatório gerado"
+          description="Gere um relatório semanal ou mensal para congelar as métricas e exportar em PDF."
+          action={
+            <Button onClick={() => void generate("WEEKLY")} loading={loading === "WEEKLY"}>
+              {loading !== "WEEKLY" && <FileText aria-hidden />}
+              Gerar primeiro relatório
+            </Button>
+          }
+        />
       ) : (
         <ol className="relative space-y-4 border-l border-border pl-6">
           {reports.map((report, index) => {
@@ -166,7 +176,7 @@ export function ReportsPanel({ initialReports }: { initialReports: ReportView[] 
       )}
 
       <p className="text-xs text-muted-foreground">
-        Agendamento externo: <code>GET /api/cron/reports</code> com <code>Authorization: Bearer $CRON_SECRET</code>.
+        Agendamento externo: <code>POST /api/cron/reports</code> com <code>Authorization: Bearer $CRON_SECRET</code>.
       </p>
     </div>
   );

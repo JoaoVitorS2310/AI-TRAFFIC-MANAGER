@@ -1,4 +1,6 @@
+import { createHmac } from "node:crypto";
 import { getServerEnv } from "@/lib/env";
+import { safeEqual } from "./asaas";
 
 const BASE = "https://api.pagar.me/core/v5";
 
@@ -11,6 +13,27 @@ export function requirePagarme() {
   const env = getServerEnv();
   if (!env.PAGARME_SECRET_KEY) throw new Error("PAGARME_SECRET_KEY não configurada");
   return env.PAGARME_SECRET_KEY;
+}
+
+/** HMAC-SHA256 do corpo bruto, comparado em tempo constante com a assinatura do header. */
+export function verifyPagarmeSignature(params: {
+  rawBody: string;
+  signature: string | null;
+  secret: string;
+}) {
+  if (!params.signature || !params.secret) return false;
+  const expected = createHmac("sha256", params.secret).update(params.rawBody).digest("hex");
+  return safeEqual(expected, params.signature.trim().toLowerCase());
+}
+
+export function verifyPagarmeWebhook(request: Request, rawBody: string) {
+  return verifyPagarmeSignature({
+    rawBody,
+    signature:
+      request.headers.get("x-pagarme-signature") ??
+      request.headers.get("x-pagarme-signature-sha256"),
+    secret: getServerEnv().PAGARME_WEBHOOK_SECRET,
+  });
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {

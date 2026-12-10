@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getTenantFromRequest } from "@/server/auth/tenant";
 import { prisma } from "@/server/db/prisma";
 import { decryptToken } from "@/server/integrations/meta/crypto";
+import { getConnectionForOrganization } from "@/server/integrations/meta/oauth";
 import { syncAdAccount } from "@/server/integrations/meta/sync";
 
 const bodySchema = z.object({
@@ -18,9 +19,7 @@ export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Dados inválidos" }, { status: 400 });
 
-  const connection = await prisma.metaConnection.findFirst({
-    where: { id: parsed.data.connectionId, organizationId: tenant.organizationId },
-  });
+  const connection = await getConnectionForOrganization(tenant.organizationId, parsed.data.connectionId);
   if (!connection) return NextResponse.json({ error: "Conexão não encontrada" }, { status: 404 });
   if (connection.status !== "ACTIVE") {
     return NextResponse.json({ error: "Conexão revogada ou inválida" }, { status: 403 });

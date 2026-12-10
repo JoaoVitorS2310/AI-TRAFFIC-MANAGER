@@ -5,6 +5,7 @@ import { getPlan, isPlanCode } from "@/lib/plans/catalog";
 import { pagarme, pagarmeConfigured } from "@/server/billing/pagarme";
 import { prisma } from "@/server/db/prisma";
 import { syncStripeSubscription } from "@/server/billing/subscriptions";
+import { gatewayError } from "@/server/api-errors";
 
 const schema = z.object({
   token: z.string().min(4).max(200),
@@ -89,9 +90,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, subscriptionId: subscription.id, status: subscription.status });
   } catch (cause) {
-    return NextResponse.json(
-      { error: cause instanceof Error ? cause.message : "Não foi possível concluir a assinatura." },
-      { status: 400 },
-    );
+    return gatewayError(cause, "Não foi possível concluir a assinatura.");
   }
 }

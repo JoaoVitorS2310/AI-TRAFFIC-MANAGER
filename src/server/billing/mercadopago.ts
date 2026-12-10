@@ -1,10 +1,48 @@
+import { createHmac } from "node:crypto";
 import { getServerEnv } from "@/lib/env";
+import { safeEqual } from "./asaas";
 
 const BASE = "https://api.mercadopago.com";
 
 export function mpConfigured() {
   const env = getServerEnv();
   return env.PAYMENT_PROVIDER === "mercadopago" && Boolean(env.MP_ACCESS_TOKEN);
+}
+
+/**
+ * x-signature: `ts=<epoch>,v1=<hmac>`. O manifesto do Mercado Pago é
+ * `id:<data.id>;request-id:<x-request-id>;ts:<ts>;` (HMAC-SHA256 em hex).
+ */
+export function verifyMercadoPagoManifest(params: {
+  xSignature: string | null;
+  xRequestId: string | null;
+  dataId: string;
+  secret: string;
+}) {
+  if (!params.xSignature || !params.dataId || !params.secret) return false;
+  const parts = new Map(
+    params.xSignature
+      .split(",")
+      .map((part) => part.split("=").map((value) => value.trim()))
+      .filter((pair) => pair.length === 2)
+      .map(([key, value]) => [key!, value!]),
+  );
+  const ts = parts.get("ts");
+  const v1 = parts.get("v1");
+  if (!ts || !v1) return false;
+
+  const manifest = `id:${params.dataId};request-id:${params.xRequestId ?? ""};ts:${ts};`;
+  const expected = createHmac("sha256", params.secret).update(manifest).digest("hex");
+  return safeEqual(expected, v1);
+}
+
+export function verifyMercadoPagoWebhook(request: Request, dataId: string) {
+  return verifyMercadoPagoManifest({
+    xSignature: request.headers.get("x-signature"),
+    xRequestId: request.headers.get("x-request-id"),
+    dataId,
+    secret: getServerEnv().MP_WEBHOOK_SECRET,
+  });
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {

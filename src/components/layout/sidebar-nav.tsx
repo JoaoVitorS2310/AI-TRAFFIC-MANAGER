@@ -73,6 +73,7 @@ export function SidebarNav({
                   href={item.href}
                   transitionTypes={["nav-forward"]}
                   onClick={onNavigate}
+                  aria-label={collapsed ? item.label : undefined}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-all duration-200",
@@ -106,6 +107,7 @@ export function SidebarNav({
         <Link
           href="/"
           transitionTypes={["nav-back"]}
+          aria-label="Voltar ao site"
           className={cn(
             "flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs text-muted-foreground transition-colors  ",
             collapsed && "justify-center px-0",

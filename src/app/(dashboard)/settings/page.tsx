@@ -1,4 +1,5 @@
-import { AlertTriangle, CreditCard, PlugZap, Users } from "lucide-react";
+import { Suspense } from "react";
+import { AlertTriangle, CreditCard, ExternalLink, PlugZap, Users } from "lucide-react";
 import { requireTenant } from "@/server/auth/tenant";
 import { hasPermission } from "@/server/auth/permissions";
 import { prisma } from "@/server/db/prisma";
@@ -8,6 +9,9 @@ import { PageHeader } from "@/components/ui/page-header";
 import { PageTransition } from "@/components/ui/page-transition";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusPill } from "@/components/ui/status-pill";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Button } from "@/components/ui/button";
 import { MembersPanel } from "@/components/settings/members-panel";
 import { CancelPanel } from "@/components/settings/cancel-panel";
 import { MetaConnectionPanel } from "@/components/settings/meta-connection";
@@ -22,12 +26,8 @@ const statusMessages: Record<string, string> = {
   error: "Não foi possível concluir a conexão com a Meta.",
 };
 
-export default async function SettingsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ meta?: string; checkout?: string }>;
-}) {
-  const [tenant, query] = await Promise.all([requireTenant(), searchParams]);
+async function SettingsData({ statusMessage }: { statusMessage: string | null }) {
+  const tenant = await requireTenant();
   const env = getServerEnv();
   const configured = Boolean(env.META_APP_ID && env.META_APP_SECRET && env.META_OAUTH_REDIRECT_URI);
 
@@ -50,11 +50,117 @@ export default async function SettingsPage({
   ]);
 
   return (
+    <>
+      <Card className="atm-surface atm-lift overflow-hidden">
+        <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+          <div className="flex gap-3">
+            <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm"><CreditCard aria-hidden className="size-[18px]" /></span>
+            <div>
+              <CardTitle>Planos e assinatura</CardTitle>
+              <CardDescription>Assinaturas mensais em BRL, cobradas pelo Stripe.</CardDescription>
+            </div>
+          </div>
+          <StatusPill label={subscription?.planCode ?? "BASIC"} tone="primary" />
+        </CardHeader>
+        <CardContent>
+          <PlansPanel
+            currentPlan={subscription?.planCode ?? "BASIC"}
+            status={subscription?.status ?? "Sem assinatura"}
+            canManage={hasPermission(tenant.role, "BILLING_MANAGE")}
+            currentPeriodEnd={subscription?.currentPeriodEnd?.toISOString() ?? null}
+          />
+        </CardContent>
+      </Card>
+
+      <Card className="atm-surface atm-lift overflow-hidden">
+        <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+          <div className="flex gap-3">
+            <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><PlugZap aria-hidden className="size-4" /></span>
+            <div>
+              <CardTitle>Integração com Meta Ads</CardTitle>
+              <CardDescription>OAuth oficial e tokens cifrados no servidor.</CardDescription>
+            </div>
+          </div>
+          <StatusPill label={configured ? "Configurada" : "Não configurada"} tone={configured ? "success" : "warning"} />
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {configured && connections.length === 0 && (
+            <EmptyState
+              icon={PlugZap}
+              title="Nenhuma conta Meta conectada"
+              description="Conecte sua conta para trazer campanhas, conjuntos e métricas reais para o painel."
+              action={
+                <Button asChild>
+                  <a href="/api/integrations/meta/oauth/start">
+                    Conectar conta <ExternalLink aria-hidden className="size-4" />
+                  </a>
+                </Button>
+              }
+            />
+          )}
+          <MetaConnectionPanel
+            configured={configured}
+            connections={connections.map((connection) => ({
+              ...connection,
+              connectedAt: connection.connectedAt.toISOString(),
+              tokenExpiresAt: connection.tokenExpiresAt?.toISOString() ?? null,
+            }))}
+            accounts={accounts.map((account) => ({
+              ...account,
+              lastSyncedAt: account.lastSyncedAt?.toISOString() ?? null,
+            }))}
+            statusMessage={statusMessage}
+          />
+        </CardContent>
+      </Card>
+
+      <Card className="atm-surface atm-lift overflow-hidden">
+        <CardHeader className="flex gap-3">
+          <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><Users aria-hidden className="size-4" /></span>
+          <div>
+            <CardTitle>Membros e permissões</CardTitle>
+            <CardDescription>Convites respeitam o limite de usuários do plano.</CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <MembersPanel organizationId={tenant.organizationId} role={tenant.role} />
+        </CardContent>
+      </Card>
+
+      <Card className="atm-surface overflow-hidden">
+        <CardHeader className="flex gap-3">
+          <span className="flex size-9 items-center justify-center rounded-lg bg-destructive/10 text-destructive"><AlertTriangle aria-hidden className="size-4" /></span>
+          <div>
+            <CardTitle>Cancelamento da assinatura</CardTitle>
+            <CardDescription>Revise as condições antes de cancelar. Esta é a última seção das configurações.</CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <CancelPanel
+            planName={getPlan(subscription?.planCode ?? "BASIC")?.name ?? "Básico"}
+            currentPeriodEnd={subscription?.currentPeriodEnd?.toISOString() ?? null}
+            commitmentEnd={subscription?.commitmentEnd?.toISOString() ?? null}
+          />
+        </CardContent>
+      </Card>
+    </>
+  );
+}
+
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ meta?: string; checkout?: string }>;
+}) {
+  const query = await searchParams;
+  const statusMessage = query.meta ? (statusMessages[query.meta] ?? null) : null;
+
+  return (
     <PageTransition>
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Configurações"
-          description={`Organização ${tenant.organizationName} · seu papel: ${tenant.role}.`}
+          description="Organização, assinatura, integração com Meta e permissões da equipe."
           breadcrumb={[{ label: "Painel" }, { label: "Conta" }, { label: "Configurações" }]}
         />
 
@@ -69,84 +175,9 @@ export default async function SettingsPage({
           </div>
         )}
 
-        <Card className="atm-surface atm-lift overflow-hidden">
-          <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
-            <div className="flex gap-3">
-              <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm"><CreditCard aria-hidden className="size-[18px]" /></span>
-              <div>
-                <CardTitle>Planos e assinatura</CardTitle>
-                <CardDescription>Assinaturas mensais em BRL, cobradas pelo Stripe.</CardDescription>
-              </div>
-            </div>
-            <StatusPill label={subscription?.planCode ?? "BASIC"} tone="primary" />
-          </CardHeader>
-          <CardContent>
-            <PlansPanel
-              currentPlan={subscription?.planCode ?? "BASIC"}
-              status={subscription?.status ?? "Sem assinatura"}
-              canManage={hasPermission(tenant.role, "BILLING_MANAGE")}
-              currentPeriodEnd={subscription?.currentPeriodEnd?.toISOString() ?? null}
-            />
-          </CardContent>
-        </Card>
-
-        <Card className="atm-surface atm-lift overflow-hidden">
-          <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
-            <div className="flex gap-3">
-              <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><PlugZap aria-hidden className="size-4" /></span>
-              <div>
-                <CardTitle>Integração com Meta Ads</CardTitle>
-                <CardDescription>OAuth oficial e tokens cifrados no servidor.</CardDescription>
-              </div>
-            </div>
-            <StatusPill label={configured ? "Configurada" : "Não configurada"} tone={configured ? "success" : "warning"} />
-          </CardHeader>
-          <CardContent>
-            <MetaConnectionPanel
-              configured={configured}
-              connections={connections.map((connection) => ({
-                ...connection,
-                connectedAt: connection.connectedAt.toISOString(),
-                tokenExpiresAt: connection.tokenExpiresAt?.toISOString() ?? null,
-              }))}
-              accounts={accounts.map((account) => ({
-                ...account,
-                lastSyncedAt: account.lastSyncedAt?.toISOString() ?? null,
-              }))}
-              statusMessage={query.meta ? (statusMessages[query.meta] ?? null) : null}
-            />
-          </CardContent>
-        </Card>
-
-        <Card className="atm-surface atm-lift overflow-hidden">
-          <CardHeader className="flex gap-3">
-            <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><Users aria-hidden className="size-4" /></span>
-            <div>
-              <CardTitle>Membros e permissões</CardTitle>
-              <CardDescription>Convites respeitam o limite de usuários do plano.</CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <MembersPanel organizationId={tenant.organizationId} role={tenant.role} />
-          </CardContent>
-        </Card>
-
-        <Card className="atm-surface overflow-hidden">
-          <CardHeader className="flex gap-3">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-destructive/10 text-destructive"><AlertTriangle aria-hidden className="size-4" /></span>
-            <div>
-              <CardTitle>Cancelamento da assinatura</CardTitle>
-              <CardDescription>Revise as condições antes de cancelar. Esta é a última seção das configurações.</CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <CancelPanel
-              planName={getPlan(subscription?.planCode ?? "BASIC")?.name ?? "Básico"}
-              currentPeriodEnd={subscription?.currentPeriodEnd?.toISOString() ?? null}
-              commitmentEnd={subscription?.commitmentEnd?.toISOString() ?? null}
-            />
-          </CardContent>
-        </Card>
+        <Suspense fallback={<div aria-busy="true" className="flex flex-col gap-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-40 rounded-xl" />)}</div>}>
+          <SettingsData statusMessage={statusMessage} />
+        </Suspense>
       </div>
     </PageTransition>
   );

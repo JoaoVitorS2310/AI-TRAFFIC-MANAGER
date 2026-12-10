@@ -109,7 +109,7 @@ export function ProposalsPanel({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6" aria-busy={loadingId !== null}>
       <div className="grid gap-3 sm:grid-cols-3">
         {[
           { label: "Pendentes", value: items.filter((item) => item.status === "PENDING").length, tone: "bg-warning" },
@@ -142,7 +142,15 @@ export function ProposalsPanel({
           icon={SlidersHorizontal}
           title="Nenhuma proposta ainda"
           description="Gere propostas a partir dos insights salvos ou aguarde uma nova análise."
-          action={canApprove ? <Button onClick={generate} loading={loadingId === "generate"}>Gerar propostas</Button> : undefined}
+          action={
+            canApprove ? (
+              <Button onClick={generate} loading={loadingId === "generate"}>Gerar propostas</Button>
+            ) : (
+              <Button variant="outline" asChild>
+                <a href="/ai">Ver insights da IA</a>
+              </Button>
+            )
+          }
         />
       ) : (
         <>

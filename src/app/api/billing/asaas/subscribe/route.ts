@@ -5,6 +5,7 @@ import { getPlan, isPlanCode } from "@/lib/plans/catalog";
 import { asaas, asaasConfigured, type AsaasHolder } from "@/server/billing/asaas";
 import { prisma } from "@/server/db/prisma";
 import { syncStripeSubscription } from "@/server/billing/subscriptions";
+import { gatewayError } from "@/server/api-errors";
 
 const schema = z.object({
   planCode: z.string().refine(isPlanCode, "Plano inválido"),
@@ -123,9 +124,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, subscriptionId: subscription.id, status: subscription.status ?? "ACTIVE" });
   } catch (cause) {
-    return NextResponse.json(
-      { error: cause instanceof Error ? cause.message : "Não foi possível concluir a assinatura." },
-      { status: 400 },
-    );
+    return gatewayError(cause, "Não foi possível concluir a assinatura.");
   }
 }

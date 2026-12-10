@@ -26,7 +26,7 @@ model User {
   sessions         Session[]
   accounts         Account[]
   memberships      Member[]
-  invitations      Invitation[]            @relation("Inviter")
+  invitations      Invitation[]           @relation("Inviter")
   conversations    ChatConversation[]
   feedbacks        ClientFeedback[]
   decidedProposals OptimizationProposal[] @relation("ProposalDecidedBy")
@@ -91,31 +91,39 @@ model Organization {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  members          Member[]
-  invitations      Invitation[]
-  subscription     Subscription?
-  companyProfile   CompanyProfile?
-  metaConnections  MetaConnection[]
-  adAccounts       AdAccount[]
-  campaigns        Campaign[]
-  adSets           AdSet[]
-  ads              Ad[]
-  metricDaily      MetricDaily[]
-  geoMetricDaily   GeoMetricDaily[]
-  conversations    ChatConversation[]
-  messages         ChatMessage[]
-  feedbacks        ClientFeedback[]
-  insights         AIInsight[]
-  proposals        OptimizationProposal[]
-  auditLogs        AuditLog[]
-  reports          Report[]
+  members         Member[]
+  invitations     Invitation[]
+  subscription    Subscription?
+  companyProfile  CompanyProfile?
+  metaConnections MetaConnection[]
+  adAccounts      AdAccount[]
+  campaigns       Campaign[]
+  adSets          AdSet[]
+  ads             Ad[]
+  metricDaily     MetricDaily[]
+  geoMetricDaily  GeoMetricDaily[]
+  conversations   ChatConversation[]
+  messages        ChatMessage[]
+  feedbacks       ClientFeedback[]
+  insights        AIInsight[]
+  proposals       OptimizationProposal[]
+  auditLogs       AuditLog[]
+  reports         Report[]
+  creativeAssets  CreativeAsset[]
+}
+
+enum Role {
+  owner
+  admin
+  member
+  viewer
 }
 
 model Member {
   id             String   @id @default(cuid())
   organizationId String
   userId         String
-  role           String   @default("member") // owner | admin | member | viewer
+  role           Role     @default(member)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -126,19 +134,29 @@ model Member {
   @@index([userId])
 }
 
+/**
+ * Valores em minúsculas: são os mesmos escritos pelo plugin organization do better-auth.
+ */
+enum InvitationStatus {
+  pending
+  accepted
+  canceled
+  rejected
+}
+
 model Invitation {
-  id             String   @id @default(cuid())
+  id             String           @id @default(cuid())
   organizationId String
   email          String
-  role           String   @default("member")
-  status         String   @default("pending")
+  role           String           @default("member")
+  status         InvitationStatus @default(pending)
   expiresAt      DateTime
   inviterId      String
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  inviter      User        @relation("Inviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  inviter      User         @relation("Inviter", fields: [inviterId], references: [id], onDelete: Cascade)
 
   @@index([organizationId])
   @@index([email])
@@ -148,18 +166,28 @@ model Invitation {
 // Planos e assinatura
 // ---------------------------------------------------------------------------
 
+enum PlanCode {
+  BASIC
+  PRO
+  PREMIUM
+}
+
 model Subscription {
   id                     String             @id @default(cuid())
   organizationId         String             @unique
-  planCode               String             @default("BASIC") // BASIC | PRO | PREMIUM
+  planCode               PlanCode           @default(BASIC)
   status                 SubscriptionStatus @default(ACTIVE)
   currentPeriodEnd       DateTime?
   trialEndsAt            DateTime?
   externalCustomerId     String?
   externalSubscriptionId String?
-  /** MONTHLY | ANNUAL — anual são 12 parcelas mensais com fidelidade de 12 meses. */
+  /**
+   * MONTHLY | ANNUAL — anual são 12 parcelas mensais com fidelidade de 12 meses.
+   */
   billingCycle           String             @default("MONTHLY")
-  /** Mensal recorrente não recebe aviso de vencimento. */
+  /**
+   * Mensal recorrente não recebe aviso de vencimento.
+   */
   autoRenew              Boolean            @default(true)
   commitmentEnd          DateTime?
   createdAt              DateTime           @default(now())
@@ -175,24 +203,31 @@ enum SubscriptionStatus {
   CANCELED
 }
 
-/** Respostas do onboarding: contexto que a IA usa para adaptar diagnósticos. */
+enum TrafficProfile {
+  manager
+  beginner
+}
+
+/**
+ * Respostas do onboarding: contexto que a IA usa para adaptar diagnósticos.
+ */
 model CompanyProfile {
-  id                  String   @id @default(cuid())
-  organizationId      String   @unique
-  industry            String
-  objective           String
-  cities              String[]
-  accountCount        String
-  monthlyInvestment   String
-  mainChallenge       String
-  audience            String?
-  competitors         String?
-  whatsappFlow        String?
-  notes               String?
-  trafficProfile      String   @default("manager") // manager | beginner
-  completedAt         DateTime?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  id                String         @id @default(cuid())
+  organizationId    String         @unique
+  industry          String
+  objective         String
+  cities            String[]
+  accountCount      String
+  monthlyInvestment String
+  mainChallenge     String
+  audience          String?
+  competitors       String?
+  whatsappFlow      String?
+  notes             String?
+  trafficProfile    TrafficProfile @default(manager)
+  completedAt       DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
@@ -202,7 +237,7 @@ model CompanyProfile {
 // ---------------------------------------------------------------------------
 
 model MetaConnection {
-  id                    String          @id @default(cuid())
+  id                    String           @id @default(cuid())
   organizationId        String
   metaUserId            String?
   encryptedAccessToken  String // AES-256-GCM; nunca expor em logs ou API
@@ -211,13 +246,16 @@ model MetaConnection {
   scopes                String[]
   status                ConnectionStatus @default(ACTIVE)
   lastError             String?
-  connectedAt           DateTime        @default(now())
-  updatedAt             DateTime        @updatedAt
+  connectedAt           DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   adAccounts   AdAccount[]
+  // A migração SQL cria também MetaConnection_one_active_per_org_idx:
+  // UNIQUE (organizationId) WHERE status = 'ACTIVE' — uma conexão ativa por organização.
 
   @@index([organizationId])
+  @@index([organizationId, status])
 }
 
 enum ConnectionStatus {
@@ -228,21 +266,21 @@ enum ConnectionStatus {
 }
 
 model AdAccount {
-  id            String          @id @default(cuid())
+  id             String          @id @default(cuid())
   organizationId String
-  connectionId  String
-  metaAccountId String
-  name          String
-  currency      String          @default("BRL")
-  timezone      String          @default("America/Sao_Paulo")
-  status        AdAccountStatus @default(ACTIVE)
-  connectedAt   DateTime?
-  lastSyncedAt  DateTime?
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  connectionId   String
+  metaAccountId  String
+  name           String
+  currency       String          @default("BRL")
+  timezone       String          @default("America/Sao_Paulo")
+  status         AdAccountStatus @default(ACTIVE)
+  connectedAt    DateTime?
+  lastSyncedAt   DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
-  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  connection     MetaConnection   @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connection     MetaConnection         @relation(fields: [connectionId], references: [id], onDelete: Cascade)
   campaigns      Campaign[]
   metricDaily    MetricDaily[]
   geoMetricDaily GeoMetricDaily[]
@@ -261,7 +299,7 @@ enum AdAccountStatus {
 }
 
 model Campaign {
-  id                  String          @id @default(cuid())
+  id                  String           @id @default(cuid())
   organizationId      String
   adAccountId         String
   metaCampaignId      String
@@ -272,8 +310,8 @@ model Campaign {
   lifetimeBudgetCents Int?
   startDate           DateTime?
   endDate             DateTime?
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
 
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   adAccount      AdAccount        @relation(fields: [adAccountId], references: [id], onDelete: Cascade)
@@ -301,8 +339,8 @@ model AdSet {
   createdAt           DateTime         @default(now())
   updatedAt           DateTime         @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  campaign     Campaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  campaign     Campaign      @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   ads          Ad[]
   metricDaily  MetricDaily[]
 
@@ -311,19 +349,19 @@ model AdSet {
 }
 
 model Ad {
-  id            String           @id @default(cuid())
+  id             String           @id @default(cuid())
   organizationId String
-  adSetId       String
-  metaAdId      String
-  name          String
-  status        MetaObjectStatus @default(ACTIVE)
-  creativeType  String?
-  creativeJson  Json?
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  adSetId        String
+  metaAdId       String
+  name           String
+  status         MetaObjectStatus @default(ACTIVE)
+  creativeType   String?
+  creativeJson   Json?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  adSet        AdSet        @relation(fields: [adSetId], references: [id], onDelete: Cascade)
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  adSet        AdSet         @relation(fields: [adSetId], references: [id], onDelete: Cascade)
   metricDaily  MetricDaily[]
 
   @@unique([adSetId, metaAdId])
@@ -367,6 +405,9 @@ model MetricDaily {
   @@unique([organizationId, adAccountId, campaignId, adSetId, adId, date, source])
   @@index([organizationId, date])
   @@index([campaignId, date])
+  @@index([organizationId, source, date])
+  @@index([organizationId, source, campaignId, date])
+  @@index([organizationId, source, adAccountId, date])
 }
 
 model GeoMetricDaily {
@@ -392,6 +433,7 @@ model GeoMetricDaily {
 
   @@unique([organizationId, adAccountId, campaignId, date, country, region, city, source])
   @@index([organizationId, date])
+  @@index([organizationId, source, date])
 }
 
 enum MetricSource {
@@ -411,8 +453,8 @@ model ChatConversation {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   messages     ChatMessage[]
   feedbacks    ClientFeedback[]
 
@@ -432,6 +474,7 @@ model ChatMessage {
   organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([conversationId, createdAt])
+  @@index([organizationId, createdAt])
 }
 
 enum ChatRole {
@@ -449,32 +492,32 @@ model ClientFeedback {
   sentiment      String?
   createdAt      DateTime @default(now())
 
-  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   conversation ChatConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, createdAt])
 }
 
 model AIInsight {
-  id                String        @id @default(cuid())
-  organizationId    String
-  adAccountId       String?
-  campaignId        String?
-  contextJson       Json?
-  type              InsightType
-  severity          Severity
-  title             String
-  description       String
-  evidenceJson      Json
+  id                 String        @id @default(cuid())
+  organizationId     String
+  adAccountId        String?
+  campaignId         String?
+  contextJson        Json?
+  type               InsightType
+  severity           Severity
+  title              String
+  description        String
+  evidenceJson       Json
   recommendationJson Json?
-  status            InsightStatus @default(OPEN)
-  createdAt         DateTime      @default(now())
-  resolvedAt        DateTime?
+  status             InsightStatus @default(OPEN)
+  createdAt          DateTime      @default(now())
+  resolvedAt         DateTime?
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  adAccount    AdAccount?   @relation(fields: [adAccountId], references: [id], onDelete: Cascade)
-  campaign     Campaign?    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  adAccount    AdAccount?             @relation(fields: [adAccountId], references: [id], onDelete: Cascade)
+  campaign     Campaign?              @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   proposals    OptimizationProposal[]
 
   @@index([organizationId, status])
@@ -509,27 +552,27 @@ enum InsightStatus {
 // ---------------------------------------------------------------------------
 
 model OptimizationProposal {
-  id                 String               @id @default(cuid())
-  organizationId     String
-  adAccountId        String?
-  insightId          String?
-  actionType         OptimizationAction
-  targetType         OptimizationTargetType
-  targetMetaId       String?
-  currentValueJson   Json?
-  proposedValueJson  Json
-  reason             String
-  expectedImpact     String?
-  status             ProposalStatus       @default(PENDING)
-  limitsCheckJson    Json?
-  createdAt          DateTime             @default(now())
-  decidedAt          DateTime?
-  decidedByUserId    String?
-  appliedAt          DateTime?
-  appliedByUserId    String?
-  metaOperationId    String?
-  rollbackJson       Json?
-  failureReason      String?
+  id                String                 @id @default(cuid())
+  organizationId    String
+  adAccountId       String?
+  insightId         String?
+  actionType        OptimizationAction
+  targetType        OptimizationTargetType
+  targetMetaId      String?
+  currentValueJson  Json?
+  proposedValueJson Json
+  reason            String
+  expectedImpact    String?
+  status            ProposalStatus         @default(PENDING)
+  limitsCheckJson   Json?
+  createdAt         DateTime               @default(now())
+  decidedAt         DateTime?
+  decidedByUserId   String?
+  appliedAt         DateTime?
+  appliedByUserId   String?
+  metaOperationId   String?
+  rollbackJson      Json?
+  failureReason     String?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   adAccount    AdAccount?   @relation(fields: [adAccountId], references: [id], onDelete: Cascade)
@@ -592,24 +635,29 @@ model AuditLog {
 // ---------------------------------------------------------------------------
 
 model Report {
-  id             String       @id @default(cuid())
-  organizationId String
-  adAccountId    String?
-  type           ReportType
-  periodStart    DateTime     @db.Date
-  periodEnd      DateTime     @db.Date
-  status         ReportStatus @default(PENDING)
-  snapshotJson   Json?
-  filePath       String?
-  error          String?
-  createdAt      DateTime     @default(now())
-  completedAt    DateTime?
+  id                String       @id @default(cuid())
+  organizationId    String
+  adAccountId       String?
+  /**
+   * Sentinela de adAccountId nulo: em índices únicos do Postgres, NULL nunca colide com NULL.
+   */
+  adAccountScopeKey String       @default("")
+  type              ReportType
+  periodStart       DateTime     @db.Date
+  periodEnd         DateTime     @db.Date
+  status            ReportStatus @default(PENDING)
+  snapshotJson      Json?
+  filePath          String?
+  error             String?
+  createdAt         DateTime     @default(now())
+  completedAt       DateTime?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   adAccount    AdAccount?   @relation(fields: [adAccountId], references: [id], onDelete: Cascade)
 
-  @@unique([organizationId, adAccountId, type, periodStart, periodEnd])
+  @@unique([organizationId, adAccountScopeKey, type, periodStart, periodEnd], name: "Report_org_scope_type_period_key")
   @@index([organizationId, createdAt])
+  @@index([organizationId, type, periodEnd])
 }
 
 enum ReportType {
@@ -622,4 +670,49 @@ enum ReportStatus {
   GENERATING
   GENERATED
   FAILED
+}
+
+// ---------------------------------------------------------------------------
+// Infraestrutura compartilhada (rate limit, cotas, idempotência, uploads)
+// ---------------------------------------------------------------------------
+
+model RateLimitCounter {
+  key         String   @id
+  windowStart DateTime
+  count       Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  @@index([windowStart])
+}
+
+model UsageCounter {
+  organizationId String
+  action         String
+  periodStart    DateTime
+  count          Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  @@id([organizationId, action, periodStart])
+}
+
+model ProcessedWebhookEvent {
+  provider  String
+  eventId   String
+  createdAt DateTime @default(now())
+
+  @@id([provider, eventId])
+}
+
+model CreativeAsset {
+  id             String   @id @default(cuid())
+  organizationId String
+  storageKey     String   @unique
+  originalName   String
+  mimeType       String
+  size           Int
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
 }

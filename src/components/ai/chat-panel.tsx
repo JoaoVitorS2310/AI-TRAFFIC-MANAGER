@@ -21,6 +21,8 @@ import {
   ShieldCheck,
   Sparkles,
   Target,
+  ThumbsDown,
+  ThumbsUp,
   User,
   Wallet,
 } from "lucide-react";
@@ -31,9 +33,27 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { AiConsent } from "@/components/legal/ai-consent";
 
 type Conversation = { id: string; title: string; updatedAt: string };
-type Message = { id: string; role: "USER" | "ASSISTANT" | "SYSTEM"; content: string; createdAt: string };
+type Message = {
+  id: string;
+  role: "USER" | "ASSISTANT" | "SYSTEM";
+  content: string;
+  createdAt: string;
+  feedback?: "POSITIVE" | "NEGATIVE" | null;
+};
+
+type ChatMeta = {
+  conversationId: string;
+  messageId: string;
+  mode: string;
+  source: string;
+  label?: string;
+  insightTitle?: string | null;
+  campaignName?: string | null;
+  budgetLimited?: boolean;
+};
 
 export type ChatInsight = {
   id: string;
@@ -133,7 +153,17 @@ function TypingIndicator() {
   );
 }
 
-function MessageBubble({ message, mounted }: { message: Message; mounted: boolean }) {
+function MessageBubble({
+  message,
+  mounted,
+  onFeedback,
+  feedbackDisabled,
+}: {
+  message: Message;
+  mounted: boolean;
+  onFeedback?: (sentiment: "POSITIVE" | "NEGATIVE") => void;
+  feedbackDisabled?: boolean;
+}) {
   const isUser = message.role === "USER";
   return (
     <div className={cn("flex gap-3", isUser && "flex-row-reverse")}>
@@ -160,7 +190,41 @@ function MessageBubble({ message, mounted }: { message: Message; mounted: boolea
         >
           {message.content}
         </div>
-        {!isUser && <CopyButton text={message.content} />}
+        {!isUser && (
+          <div className="flex items-center gap-3">
+            <CopyButton text={message.content} />
+            {onFeedback && (
+              <div className="flex items-center gap-1" aria-label="Avaliar resposta">
+                <button
+                  type="button"
+                  onClick={() => onFeedback("POSITIVE")}
+                  disabled={feedbackDisabled || message.feedback === "POSITIVE"}
+                  aria-label="Resposta útil"
+                  aria-pressed={message.feedback === "POSITIVE"}
+                  className={cn(
+                    "rounded-sm p-1 text-deep-muted transition-colors hover:text-sky disabled:opacity-60",
+                    message.feedback === "POSITIVE" && "text-sky",
+                  )}
+                >
+                  <ThumbsUp aria-hidden className="size-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onFeedback("NEGATIVE")}
+                  disabled={feedbackDisabled || message.feedback === "NEGATIVE"}
+                  aria-label="Resposta não útil"
+                  aria-pressed={message.feedback === "NEGATIVE"}
+                  className={cn(
+                    "rounded-sm p-1 text-deep-muted transition-colors hover:text-sky disabled:opacity-60",
+                    message.feedback === "NEGATIVE" && "text-sky",
+                  )}
+                >
+                  <ThumbsDown aria-hidden className="size-3" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -171,7 +235,9 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
+  const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [streamingStarted, setStreamingStarted] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [mode, setMode] = useState<string | null>(null);
   const [source, setSource] = useState<string | null>(null);
@@ -226,6 +292,10 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
   async function send(text: string) {
     const message = text.trim();
     if (!message || loading) return;
+    if (!consent) {
+      setError("Marque a autorização de uso de IA antes de enviar mensagens.");
+      return;
+    }
     setError(null);
     setInput("");
 
@@ -233,6 +303,49 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
     const now = new Date().toISOString();
     setMessages((current) => [...current, { id: localId, role: "USER", content: message, createdAt: now }]);
     setLoading(true);
+    setStreamingStarted(false);
+
+    const assistantRef: { value: string | null } = { value: null };
+    const metaRef: { value: ChatMeta | null } = { value: null };
+
+    function handleLine(line: string) {
+      if (!line.startsWith("data:")) return;
+      const raw = line.slice(5).trim();
+      if (!raw || raw === "[DONE]") return;
+      let event: {
+        type?: string;
+        delta?: string;
+        errorText?: string;
+        data?: ChatMeta;
+      };
+      try {
+        event = JSON.parse(raw) as typeof event;
+      } catch {
+        return;
+      }
+      if (event.type === "error") throw new Error(event.errorText ?? "Falha ao gerar resposta.");
+      if (event.type === "data-chat-meta" && event.data) {
+        metaRef.value = event.data;
+        return;
+      }
+      if (event.type !== "text-delta" || typeof event.delta !== "string") return;
+      const delta = event.delta;
+      if (!assistantRef.value) {
+        assistantRef.value = `local-assistant-${Date.now()}`;
+        setStreamingStarted(true);
+        const assistantId = assistantRef.value;
+        setMessages((current) => [
+          ...current,
+          { id: assistantId, role: "ASSISTANT", content: "", createdAt: new Date().toISOString() },
+        ]);
+      }
+      const assistantId = assistantRef.value;
+      setMessages((current) =>
+        current.map((item) =>
+          item.id === assistantId ? { ...item, content: item.content + delta } : item,
+        ),
+      );
+    }
 
     try {
       const response = await fetch("/api/ai/chat", {
@@ -244,28 +357,85 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
           message,
         }),
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error ?? "Falha ao enviar mensagem");
-      setActiveId(payload.conversationId);
-      setMode(payload.mode);
-      setSource(payload.source);
-      setMessages((current) => [
-        ...current,
-        {
-          id: `local-assistant-${Date.now()}`,
-          role: "ASSISTANT",
-          content: payload.answer,
-          createdAt: new Date().toISOString(),
-        },
-      ]);
-      await loadConversations();
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(payload?.error ?? "Falha ao enviar mensagem");
+      }
+      if (!response.body) throw new Error("O servidor não iniciou o stream de resposta.");
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) handleLine(line);
+      }
+      buffer += decoder.decode();
+      for (const line of buffer.split("\n")) handleLine(line);
+
+      const meta = metaRef.value;
+      if (meta) {
+        setActiveId(meta.conversationId);
+        setMode(meta.mode);
+        setSource(meta.source);
+        if (assistantRef.value && meta.messageId) {
+          const localAssistantId = assistantRef.value;
+          const savedId = meta.messageId;
+          setMessages((current) =>
+            current.map((item) =>
+              item.id === localAssistantId ? { ...item, id: savedId, feedback: null } : item,
+            ),
+          );
+        }
+        await loadConversations();
+      }
     } catch (cause) {
-      // Remove a mensagem otimista para que tentar de novo não duplique o texto.
+      // Remove as mensagens otimistas para que tentar de novo não duplique o texto.
+      if (assistantRef.value) {
+        const assistantId = assistantRef.value;
+        setMessages((current) => current.filter((item) => item.id !== assistantId));
+      }
       setMessages((current) => current.filter((item) => item.id !== localId));
       setError(cause instanceof Error ? cause.message : "Não foi possível enviar a mensagem.");
       setInput(message);
     } finally {
       setLoading(false);
+      setStreamingStarted(false);
+    }
+  }
+
+  async function sendFeedback(message: Message, sentiment: "POSITIVE" | "NEGATIVE") {
+    if (!activeId || message.id.startsWith("local-")) return;
+    const previous = message.feedback ?? null;
+    setMessages((current) =>
+      current.map((item) => (item.id === message.id ? { ...item, feedback: sentiment } : item)),
+    );
+    try {
+      const response = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "feedback",
+          conversationId: activeId,
+          messageId: message.id,
+          sentiment,
+          excerpt: message.content,
+        }),
+      });
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(payload?.error ?? "Não foi possível salvar seu feedback.");
+      }
+    } catch (cause) {
+      setMessages((current) =>
+        current.map((item) => (item.id === message.id ? { ...item, feedback: previous } : item)),
+      );
+      setError(cause instanceof Error ? cause.message : "Não foi possível salvar seu feedback.");
     }
   }
 
@@ -284,6 +454,7 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
   function startNewConversation() {
     setActiveId(null);
     setMessages([]);
+    setStreamingStarted(false);
     setMode(null);
     setSource(null);
     setError(null);
@@ -424,13 +595,21 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
             {!loadingHistory && messages.length > 0 && (
               <div className="space-y-5">
                 {messages.map((message) => (
-                  <MessageBubble key={message.id} message={message} mounted={mounted} />
+                  <MessageBubble
+                    key={message.id}
+                    message={message}
+                    mounted={mounted}
+                    onFeedback={message.role === "ASSISTANT" && !loading ? (sentiment) => void sendFeedback(message, sentiment) : undefined}
+                    feedbackDisabled={loading}
+                  />
                 ))}
               </div>
             )}
 
-            {loading && <div className="mt-5"><TypingIndicator /></div>}
+            {loading && !streamingStarted && <div className="mt-5"><TypingIndicator /></div>}
           </div>
+
+          <AiConsent checked={consent} onCheckedChange={setConsent} className="mx-4 mt-3" />
 
           <form onSubmit={handleSubmit} className="border-t border-border p-4">
             <div className="rounded-lg border border-input bg-card shadow-sm transition-shadow focus-within:border-ring focus-within:ring-2 focus-within:ring-ring">

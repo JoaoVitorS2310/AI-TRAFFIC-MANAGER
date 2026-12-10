@@ -30,21 +30,25 @@ export type ReportSnapshot = {
   }>;
 };
 
-function periodFor(type: ReportType, now = new Date()) {
-  const days = type === "WEEKLY" ? 7 : 30;
-  const end = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 23, 59, 59, 999),
-  );
-  const start = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (days - 1)),
-  );
-  const previousEnd = new Date(start);
-  previousEnd.setUTCDate(previousEnd.getUTCDate() - 1);
-  previousEnd.setUTCHours(23, 59, 59, 999);
-  const previousStart = new Date(previousEnd);
-  previousStart.setUTCDate(previousStart.getUTCDate() - (days - 1));
-  previousStart.setUTCHours(0, 0, 0, 0);
-  return { start, end, previousStart, previousEnd };
+const DAY_MS = 86_400_000;
+
+/** Período canônico já encerrado: semanal = última semana completa; mensal = mês anterior. */
+export function scheduledPeriodFor(type: ReportType, now = new Date()) {
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (type === "WEEKLY") {
+    const daysSinceMonday = (today.getUTCDay() + 6) % 7;
+    const start = new Date(today.getTime() - daysSinceMonday * DAY_MS);
+    return { start, end: new Date(start.getTime() + 6 * DAY_MS + DAY_MS - 1) };
+  }
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1) - 1);
+  return { start, end };
+}
+
+function previousPeriod(period: { start: Date; end: Date }) {
+  const length = period.end.getTime() - period.start.getTime() + 1;
+  const end = new Date(period.start.getTime() - 1);
+  return { start: new Date(end.getTime() - length + 1), end };
 }
 
 function pct(current: number, previous: number) {
@@ -55,12 +59,14 @@ function pct(current: number, previous: number) {
 export async function buildReportSnapshot(
   organizationId: string,
   type: ReportType,
+  period = scheduledPeriodFor(type),
 ): Promise<ReportSnapshot> {
-  const context = await getAnalyticsContext(organizationId);
-  const { start, end, previousStart, previousEnd } = periodFor(type);
+  const context = await getAnalyticsContext(organizationId, { period });
+  const { start, end } = period;
+  const previous = previousPeriod(period);
 
-  const impressions = context.daily.reduce((total, day) => total + day.impressions, 0);
-  const clicks = context.daily.reduce((total, day) => total + day.clicks, 0);
+  const impressions = context.totals.impressions ?? context.daily.reduce((total, day) => total + day.impressions, 0);
+  const clicks = context.totals.clicks ?? context.daily.reduce((total, day) => total + day.clicks, 0);
   const metrics = {
     spendCents: context.totals.spendCents,
     leads: context.totals.leads,
@@ -77,16 +83,16 @@ export async function buildReportSnapshot(
     previousSpend = demo.previous.spendCents;
     previousLeads = demo.previous.leads;
   } else {
-    const previous = await prisma.metricDaily.aggregate({
+    const totals = await prisma.metricDaily.aggregate({
       where: {
         organizationId,
         source: "META",
-        date: { gte: previousStart, lte: previousEnd },
+        date: { gte: previous.start, lte: previous.end },
       },
       _sum: { spendCents: true, leads: true },
     });
-    previousSpend = previous._sum.spendCents ?? 0;
-    previousLeads = previous._sum.leads ?? 0;
+    previousSpend = totals._sum.spendCents ?? 0;
+    previousLeads = totals._sum.leads ?? 0;
   }
 
   const [feedback, insights, changes] = await Promise.all([

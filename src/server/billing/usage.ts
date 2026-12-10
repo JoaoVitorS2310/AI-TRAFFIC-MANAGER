@@ -1,22 +1,16 @@
 import { prisma } from "@/server/db/prisma";
 import { getPlanLimits } from "@/lib/plans/limits";
-import { effectivePlanCode } from "@/server/billing/subscriptions";
+import { consumeUsage, effectivePlanCode } from "@/server/billing/subscriptions";
 
 export const AI_USAGE_ACTIONS = ["AI_INSIGHT", "AI_CHAT_MESSAGE"] as const;
 export const OPTIMIZATION_USAGE_ACTION = "OPTIMIZATION_APPLIED";
+const AI_USAGE_COUNTER = "AI_REQUEST";
 
-function monthStart() {
-  const date = new Date();
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
-}
-
-async function monthlyCount(organizationId: string, actions: string[]) {
-  return prisma.auditLog.count({
-    where: { organizationId, action: { in: actions }, createdAt: { gte: monthStart() } },
-  });
-}
-
-/** Cotas mensais por organização, derivadas do plano salvo (não do cliente). */
+/**
+ * Cotas mensais por organização. O consumo é atômico no UsageCounter, então duas
+ * requisições simultâneas não conseguem estourar o limite. O AuditLog continua
+ * sendo apenas registro de auditoria, não fonte de verdade da cota.
+ */
 export async function checkAiQuota(organizationId: string) {
   const subscription = await prisma.subscription.findUnique({
     where: { organizationId },
@@ -24,8 +18,7 @@ export async function checkAiQuota(organizationId: string) {
   });
   const limit = getPlanLimits(effectivePlanCode(subscription)).maxAiRequestsPerMonth;
   if (limit === null) return { allowed: true, used: 0, limit: null };
-  const used = await monthlyCount(organizationId, [...AI_USAGE_ACTIONS]);
-  return { allowed: used < limit, used, limit };
+  return consumeUsage(organizationId, AI_USAGE_COUNTER, limit);
 }
 
 export async function checkOptimizationQuota(organizationId: string) {
@@ -35,8 +28,7 @@ export async function checkOptimizationQuota(organizationId: string) {
   });
   const limit = getPlanLimits(effectivePlanCode(subscription)).maxOptimizationExecutionsPerMonth;
   if (limit === null) return { allowed: true, used: 0, limit: null };
-  const used = await monthlyCount(organizationId, [OPTIMIZATION_USAGE_ACTION]);
-  return { allowed: used < limit, used, limit };
+  return consumeUsage(organizationId, OPTIMIZATION_USAGE_ACTION, limit);
 }
 
 export async function recordUsage(params: {
