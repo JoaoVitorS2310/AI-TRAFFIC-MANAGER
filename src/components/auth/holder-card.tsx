@@ -20,15 +20,23 @@ const HOLDER_CSS = `
   box-shadow:inset 0 1px 1px var(--p-rim,rgba(255,255,255,.3)),inset 0 0 0 1px rgba(255,255,255,.18),0 18px 40px -26px rgba(0,40,90,.55)}
 .hcard-water{position:absolute;left:-14px;top:-14px;z-index:-1;pointer-events:none}
 .hcard[data-gl="off"] .hcard-water{display:none}
-.hcard-head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.hcard-face{position:relative;overflow:hidden;margin-bottom:16px;padding:13px 14px;border-radius:14px;
+  background:linear-gradient(145deg,rgba(88,150,235,.24),rgba(8,22,50,.62));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.16)}
+.hcard-face::after{content:"";position:absolute;left:-20%;top:-60%;width:60%;height:220%;transform:rotate(14deg);pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent)}
+.hcard-face-top{position:relative;z-index:1;display:flex;align-items:center;gap:9px}
 .hcard-chip{position:relative;flex:none;width:27px;height:20px;border-radius:5px;overflow:hidden;
   background:linear-gradient(135deg,#F6E7B0,#D9B865 52%,#F3DE98);box-shadow:inset 0 0 0 1px rgba(120,90,20,.45),0 2px 6px rgba(0,0,0,.3)}
 .hcard-chip::before{content:"";position:absolute;left:0;right:0;top:6px;bottom:6px;border-top:1px solid rgba(120,90,20,.42);border-bottom:1px solid rgba(120,90,20,.42)}
 .hcard-chip::after{content:"";position:absolute;left:9px;top:0;bottom:0;border-left:1px solid rgba(120,90,20,.42)}
-.hcard-heading{display:flex;flex-direction:column;gap:2px;min-width:0}
-.hcard-title{font-size:13px;font-weight:650;letter-spacing:-.01em;line-height:1.2}
-.hcard-sub{font-size:11px;line-height:1.2;color:var(--p-soft,rgba(241,247,255,.66))}
+.hcard-brand{font-size:10px;font-weight:650;letter-spacing:.12em;text-transform:uppercase;color:var(--p-soft,rgba(241,247,255,.66))}
 .hcard-lock{margin-left:auto;color:#6EE7D8;flex:none}
+.hcard-face-number{position:relative;z-index:1;margin-top:14px;font-size:15px;font-weight:560;letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hcard-face-bottom{position:relative;z-index:1;display:flex;gap:16px;margin-top:9px}
+.hcard-face-cell{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hcard-face-key{font-size:8px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:var(--p-soft,rgba(241,247,255,.66))}
+.hcard-face-val{font-size:11px;font-weight:560;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hcard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .hcard[data-compact="true"] .hcard-grid{grid-template-columns:1fr}
 .hcard-field{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -89,7 +97,7 @@ export function HolderCard({
 }) {
   const panelRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
-  const fieldRefs = React.useRef<Record<string, HTMLElement | null>>({});
+  const fieldRefs = React.useRef<Record<string, HTMLInputElement | null>>({});
   const [focused, setFocused] = React.useState<HolderField | null>(null);
   const water = useWater(panelRef, canvasRef, () => {
     const panel = panelRef.current;
@@ -100,9 +108,9 @@ export function HolderCard({
     return {
       x: 14 + b.left - pr.left + b.width / 2,
       y: 14 + b.top - pr.top + b.height / 2,
-      w: b.width / 2,
-      h: b.height / 2,
-      r: 14,
+      w: Math.max(10, b.width / 2 - 3),
+      h: Math.max(10, b.height / 2 - 3),
+      r: 11,
     };
   }, "dark");
 
@@ -137,13 +145,23 @@ export function HolderCard({
       <span className="hcard-water" aria-hidden="true">
         <canvas ref={canvasRef} />
       </span>
-      <div className="hcard-head">
-        <span className="hcard-chip" aria-hidden="true" />
-        <span className="hcard-heading">
-          <span className="hcard-title">Dados do titular</span>
-          <span className="hcard-sub">Como aparecem no cartão</span>
-        </span>
-        <LockKeyhole className="hcard-lock" size={17} strokeWidth={1.8} aria-hidden="true" />
+      <div className="hcard-face" aria-hidden="true">
+        <div className="hcard-face-top">
+          <span className="hcard-chip" />
+          <span className="hcard-brand">Dados do titular</span>
+          <LockKeyhole className="hcard-lock" size={16} strokeWidth={1.8} />
+        </div>
+        <div className="hcard-face-number">{values.cpf || "000.000.000-00"}</div>
+        <div className="hcard-face-bottom">
+          <div className="hcard-face-cell">
+            <span className="hcard-face-key">CEP</span>
+            <span className="hcard-face-val">{values.cep || "00000-000"}</span>
+          </div>
+          <div className="hcard-face-cell">
+            <span className="hcard-face-key">Telefone</span>
+            <span className="hcard-face-val">{values.phone || "(00) 00000-0000"}</span>
+          </div>
+        </div>
       </div>
       <div className="hcard-grid">
         {fields.map((field) => {
@@ -153,10 +171,10 @@ export function HolderCard({
               key={field}
               className="hcard-field"
               data-wide={fields.length === 1}
-              ref={(el) => { fieldRefs.current[field] = el }}
             >
               <span className="hcard-label">{config.label}</span>
               <input
+                ref={(el) => { fieldRefs.current[field] = el }}
                 className="hcard-input"
                 value={values[field]}
                 onChange={(event) => onChange(field, config.format(event.target.value))}
