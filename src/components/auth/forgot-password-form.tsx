@@ -25,7 +25,7 @@ export function ForgotPasswordForm() {
 
   if (sent) {
     return (
-      <Alert variant="success" title="Solicitação enviada">
+      <Alert variant="success" role="status" title="Solicitação enviada">
         Se existir uma conta com esse e-mail, o link de redefinição foi enviado. Em desenvolvimento
         sem SMTP, o link aparece no console do servidor.
       </Alert>

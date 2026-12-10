@@ -99,7 +99,7 @@ export function MembersPanel({
           </Button>
         </form>
       )}
-      {message && <p className="mt-3 text-sm text-muted-foreground">{message}</p>}
+      {message && <p role="status" className="mt-3 text-sm text-muted-foreground">{message}</p>}
     </section>
   );
 }

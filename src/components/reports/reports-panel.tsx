@@ -157,6 +157,7 @@ export function ReportsPanel({ initialReports }: { initialReports: ReportView[] 
                     {report.status === "GENERATED" ? (
                       <a
                         href={`/api/reports/${report.id}/pdf`}
+                        aria-label={`Baixar PDF do relatório de ${report.periodStart} a ${report.periodEnd}`}
                         onClick={() => setMessage("Download do PDF iniciado.")}
                         className="inline-flex h-9 shrink-0 items-center gap-2 rounded-sm border border-border-strong bg-card px-3 text-xs font-medium shadow-sm hover:-translate-y-px"
                       >

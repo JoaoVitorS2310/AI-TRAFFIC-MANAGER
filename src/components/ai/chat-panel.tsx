@@ -271,14 +271,6 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
     textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
   }, [input]);
 
-  useEffect(() => {
-    if (!insight || insightStarted.current) return;
-    insightStarted.current = true;
-    const question = `Analise este insight comigo: "${insight.title}". ${insight.description} O que isso significa para o meu negócio e o que devo fazer agora?`;
-    void send(question);
-    // A análise vem de outro registro; dispara uma única vez por conversa.
-  }, [insight]);
-
   async function selectConversation(id: string) {
     if (id === activeId && messages.length > 0) return;
     setActiveId(id);
@@ -289,7 +281,7 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
     setLoadingHistory(false);
   }
 
-  async function send(text: string) {
+  const send = useCallback(async (text: string) => {
     const message = text.trim();
     if (!message || loading) return;
     if (!consent) {
@@ -407,7 +399,15 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
       setLoading(false);
       setStreamingStarted(false);
     }
-  }
+  }, [activeId, consent, insight, loading, loadConversations]);
+
+  useEffect(() => {
+    if (!insight || insightStarted.current) return;
+    insightStarted.current = true;
+    const question = `Analise este insight comigo: "${insight.title}". ${insight.description} O que isso significa para o meu negócio e o que devo fazer agora?`;
+    void send(question);
+    // A análise vem de outro registro; dispara uma única vez por conversa.
+  }, [insight, send]);
 
   async function sendFeedback(message: Message, sentiment: "POSITIVE" | "NEGATIVE") {
     if (!activeId || message.id.startsWith("local-")) return;

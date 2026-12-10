@@ -8,7 +8,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusPill, metaStatusTone } from "@/components/ui/status-pill";
-import { cn } from "@/lib/utils";
 
 export type ProposalView = {
   id: string;

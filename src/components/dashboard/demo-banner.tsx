@@ -1,4 +1,3 @@
-import { FlaskConical } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 
 export function DemoBanner() {

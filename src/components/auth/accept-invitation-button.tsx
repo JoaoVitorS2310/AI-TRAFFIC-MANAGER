@@ -27,7 +27,7 @@ export function AcceptInvitationButton({ invitationId }: { invitationId: string 
       <Button onClick={handleAccept} disabled={loading}>
         {loading ? "Aceitando..." : "Aceitar convite"}
       </Button>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </div>
   );
 }

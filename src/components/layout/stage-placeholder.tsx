@@ -11,7 +11,7 @@ export function StagePlaceholder({ title, stage, description }: StagePlaceholder
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card p-10 text-center">
       <div className="mb-5 flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-        <Construction className="size-6" />
+        <Construction aria-hidden className="size-6" />
       </div>
       <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
       <p className="mt-2 max-w-md text-sm text-muted-foreground">{description}</p>

@@ -442,12 +442,6 @@ function markedWords(text: string) {
   return out
 }
 
-/** What running each fund on its own bank stack costs a year: account fees, wire fees, a reporting tool. */
-function fragmentedCost(entities: number) {
-  const n = Math.max(1, Math.round(entities))
-  return n * 2700 + 6000
-}
-
 function parseAmount(s: string) {
   const v = parseFloat(s.replace(/[^0-9.]/g, ""))
   return Number.isFinite(v) ? Math.round(v * 100) / 100 : 0
@@ -2205,7 +2199,7 @@ function StatTile({ s, reduced }: { s: TtlStat; reduced: boolean }) {
 }
 
 const TTL_CSS = `
-.ttl-root{--ttl-sans:"Inter Tight","Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;position:relative;min-height:var(--ttl-h);background:var(--ttl-page);color:var(--ttl-ink);font-family:var(--ttl-sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip;isolation:isolate}
+.ttl-root{--ttl-sans:var(--font-body);position:relative;min-height:var(--ttl-h);background:var(--ttl-page);color:var(--ttl-ink);font-family:var(--ttl-sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip;isolation:isolate}
 .ttl-root *,.ttl-root *::before,.ttl-root *::after{box-sizing:border-box}
 .ttl-root :where(button){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .ttl-root :where(input){font:inherit;color:inherit}

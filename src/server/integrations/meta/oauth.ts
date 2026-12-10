@@ -1,6 +1,6 @@
 import { prisma } from "@/server/db/prisma";
 import type { MetaConnection } from "@/generated/prisma/client";
-import { assertMetaConfigured, hasRequiredScopes, META_SCOPES, metaConfig } from "./config";
+import { assertMetaConfigured, hasRequiredScopes, META_SCOPES } from "./config";
 import { createOpaqueState, createPkcePair, encryptToken } from "./crypto";
 
 export function buildAuthorizationUrl(input: { state: string; codeChallenge: string }) {

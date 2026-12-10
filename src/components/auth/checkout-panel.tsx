@@ -19,7 +19,6 @@ export function CheckoutPanel({
   annualDiscountPercent,
   configured,
   merchant,
-  publishableKey,
   provider = "stripe",
   pagarmePublicKey = "",
   mpPublicKey = "",

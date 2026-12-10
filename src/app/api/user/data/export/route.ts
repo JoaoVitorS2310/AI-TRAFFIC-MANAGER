@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getTenantFromRequest } from "@/server/auth/tenant";
 import { prisma } from "@/server/db/prisma";
+import { checkRateLimit } from "@/server/lib/rate-limit";
 
 /**
  * LGPD — direito à portabilidade: exporta os dados da organização ativa.
@@ -9,6 +10,15 @@ import { prisma } from "@/server/db/prisma";
 export async function GET(request: Request) {
   const tenant = await getTenantFromRequest(request);
   if (!tenant) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+
+  // Export completo da organização: consulta pesada, limite conservador por usuário.
+  const rate = await checkRateLimit(`data-export:${tenant.organizationId}:${tenant.userId}`, 5, 60 * 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Muitas exportações em pouco tempo. Aguarde antes de continuar." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
 
   const organizationId = tenant.organizationId;
   const [organization, user, conversations, messages, feedbacks, insights, proposals, reports, auditLogs, assets] =

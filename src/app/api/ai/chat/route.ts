@@ -1,7 +1,7 @@
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getTenantFromRequest } from "@/server/auth/tenant";
+import { getTenantFromRequest, requirePermission } from "@/server/auth/tenant";
 import { getPlanLimits } from "@/lib/plans/limits";
 import { effectivePlanCode } from "@/server/billing/subscriptions";
 import { checkAiQuota, recordUsage } from "@/server/billing/usage";
@@ -114,7 +114,14 @@ export async function POST(request: Request) {
     }
   }
 
-  const rate = checkRateLimit(`chat:${tenant.organizationId}:${tenant.userId}`, 30, 60_000);
+  // Enviar mensagem consome IA e grava histórico: exige CHAT_WRITE (viewer não escreve).
+  try {
+    await requirePermission(tenant.organizationId, tenant.userId, "CHAT_WRITE");
+  } catch {
+    return NextResponse.json({ error: "Permissão insuficiente" }, { status: 403 });
+  }
+
+  const rate = await checkRateLimit(`chat:${tenant.organizationId}:${tenant.userId}`, 30, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Muitas mensagens em pouco tempo. Aguarde antes de continuar." },

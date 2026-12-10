@@ -32,9 +32,9 @@ export function AuthShell({
               AI Traffic Manager
             </Link>
             <div className="mt-20 max-w-md">
-              <h2 className="atm-display text-4xl text-deep-ink">
+              <p className="atm-display text-4xl text-deep-ink">
                 Decisões melhores começam com dados explicados.
-              </h2>
+              </p>
               <p className="mt-5 text-deep-muted">
                 Acompanhe seus resultados, entenda o que a IA encontrou e aprove cada mudança antes
                 que ela aconteça.

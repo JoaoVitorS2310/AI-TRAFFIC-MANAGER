@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { getTenantFromRequest } from "@/server/auth/tenant";
+import { getTenantFromRequest, requirePermission } from "@/server/auth/tenant";
 import { assertMetaConfigured } from "@/server/integrations/meta/config";
 import { signPayload } from "@/server/integrations/meta/crypto";
 import { startOAuthFlow } from "@/server/integrations/meta/oauth";
@@ -11,6 +11,12 @@ const COOKIE_NAME = "atm_meta_oauth";
 export async function GET(request: Request) {
   const tenant = await getTenantFromRequest(request);
   if (!tenant) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+
+  try {
+    await requirePermission(tenant.organizationId, tenant.userId, "INTEGRATION_CONNECT");
+  } catch {
+    return NextResponse.json({ error: "Permissão insuficiente" }, { status: 403 });
+  }
 
   try {
     assertMetaConfigured();

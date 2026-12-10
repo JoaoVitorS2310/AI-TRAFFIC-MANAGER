@@ -31,7 +31,6 @@ const objectives = [
 
 export function OnboardingFlow({
   initialStep = 0,
-  organizationReady = false,
   initialPlan,
   initialProfile,
   initialCycle = "monthly",

@@ -7,7 +7,7 @@ import { getServerEnv } from "@/lib/env";
 import { getPlan } from "@/lib/plans/catalog";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageTransition } from "@/components/ui/page-transition";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -56,7 +56,7 @@ async function SettingsData({ statusMessage }: { statusMessage: string | null })
           <div className="flex gap-3">
             <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm"><CreditCard aria-hidden className="size-[18px]" /></span>
             <div>
-              <CardTitle>Planos e assinatura</CardTitle>
+              <h2 className="text-base font-semibold leading-tight text-balance">Planos e assinatura</h2>
               <CardDescription>Assinaturas mensais em BRL, cobradas pelo Stripe.</CardDescription>
             </div>
           </div>
@@ -77,7 +77,7 @@ async function SettingsData({ statusMessage }: { statusMessage: string | null })
           <div className="flex gap-3">
             <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><PlugZap aria-hidden className="size-4" /></span>
             <div>
-              <CardTitle>Integração com Meta Ads</CardTitle>
+              <h2 className="text-base font-semibold leading-tight text-balance">Integração com Meta Ads</h2>
               <CardDescription>OAuth oficial e tokens cifrados no servidor.</CardDescription>
             </div>
           </div>
@@ -118,7 +118,7 @@ async function SettingsData({ statusMessage }: { statusMessage: string | null })
         <CardHeader className="flex gap-3">
           <span className="flex size-9 items-center justify-center rounded-sm bg-primary-soft text-primary"><Users aria-hidden className="size-4" /></span>
           <div>
-            <CardTitle>Membros e permissões</CardTitle>
+            <h2 className="text-base font-semibold leading-tight text-balance">Membros e permissões</h2>
             <CardDescription>Convites respeitam o limite de usuários do plano.</CardDescription>
           </div>
         </CardHeader>
@@ -131,7 +131,7 @@ async function SettingsData({ statusMessage }: { statusMessage: string | null })
         <CardHeader className="flex gap-3">
           <span className="flex size-9 items-center justify-center rounded-lg bg-destructive/10 text-destructive"><AlertTriangle aria-hidden className="size-4" /></span>
           <div>
-            <CardTitle>Cancelamento da assinatura</CardTitle>
+            <h2 className="text-base font-semibold leading-tight text-balance">Cancelamento da assinatura</h2>
             <CardDescription>Revise as condições antes de cancelar. Esta é a última seção das configurações.</CardDescription>
           </div>
         </CardHeader>

@@ -22,7 +22,7 @@ export default function DashboardError({
       : null;
 
   return (
-    <div className="ctrl-card mx-auto mt-8 max-w-2xl p-8 text-center">
+    <div role="alert" className="ctrl-card mx-auto mt-8 max-w-2xl p-8 text-center">
       <p className="atm-kicker justify-center">Painel</p>
       <h1 className="mt-4 text-2xl font-semibold">Esta seção não carregou</h1>
       <p className="mt-2 text-sm text-muted-foreground">

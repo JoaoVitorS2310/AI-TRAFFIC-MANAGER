@@ -21,7 +21,7 @@ export function PlansPanel({
   currentPeriodEnd?: string | null;
 }) {
   const router = useRouter();
-  const [plan, setPlan] = useState(currentPlan);
+  const [plan] = useState(currentPlan);
   const [loading, setLoading] = useState<string | null>(null);
   const [showPayment, setShowPayment] = useState(false);
 

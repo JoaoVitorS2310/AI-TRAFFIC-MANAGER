@@ -147,7 +147,7 @@ export function LoginSso({ callbackUrl = "/dashboard", demoAvailable = false }: 
                   <label htmlFor="password-login" className="text-sm font-medium">Senha</label>
                   <Input id="password-login" type="password" autoComplete="current-password" placeholder="Sua senha" value={password} onChange={(event) => { setPassword(event.target.value); setLoginFailed(false); }} />
                 </div>
-                {loginFailed && <p className="text-xs text-destructive">Verifique a senha e tente novamente.</p>}
+                {loginFailed && <p role="alert" className="text-xs text-destructive">Verifique a senha e tente novamente.</p>}
                 {error && <Alert variant="destructive" role="alert">{error}</Alert>}
                 <Button type="submit" size="lg" className="w-full" disabled={!emailValid || isLoading}>
                   {isLoading ? <Loader2 aria-hidden className="animate-spin" /> : <ArrowRight aria-hidden />} Entrar
@@ -168,7 +168,7 @@ export function LoginSso({ callbackUrl = "/dashboard", demoAvailable = false }: 
 
             {step === "sso-confirm" && provider && (
               <div className="flex flex-col gap-4">
-                <span className="flex size-12 items-center justify-center rounded-xl bg-primary-soft text-lg font-semibold text-primary">{provider.abbr}</span>
+                <span aria-hidden className="flex size-12 items-center justify-center rounded-xl bg-primary-soft text-lg font-semibold text-primary">{provider.abbr}</span>
                 <div>
                   <h2 className="text-2xl font-semibold tracking-tight">Entrar com {provider.name}</h2>
                   <p className="mt-2 text-sm text-muted-foreground">Você será autenticado com a conta {email}.</p>
@@ -181,7 +181,7 @@ export function LoginSso({ callbackUrl = "/dashboard", demoAvailable = false }: 
                   <label htmlFor="sso-password" className="text-sm font-medium">Senha da conta</label>
                   <Input id="sso-password" type="password" placeholder="Sua senha" value={password} onChange={(event) => { setPassword(event.target.value); setLoginFailed(false); }} />
                 </div>
-                {loginFailed && <p className="text-xs text-destructive">Informe sua senha para continuar.</p>}
+                {loginFailed && <p role="alert" className="text-xs text-destructive">Informe sua senha para continuar.</p>}
                 {error && <Alert variant="destructive" role="alert">{error}</Alert>}
                 <Button size="lg" className="w-full" onClick={() => void signIn()} disabled={isLoading}>
                   {isLoading ? <Loader2 aria-hidden className="animate-spin" /> : <ArrowRight aria-hidden />} Continuar com {provider.name}
@@ -200,7 +200,7 @@ export function LoginSso({ callbackUrl = "/dashboard", demoAvailable = false }: 
                   <label htmlFor="fallback-password" className="text-sm font-medium">Senha</label>
                   <Input id="fallback-password" type="password" autoComplete="current-password" value={password} onChange={(event) => { setPassword(event.target.value); setLoginFailed(false); }} />
                 </div>
-                {loginFailed && <p className="text-xs text-destructive">Senha incorreta. Tente novamente.</p>}
+                {loginFailed && <p role="alert" className="text-xs text-destructive">Senha incorreta. Tente novamente.</p>}
                 {error && <Alert variant="destructive" role="alert">{error}</Alert>}
                 <Button size="lg" className="w-full" onClick={() => void signIn()} disabled={isLoading}>
                   {isLoading ? <Loader2 aria-hidden className="animate-spin" /> : <ArrowRight aria-hidden />} Entrar

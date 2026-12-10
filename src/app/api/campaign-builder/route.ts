@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getTenantFromRequest } from "@/server/auth/tenant";
 import { checkAiQuota, recordUsage } from "@/server/billing/usage";
+import { checkRateLimit } from "@/server/lib/rate-limit";
 import { analyzeAdReferences, campaignConversation, generateVideoScripts, type ChatTurn } from "@/server/ai/campaign-builder";
 import {
   checkDailyAiBudget,
@@ -21,6 +22,14 @@ const schema = z.object({
 export async function POST(request: Request) {
   const tenant = await getTenantFromRequest(request);
   if (!tenant) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+
+  const rate = await checkRateLimit(`campaign-builder:${tenant.organizationId}:${tenant.userId}`, 15, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Muitas solicitações em pouco tempo. Aguarde antes de continuar." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Dados inválidos" }, { status: 400 });

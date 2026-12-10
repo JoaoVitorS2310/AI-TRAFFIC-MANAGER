@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getTenantFromRequest } from "@/server/auth/tenant";
+import { getTenantFromRequest, requirePermission } from "@/server/auth/tenant";
 import { prisma } from "@/server/db/prisma";
 import { decryptToken } from "@/server/integrations/meta/crypto";
 import { getConnectionForOrganization } from "@/server/integrations/meta/oauth";
 import { syncAdAccount } from "@/server/integrations/meta/sync";
+import { checkRateLimit } from "@/server/lib/rate-limit";
 
 const bodySchema = z.object({
   connectionId: z.string().cuid(),
@@ -15,6 +16,21 @@ const bodySchema = z.object({
 export async function POST(request: Request) {
   const tenant = await getTenantFromRequest(request);
   if (!tenant) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+
+  try {
+    await requirePermission(tenant.organizationId, tenant.userId, "INTEGRATION_CONNECT");
+  } catch {
+    return NextResponse.json({ error: "Permissão insuficiente" }, { status: 403 });
+  }
+
+  // Sincronização com a Meta é cara (muitas chamadas externas): janela curta e conservadora.
+  const rate = await checkRateLimit(`meta-sync:${tenant.organizationId}`, 5, 5 * 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Muitas sincronizações em pouco tempo. Aguarde antes de continuar." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Dados inválidos" }, { status: 400 });

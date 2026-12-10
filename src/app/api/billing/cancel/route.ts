@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getTenantFromRequest, requirePermission } from "@/server/auth/tenant";
 import { getServerEnv } from "@/lib/env";
 import { prisma } from "@/server/db/prisma";
+import { gatewayError } from "@/server/api-errors";
 
 const schema = z.object({
   reason: z.string().trim().min(1).max(120),
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
       const { asaas, asaasConfigured } = await import("@/server/billing/asaas");
       if (asaasConfigured()) await asaas.cancelSubscription(current.externalSubscriptionId);
     } catch (cause) {
-      return NextResponse.json({ error: cause instanceof Error ? cause.message : "Não foi possível cancelar no gateway." }, { status: 400 });
+      return gatewayError(cause, "Não foi possível cancelar no gateway.");
     }
   }
   if (env.PAYMENT_PROVIDER === "mercadopago" && current?.externalSubscriptionId) {
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
       const { mercadopago, mpConfigured } = await import("@/server/billing/mercadopago");
       if (mpConfigured()) await mercadopago.cancelSubscription(current.externalSubscriptionId);
     } catch (cause) {
-      return NextResponse.json({ error: cause instanceof Error ? cause.message : "Não foi possível cancelar no gateway." }, { status: 400 });
+      return gatewayError(cause, "Não foi possível cancelar no gateway.");
     }
   }
   if (env.PAYMENT_PROVIDER === "pagarme" && current?.externalSubscriptionId) {
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
       const { pagarme, pagarmeConfigured } = await import("@/server/billing/pagarme");
       if (pagarmeConfigured()) await pagarme.cancelSubscription(current.externalSubscriptionId);
     } catch (cause) {
-      return NextResponse.json({ error: cause instanceof Error ? cause.message : "Não foi possível cancelar no gateway." }, { status: 400 });
+      return gatewayError(cause, "Não foi possível cancelar no gateway.");
     }
   }
   const currentPeriodEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);

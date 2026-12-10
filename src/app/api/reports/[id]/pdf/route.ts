@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getTenantFromRequest } from "@/server/auth/tenant";
 import { prisma } from "@/server/db/prisma";
+import { checkRateLimit } from "@/server/lib/rate-limit";
 import { getReport, readSnapshot } from "@/server/reports/service";
 import { renderReportPdf } from "@/server/reports/pdf";
 
@@ -9,6 +10,15 @@ export const runtime = "nodejs";
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const tenant = await getTenantFromRequest(request);
   if (!tenant) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+
+  // Renderização de PDF é CPU-bound: limita por organização.
+  const rate = await checkRateLimit(`report-pdf:${tenant.organizationId}`, 10, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Muitas solicitações de PDF em pouco tempo. Aguarde antes de continuar." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
 
   const { id } = await params;
   const report = await getReport(tenant.organizationId, id);

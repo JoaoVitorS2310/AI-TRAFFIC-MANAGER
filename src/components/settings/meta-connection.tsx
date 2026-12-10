@@ -98,14 +98,14 @@ export function MetaConnectionPanel({
           {configured && !active && (
             <Button asChild>
               <a href="/api/integrations/meta/oauth/start">
-                Conectar conta <ExternalLink className="size-4" />
+                Conectar conta <ExternalLink aria-hidden className="size-4" />
               </a>
             </Button>
           )}
           {configured && active && (
             <Button asChild variant="outline">
               <a href="/api/integrations/meta/oauth/start">
-                Trocar token <ExternalLink className="size-4" />
+                Trocar token <ExternalLink aria-hidden className="size-4" />
               </a>
             </Button>
           )}
@@ -117,7 +117,7 @@ export function MetaConnectionPanel({
 
       {!configured && (
         <div className="mt-5 flex gap-3 rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
-          <ShieldAlert className="size-4 shrink-0 text-warning" />
+          <ShieldAlert aria-hidden className="size-4 shrink-0 text-warning" />
           <p>
             Credenciais não configuradas. Defina <code>META_APP_ID</code>,{" "}
             <code>META_APP_SECRET</code> e <code>META_OAUTH_REDIRECT_URI</code>. Nenhuma conexão
@@ -126,7 +126,7 @@ export function MetaConnectionPanel({
         </div>
       )}
 
-      {statusMessage && <p className="mt-4 text-sm text-muted-foreground">{statusMessage}</p>}
+      {statusMessage && <p role="status" className="mt-4 text-sm text-muted-foreground">{statusMessage}</p>}
 
       {active && (
         <div className="mt-5 space-y-4">
@@ -166,17 +166,17 @@ export function MetaConnectionPanel({
               aria-label="ID da conta de anúncios"
             />
             <Button onClick={sync} disabled={loading || !accountId.trim()} className="shrink-0">
-              {loading ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
+              {loading ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <RefreshCw aria-hidden className="size-4" />}
               Sincronizar 30 dias
             </Button>
           </div>
           <div className="flex flex-wrap gap-2 border-t border-border pt-4">
             <Button variant="outline" onClick={() => void disconnect()} disabled={disconnecting}>
-              {disconnecting ? <Loader2 className="size-4 animate-spin" /> : null}
+              {disconnecting ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
               Desconectar integração
             </Button>
           </div>
-          {message && <p className="text-sm text-muted-foreground">{message}</p>}
+          {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
         </div>
       )}
     </section>

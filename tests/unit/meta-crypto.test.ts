@@ -23,7 +23,7 @@ describe("criptografia e assinaturas da integração Meta", () => {
 
   it("rejeita payload cifrado adulterado", () => {
     const encrypted = encryptToken("token");
-    const [iv, tag, ciphertext] = encrypted.split(".");
+    const [iv, tag] = encrypted.split(".");
     const tampered = `${iv}.${tag}.${Buffer.from("outro texto").toString("base64")}`;
     expect(() => decryptToken(tampered)).toThrow();
   });

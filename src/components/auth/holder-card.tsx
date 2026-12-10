@@ -45,7 +45,7 @@ const FIELDS: Record<HolderField, { label: string; placeholder: string; inputMod
 /** Mesmo cartão líquido do pagamento, com os dados do titular em destaque. */
 export function HolderCard({ values, width }: { values: HolderValues; width: number }) {
   return (
-    <div aria-label="Dados do titular">
+    <div role="group" aria-label="Dados do titular">
       <WaterCard
         theme="sky"
         number={formatCpf(values.cpf) || "000.000.000-00"}

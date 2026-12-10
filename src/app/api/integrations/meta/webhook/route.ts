@@ -56,14 +56,16 @@ export async function POST(request: Request) {
     const organizationIds = [...new Set(accounts.map((account) => account.organizationId))];
 
     for (const organizationId of organizationIds) {
-      await revokeActiveConnections(organizationId, "Permissão revogada pela Meta");
+      const revocation = await revokeActiveConnections(organizationId, "Permissão revogada pela Meta");
+      // Reentrega do webhook (Meta repete até 200): sem conexão ativa não há o que auditar de novo.
+      if (revocation.count === 0) continue;
       await prisma.auditLog.create({
         data: {
           organizationId,
           action: "META_ACCESS_REVOKED",
           entityType: "MetaConnection",
           success: true,
-          afterJson: { metaAccountId: metaAccountId ?? null },
+          afterJson: { metaAccountId: metaAccountId ?? null, revokedConnections: revocation.count },
         },
       });
     }

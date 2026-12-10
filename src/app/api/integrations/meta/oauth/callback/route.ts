@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { requirePermission } from "@/server/auth/tenant";
 import { readSignedPayload } from "@/server/integrations/meta/crypto";
 import { hasRequiredScopes } from "@/server/integrations/meta/config";
 import { exchangeCodeForToken, inspectToken, saveActiveConnection } from "@/server/integrations/meta/oauth";
@@ -27,6 +28,14 @@ export async function GET(request: Request) {
   const payload = readSignedPayload<OAuthCookie>(rawCookie);
   if (errorParam || !code || !state || !payload || payload.state !== state || payload.expiresAt < Date.now()) {
     return NextResponse.redirect(new URL("/settings?meta=invalid_callback", url.origin));
+  }
+
+  // O cookie assinado prova a origem do fluxo, mas a permissão é reconferida no banco:
+  // um usuário removido da organização entre o start e o callback não conecta nada.
+  try {
+    await requirePermission(payload.organizationId, payload.userId, "INTEGRATION_CONNECT");
+  } catch {
+    return NextResponse.redirect(new URL("/settings?meta=forbidden", url.origin));
   }
 
   try {

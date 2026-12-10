@@ -226,7 +226,7 @@ export function DashboardShell({
         {!collapsed && (
           <div className="mb-6 flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-xs text-primary">
             <span aria-hidden className="ctrl-signal size-1.5" />
-            Sinais atualizados agora
+            Sinais da operação
           </div>
         )}
         <SidebarNav collapsed={collapsed} />

@@ -327,7 +327,7 @@ export function AnalyticsView({ showAudience = false, startDate }: { showAudienc
           <CardContent className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
               <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                <tr><th className="py-3 font-medium">Campanha</th><th className="py-3 font-medium">Investimento</th><th className="py-3 font-medium">Leads</th><th className="py-3 font-medium">CPL</th><th className="py-3 font-medium">Participação</th></tr>
+                <tr><th scope="col" className="py-3 font-medium">Campanha</th><th scope="col" className="py-3 font-medium">Investimento</th><th scope="col" className="py-3 font-medium">Leads</th><th scope="col" className="py-3 font-medium">CPL</th><th scope="col" className="py-3 font-medium">Participação</th></tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {campaigns.map((campaign) => (
@@ -356,7 +356,7 @@ export function AnalyticsView({ showAudience = false, startDate }: { showAudienc
         <h2 className="atm-display text-2xl">Qualidade por campanha</h2>
         <Card className="atm-surface">
           <CardHeader className="pb-2"><CardTitle>CPL por campanha</CardTitle></CardHeader>
-          <CardContent className="h-56 w-full">
+          <CardContent className="h-56 w-full" role="img" aria-label="Gráfico de custo por lead em cada campanha">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={campaigns} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 0 }}>
                 <CartesianGrid horizontal={false} stroke="var(--border)" strokeDasharray="3 4" />
@@ -379,7 +379,7 @@ export function AnalyticsView({ showAudience = false, startDate }: { showAudienc
           <CardContent className="overflow-x-auto">
             <table className="w-full min-w-[480px] text-sm">
               <thead className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-                <tr><th className="py-3 font-medium">Cidade</th><th className="py-3 font-medium">Leads</th><th className="py-3 font-medium">Investimento</th><th className="py-3 font-medium">Participação</th></tr>
+                <tr><th scope="col" className="py-3 font-medium">Cidade</th><th scope="col" className="py-3 font-medium">Leads</th><th scope="col" className="py-3 font-medium">Investimento</th><th scope="col" className="py-3 font-medium">Participação</th></tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {cities.map((city) => (

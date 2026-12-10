@@ -74,11 +74,12 @@ export function CancelPanel({ planName, currentPeriodEnd, commitmentEnd }: { pla
       {step === "survey" && (
         <div className="atm-state-in mt-5 flex flex-col gap-4 border-t border-border pt-5">
           <p className="text-sm font-medium">O que motivou o cancelamento?</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Motivo do cancelamento">
             {REASONS.map((item) => (
               <button
                 key={item}
                 type="button"
+                aria-pressed={reason === item}
                 onClick={() => setReason(item)}
                 className={cn(
                   "rounded-xl border px-4 py-3 text-left text-sm transition-transform hover:-translate-y-px",
@@ -92,6 +93,7 @@ export function CancelPanel({ planName, currentPeriodEnd, commitmentEnd }: { pla
           <Textarea
             value={note}
             onChange={(event) => setNote(event.target.value)}
+            aria-label="Detalhes do cancelamento (opcional)"
             placeholder="Conte mais (opcional)"
             maxLength={500}
             className="min-h-20"
@@ -129,7 +131,7 @@ export function CancelPanel({ planName, currentPeriodEnd, commitmentEnd }: { pla
       )}
 
       {step === "done" && (
-        <div className="atm-state-in mt-5 flex flex-col gap-2 border-t border-border pt-5 text-sm">
+        <div role="status" className="atm-state-in mt-5 flex flex-col gap-2 border-t border-border pt-5 text-sm">
           <p className="font-semibold text-success">Assinatura cancelada.</p>
           <p className="text-muted-foreground">
             Você continua com acesso até {periodEnd ? new Date(periodEnd).toLocaleDateString("pt-BR") : "os próximos 30 dias"}. A notificação de cancelamento será enviada para o e-mail da conta.
