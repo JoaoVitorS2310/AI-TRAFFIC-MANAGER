@@ -17,8 +17,28 @@ export async function subscriptionView(organizationId: string) {
     status: subscription.status,
     currentPeriodEnd: subscription.currentPeriodEnd?.toISOString() ?? null,
     commitmentEnd: subscription.commitmentEnd?.toISOString() ?? null,
-    limits: getPlanLimits(subscription.planCode),
+    limits: getPlanLimits(effectivePlanCode(subscription)),
   };
+}
+
+/** Plano efetivo: pagamento em dia mantém o plano; atrasado perde o acesso; cancelado mantém até o fim do prazo. */
+export function effectivePlanCode(subscription?: {
+  planCode?: string | null;
+  status?: string | null;
+  currentPeriodEnd?: Date | null;
+} | null) {
+  if (!subscription) return "BASIC";
+  if (subscription.status === "ACTIVE" || subscription.status === "TRIALING") {
+    return subscription.planCode ?? "BASIC";
+  }
+  if (
+    subscription.status === "CANCELED" &&
+    subscription.currentPeriodEnd &&
+    subscription.currentPeriodEnd.getTime() > Date.now()
+  ) {
+    return subscription.planCode ?? "BASIC";
+  }
+  return "BASIC";
 }
 
 export type StripeSubscriptionState = {

@@ -1,5 +1,6 @@
 import { prisma } from "@/server/db/prisma";
 import { getPlanLimits } from "@/lib/plans/limits";
+import { effectivePlanCode } from "@/server/billing/subscriptions";
 import type { AdAccountStatus, MetaObjectStatus } from "@/generated/prisma/enums";
 import { graphGet, graphGetAll } from "./client";
 import { chunksOfDays, deriveMetrics, type RawInsight } from "./insights";
@@ -91,7 +92,7 @@ export async function syncAdAccount(input: {
   });
   if (!existingAccount) {
     const subscription = await prisma.subscription.findUnique({ where: { organizationId } });
-    const limits = getPlanLimits(subscription?.planCode);
+    const limits = getPlanLimits(effectivePlanCode(subscription));
     const currentCount = await prisma.adAccount.count({ where: { organizationId } });
     if (currentCount >= limits.maxAdAccounts) {
       throw new Error(`Limite do plano: ${limits.maxAdAccounts} conta(s) de anúncios`);

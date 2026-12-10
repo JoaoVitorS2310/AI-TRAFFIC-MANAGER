@@ -1,6 +1,7 @@
 import { prisma } from "@/server/db/prisma";
 import { getServerEnv } from "@/lib/env";
 import { getPlanLimits, validateBudgetChange, type PlanLimits } from "@/lib/plans/limits";
+import { effectivePlanCode } from "@/server/billing/subscriptions";
 import type {
   OptimizationAction,
   OptimizationTargetType,
@@ -15,9 +16,9 @@ export type ProposalFailure = { error: string };
 async function planLimits(organizationId: string) {
   const subscription = await prisma.subscription.findUnique({
     where: { organizationId },
-    select: { planCode: true },
+    select: { planCode: true, status: true, currentPeriodEnd: true },
   });
-  return getPlanLimits(subscription?.planCode);
+  return getPlanLimits(effectivePlanCode(subscription));
 }
 
 export function canDecide(status: string) {

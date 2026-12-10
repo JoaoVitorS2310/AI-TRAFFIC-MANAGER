@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getTenantFromRequest } from "@/server/auth/tenant";
 import { getPlanLimits } from "@/lib/plans/limits";
+import { effectivePlanCode } from "@/server/billing/subscriptions";
 import { checkAiQuota, recordUsage } from "@/server/billing/usage";
 import { prisma } from "@/server/db/prisma";
 import { checkRateLimit } from "@/server/lib/rate-limit";
@@ -38,9 +39,9 @@ export async function GET(request: Request) {
 
   const subscription = await prisma.subscription.findUnique({
     where: { organizationId: tenant.organizationId },
-    select: { planCode: true },
+    select: { planCode: true, status: true, currentPeriodEnd: true },
   });
-  const retentionDays = getPlanLimits(subscription?.planCode).chatHistoryRetentionDays;
+  const retentionDays = getPlanLimits(effectivePlanCode(subscription)).chatHistoryRetentionDays;
   const since = retentionDays
     ? new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000)
     : undefined;

@@ -5,6 +5,7 @@ import { organization } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { getServerEnv } from "@/lib/env";
 import { getPlanLimits } from "@/lib/plans/limits";
+import { effectivePlanCode } from "@/server/billing/subscriptions";
 import { prisma } from "@/server/db/prisma";
 import { sendMail } from "./mailer";
 
@@ -53,7 +54,7 @@ export const auth = betterAuth({
           const subscription = await prisma.subscription.findUnique({
             where: { organizationId: org.id },
           });
-          const limits = getPlanLimits(subscription?.planCode);
+          const limits = getPlanLimits(effectivePlanCode(subscription));
           const [members, pending] = await Promise.all([
             prisma.member.count({ where: { organizationId: org.id } }),
             prisma.invitation.count({

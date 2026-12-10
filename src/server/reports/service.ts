@@ -1,5 +1,6 @@
 import { prisma } from "@/server/db/prisma";
 import { getPlanLimits } from "@/lib/plans/limits";
+import { effectivePlanCode } from "@/server/billing/subscriptions";
 import type { ReportType } from "@/generated/prisma/enums";
 import { buildReportSnapshot, type ReportSnapshot } from "./aggregate";
 
@@ -22,9 +23,9 @@ export async function generateReport(organizationId: string, type: ReportType) {
   if (!existing) {
     const subscription = await prisma.subscription.findUnique({
       where: { organizationId },
-      select: { planCode: true },
+      select: { planCode: true, status: true, currentPeriodEnd: true },
     });
-    const limits = getPlanLimits(subscription?.planCode);
+    const limits = getPlanLimits(effectivePlanCode(subscription));
     if (limits.maxReportsPerMonth !== null) {
       const now = new Date();
       const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
