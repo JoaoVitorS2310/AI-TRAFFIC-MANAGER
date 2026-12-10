@@ -1,7 +1,7 @@
 import { getServerEnv } from "@/lib/env";
 
 function baseUrl() {
-  return getServerEnv().NODE_ENV === "production"
+  return getServerEnv().ASAAS_ENV === "production"
     ? "https://api.asaas.com/v3"
     : "https://api-sandbox.asaas.com/v3";
 }

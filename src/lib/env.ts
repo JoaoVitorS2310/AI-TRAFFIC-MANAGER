@@ -18,6 +18,8 @@ const serverEnvSchema = z.object({
   /** Provedor ativo: stripe ou pagarme. */
   PAYMENT_PROVIDER: z.enum(["stripe", "pagarme", "mercadopago", "asaas"]).default("stripe"),
   ASAAS_API_KEY: z.string().default(""),
+  /** sandbox (padrão, para testar) ou production */
+  ASAAS_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
   ASAAS_WEBHOOK_TOKEN: z.string().default(""),
   MP_ACCESS_TOKEN: z.string().default(""),
   MP_PUBLIC_KEY: z.string().default(""),

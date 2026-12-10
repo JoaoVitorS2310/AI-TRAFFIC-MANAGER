@@ -9,6 +9,7 @@ O Asaas aceita conta de **pessoa física (CPF)** e mantém o checkout líquido d
    ```env
    PAYMENT_PROVIDER="asaas"
    ASAAS_API_KEY="sua-chave-de-api"
+   ASAAS_ENV="sandbox"   # use "production" só depois que a conta estiver aprovada
    ASAAS_WEBHOOK_TOKEN="token-opcional"
    ```
 4. Cadastre o webhook em **Configurações → Webhooks**:
