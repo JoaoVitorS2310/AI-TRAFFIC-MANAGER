@@ -17,6 +17,8 @@ export async function subscriptionView(organizationId: string) {
     status: subscription.status,
     currentPeriodEnd: subscription.currentPeriodEnd?.toISOString() ?? null,
     commitmentEnd: subscription.commitmentEnd?.toISOString() ?? null,
+    billingCycle: subscription.billingCycle,
+    autoRenew: subscription.autoRenew,
     limits: getPlanLimits(effectivePlanCode(subscription)),
   };
 }
@@ -49,6 +51,7 @@ export type StripeSubscriptionState = {
   subscriptionId?: string | null;
   currentPeriodEnd?: Date | null;
   billingCycle?: "MONTHLY" | "ANNUAL" | null;
+  autoRenew?: boolean | null;
   commitmentEnd?: Date | null;
   eventId: string;
 };
@@ -73,6 +76,7 @@ export async function syncStripeSubscription(state: StripeSubscriptionState) {
       ...(state.subscriptionId ? { externalSubscriptionId: state.subscriptionId } : {}),
       ...(state.currentPeriodEnd ? { currentPeriodEnd: state.currentPeriodEnd } : {}),
       ...(state.billingCycle ? { billingCycle: state.billingCycle } : {}),
+      ...(state.autoRenew !== undefined && state.autoRenew !== null ? { autoRenew: state.autoRenew } : {}),
       ...(state.commitmentEnd ? { commitmentEnd: state.commitmentEnd } : {}),
     },
   });

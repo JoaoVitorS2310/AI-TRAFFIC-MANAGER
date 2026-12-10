@@ -341,8 +341,8 @@ export const WaterCard = React.forwardRef<WaterCardHandle, WaterCardProps>(funct
             <span className="nc-chip"><Chip /></span>
             <div className="nc-num">{number}</div>
             <div className="nc-bottom">
-              <div className="nc-field"><span className="nc-lbl">Card holder</span><span className="nc-val nc-name">{name}</span></div>
-              <div className="nc-field"><span className="nc-lbl">Expires</span><span className="nc-val">{expiry}</span></div>
+              <div className="nc-field"><span className="nc-lbl">Titular</span><span className="nc-val nc-name">{name}</span></div>
+              <div className="nc-field"><span className="nc-lbl">Validade</span><span className="nc-val">{expiry}</span></div>
               <span className="nc-brand">{brand}</span>
             </div>
           </div>
@@ -350,7 +350,7 @@ export const WaterCard = React.forwardRef<WaterCardHandle, WaterCardProps>(funct
         <div className="nc-face nc-back" aria-hidden="true">
           <div className="nc-stripe" />
           <div className="nc-sigrow"><div className="nc-sig" /><div className="nc-cvc">{cvc}</div></div>
-          <p className="nc-fine">Nimbus UI demo card · not a real payment card</p>
+          <p className="nc-fine">Cartão de demonstração · não é um cartão real</p>
         </div>
       </div>
     </div>
@@ -781,9 +781,9 @@ const LC_CSS = `
 .nimbus-pay[data-tone="dark"]{--p-fg:#F1F7FF;--p-soft:rgba(241,247,255,.66);--p-faint:rgba(241,247,255,.45);--p-line:rgba(241,247,255,.12);--p-tint:rgba(10,18,40,.3);--p-rim:rgba(255,255,255,.3)}
 .nimbus-pay *{box-sizing:border-box}
 .lc-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px}
-.nimbus-pay[data-pair="true"]{gap:16px}
-.nimbus-pay[data-pair="true"] .lc-stage{flex-direction:row;align-items:center;gap:16px}
-.nimbus-pay[data-pair="true"] .lc-panel{width:320px}
+.nimbus-pay[data-pair="true"]{gap:56px}
+.nimbus-pay[data-pair="true"] .lc-stage{flex-direction:column;align-items:center;gap:22px}
+.nimbus-pay[data-pair="true"] .lc-panel{width:380px}
 .lc-extra{margin:-6px 0 16px;padding-top:15px;border-top:1px solid var(--p-line)}
 .lc-panel{position:relative;isolation:isolate;width:380px;max-width:100%;padding:26px 24px 22px;border-radius:28px}
 .lc-glass{position:absolute;inset:0;border-radius:inherit;z-index:-2;background:var(--p-tint);
@@ -926,9 +926,7 @@ export function LiquidCheckout({
   const water = useWater(panelRef, canvasRef, getTarget, tone)
 
   const paired = Boolean(beforeCard)
-  const cardWidth = paired
-    ? Math.max(140, Math.min(190, Math.floor((width - 352) / 2)))
-    : Math.min(340, Math.max(260, width - 480))
+  const cardWidth = Math.min(340, Math.max(260, width - 480))
   const beforeCardNode = typeof beforeCard === "function"
     ? beforeCard({
         bind: (key) => (el) => { extraBoxes.current[key] = el },
@@ -1003,10 +1001,10 @@ export function LiquidCheckout({
 
   const validate = () => {
     const e: Record<string, string> = {}
-    if (!luhn(num) || num.length < maxLen(brand) - (brand.name === "" ? 3 : 0)) e.number = "Check the card number"
-    if (name.trim().length < 2) e.name = "Add the name on the card"
-    if (!expiryOk(exp)) e.exp = "Invalid date"
-    if (cvc.length !== brand.cvc) e.cvc = `${brand.cvc} digits`
+    if (!luhn(num) || num.length < maxLen(brand) - (brand.name === "" ? 3 : 0)) e.number = "Confira o número do cartão"
+    if (name.trim().length < 2) e.name = "Informe o nome do titular"
+    if (!expiryOk(exp)) e.exp = "Data inválida"
+    if (cvc.length !== brand.cvc) e.cvc = `${brand.cvc} dígitos`
     return e
   }
 
@@ -1075,7 +1073,7 @@ export function LiquidCheckout({
       runProgress(0, 400, () => {
         setPhase("edit")
         water.setBlue(0)
-        setDeclined(err instanceof Error && err.message ? err.message : "Payment declined. Try another card.")
+        setDeclined(err instanceof Error && err.message ? err.message : "Pagamento recusado. Tente outro cartão.")
         setTimeout(() => water.shake(), 30)
       })
     }
@@ -1084,7 +1082,7 @@ export function LiquidCheckout({
 
   const busy = phase === "processing" || phase === "success"
   const level = phase === "processing" ? 0.9 : 0.42
-  const statusText = phase === "processing" ? "Processing payment" : phase === "success" ? `Payment of ${money} complete` : declined
+  const statusText = phase === "processing" ? "Processando pagamento" : phase === "success" ? `Pagamento de ${money} concluído` : declined
 
   /* ---- wallet stack ---- */
   const cw = Math.min(360, Math.max(240, width - 32))
@@ -1105,10 +1103,10 @@ export function LiquidCheckout({
   }
 
   const payLabel = phase === "processing"
-    ? <span className="lc-pay-label">Processing<span className="lc-dots" aria-hidden="true"><i /><i /><i /></span></span>
+    ? <span className="lc-pay-label">Processando<span className="lc-dots" aria-hidden="true"><i /><i /><i /></span></span>
     : phase === "success"
       ? <span className="lc-pay-label"><Check /></span>
-      : <span className="lc-pay-label">{mode === "wallet" ? `Pay ${money}` : `Pay ${money}`}</span>
+      : <span className="lc-pay-label">Pagar {money}</span>
 
   const panelEvents = {
     onPointerMove: (e: React.PointerEvent) => {
@@ -1125,7 +1123,7 @@ export function LiquidCheckout({
 
   const head = (
     <div className="lc-head">
-      <div className="lc-merchant"><span className="lc-kicker">Pay to</span><span className="lc-mname">{merchant}</span></div>
+      <div className="lc-merchant"><span className="lc-kicker">Pagar para</span><span className="lc-mname">{merchant}</span></div>
       <div className="lc-amount">{money}</div>
     </div>
   )
@@ -1168,7 +1166,7 @@ export function LiquidCheckout({
           />
         </div>
       ) : (
-        <div className="lc-stack" role="radiogroup" aria-label="Choose a card" onKeyDown={onStackKey} style={{ height: ch + peek * (cards.length - 1) + 4 }}>
+        <div className="lc-stack" role="radiogroup" aria-label="Escolha um cartão" onKeyDown={onStackKey} style={{ height: ch + peek * (cards.length - 1) + 4 }}>
           {cards.map((c) => {
             const i = order.indexOf(c.id)
             const front = i === 0
@@ -1213,9 +1211,9 @@ export function LiquidCheckout({
         {mode === "form" ? (
           <form className="lc-form" noValidate onSubmit={(e) => { e.preventDefault(); pay() }} aria-describedby={declined ? `${uid}-declined` : undefined}>
             {([
-              { k: "number", label: "Card number", wide: true, input: { value: num ? group(num, brand) : "", inputMode: "numeric" as const, autoComplete: "cc-number", placeholder: "1234 1234 1234 1234", onChange: (e: React.ChangeEvent<HTMLInputElement>) => onNum(e.target.value) } },
-              { k: "name", label: "Name on card", wide: true, input: { value: name, autoComplete: "cc-name", placeholder: "Alex Rivera", onChange: (e: React.ChangeEvent<HTMLInputElement>) => { setName(e.target.value.slice(0, 26)); setErrors((x) => ({ ...x, name: "" })) } } },
-              { k: "exp", label: "Expiry", wide: false, input: { value: exp, inputMode: "numeric" as const, autoComplete: "cc-exp", placeholder: "MM/YY", onChange: (e: React.ChangeEvent<HTMLInputElement>) => onExp(e.target.value, exp) } },
+              { k: "number", label: "Número do cartão", wide: true, input: { value: num ? group(num, brand) : "", inputMode: "numeric" as const, autoComplete: "cc-number", placeholder: "1234 1234 1234 1234", onChange: (e: React.ChangeEvent<HTMLInputElement>) => onNum(e.target.value) } },
+              { k: "name", label: "Nome no cartão", wide: true, input: { value: name, autoComplete: "cc-name", placeholder: "Como está impresso no cartão", onChange: (e: React.ChangeEvent<HTMLInputElement>) => { setName(e.target.value.slice(0, 26)); setErrors((x) => ({ ...x, name: "" })) } } },
+              { k: "exp", label: "Validade", wide: false, input: { value: exp, inputMode: "numeric" as const, autoComplete: "cc-exp", placeholder: "MM/AA", onChange: (e: React.ChangeEvent<HTMLInputElement>) => onExp(e.target.value, exp) } },
               { k: "cvc", label: "CVC", wide: false, input: { value: cvc, inputMode: "numeric" as const, autoComplete: "cc-csc", placeholder: brand.cvc === 4 ? "1234" : "123", onChange: (e: React.ChangeEvent<HTMLInputElement>) => { setCvc(e.target.value.replace(/\D/g, "").slice(0, brand.cvc)); setErrors((x) => ({ ...x, cvc: "" })) } } },
             ]).map((f) => (
               <div className={`lc-f${f.wide ? " lc-wide" : ""}`} key={f.k}>

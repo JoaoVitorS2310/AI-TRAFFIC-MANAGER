@@ -9,6 +9,7 @@ import { syncStripeSubscription } from "@/server/billing/subscriptions";
 const schema = z.object({
   planCode: z.string().refine(isPlanCode, "Plano inválido"),
   cycle: z.enum(["monthly", "annual"]).default("monthly"),
+  autoRenew: z.boolean().default(true),
   number: z.preprocess((v) => (typeof v === "string" ? v.replace(/\D/g, "") : v), z.string().min(13).max(19)),
   holderName: z.string().trim().min(2).max(64),
   expiryMonth: z.string().regex(/^\d{2}$/),
@@ -115,6 +116,7 @@ export async function POST(request: Request) {
       subscriptionId: subscription.id,
       currentPeriodEnd: subscription.nextDueDate ? new Date(subscription.nextDueDate) : null,
       billingCycle: annual ? "ANNUAL" : "MONTHLY",
+      autoRenew: parsed.data.autoRenew,
       commitmentEnd,
       eventId: `asaas:${subscription.id}:${Date.now()}`,
     });

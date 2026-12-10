@@ -41,6 +41,7 @@ export function CheckoutPanel({
 }) {
   const router = useRouter();
   const [cycle, setCycle] = useState<"monthly" | "annual">(initialCycle);
+  const [autoRenew, setAutoRenew] = useState(true);
   const [cpf, setCpf] = useState("");
   const [cep, setCep] = useState("");
   const [addressNumber, setAddressNumber] = useState("");
@@ -108,6 +109,7 @@ export function CheckoutPanel({
         body: JSON.stringify({
           planCode,
           cycle,
+          autoRenew,
           number: details.number,
           holderName: details.name,
           expiryMonth: String(month).padStart(2, "0"),
@@ -236,6 +238,17 @@ export function CheckoutPanel({
           ))}
         </div>
         <div className="text-sm">
+          {cycle === "monthly" && (
+            <label className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={autoRenew}
+                onChange={(event) => setAutoRenew(event.target.checked)}
+                className="size-4 accent-[var(--primary)]"
+              />
+              Cobrar mensalmente de forma recorrente
+            </label>
+          )}
           {cycle === "monthly" ? (
             <p className="text-muted-foreground">{money(priceCents)} por mês</p>
           ) : (
