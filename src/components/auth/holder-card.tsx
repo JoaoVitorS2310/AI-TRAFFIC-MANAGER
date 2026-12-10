@@ -1,17 +1,15 @@
 "use client";
 
+import * as React from "react";
 import { LockKeyhole } from "lucide-react";
+import { useWater } from "@/components/ui/liquid-glass-checkout";
 
 export type HolderField = "cpf" | "cep" | "addressNumber" | "phone";
 
 export type HolderValues = Record<HolderField, string>;
 
-/** Helpers fornecidos pelo checkout: ligam os campos à água e alinham a largura ao cartão. */
-export type HolderWaterHelpers = {
-  bind: (key: string) => (el: HTMLElement | null) => void;
-  focus: (key: string) => void;
-  width: number;
-};
+/** Largura do cartão de titular alinhada à do cartão de pagamento. */
+export type HolderWaterHelpers = { width: number };
 
 const HOLDER_CSS = `
 .hcard{position:relative;isolation:isolate;box-sizing:border-box;padding:16px;border-radius:20px;
@@ -20,6 +18,8 @@ const HOLDER_CSS = `
   background:var(--p-tint,rgba(10,18,40,.3));
   -webkit-backdrop-filter:blur(14px) saturate(1.2) brightness(1.06);backdrop-filter:blur(14px) saturate(1.2) brightness(1.06);
   box-shadow:inset 0 1px 1px var(--p-rim,rgba(255,255,255,.3)),inset 0 0 0 1px rgba(255,255,255,.18),0 18px 40px -26px rgba(0,40,90,.55)}
+.hcard-water{position:absolute;left:-14px;top:-14px;z-index:-1;pointer-events:none}
+.hcard[data-gl="off"] .hcard-water{display:none}
 .hcard-head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
 .hcard-chip{position:relative;flex:none;width:27px;height:20px;border-radius:5px;overflow:hidden;
   background:linear-gradient(135deg,#F6E7B0,#D9B865 52%,#F3DE98);box-shadow:inset 0 0 0 1px rgba(120,90,20,.45),0 2px 6px rgba(0,0,0,.3)}
@@ -87,11 +87,56 @@ export function HolderCard({
   onChange: (field: HolderField, value: string) => void;
   helpers: HolderWaterHelpers;
 }) {
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const fieldRefs = React.useRef<Record<string, HTMLElement | null>>({});
+  const [focused, setFocused] = React.useState<HolderField | null>(null);
+  const water = useWater(panelRef, canvasRef, () => {
+    const panel = panelRef.current;
+    const el = focused ? fieldRefs.current[focused] : null;
+    if (!panel || !el) return null;
+    const pr = panel.getBoundingClientRect();
+    const b = el.getBoundingClientRect();
+    return {
+      x: 14 + b.left - pr.left + b.width / 2,
+      y: 14 + b.top - pr.top + b.height / 2,
+      w: b.width / 2,
+      h: b.height / 2,
+      r: 14,
+    };
+  }, "dark");
+
+  const previous = React.useRef<HolderField | null>(null);
+  React.useEffect(() => {
+    if (previous.current && previous.current !== focused) water.flow(90);
+    previous.current = focused;
+  }, [focused, water]);
+  React.useEffect(() => { water.loop() }, [values, water]);
+
   if (!fields.length) return null;
 
   return (
-    <div className="hcard" data-compact={helpers.width < 300} style={{ width: helpers.width }}>
+    <div
+      ref={panelRef}
+      className="hcard"
+      data-compact={helpers.width < 300}
+      data-gl={water.gl ? "on" : "off"}
+      style={{ width: helpers.width }}
+      onPointerMove={(event) => {
+        if (event.pointerType !== "mouse") return;
+        const pr = panelRef.current?.getBoundingClientRect();
+        if (pr) water.pointer(event.clientX - pr.left + 14, event.clientY - pr.top + 14, true);
+      }}
+      onPointerLeave={() => water.pointer(0, 0, false)}
+      onPointerDown={(event) => {
+        const pr = panelRef.current?.getBoundingClientRect();
+        if (pr) water.ripple(event.clientX - pr.left + 14, event.clientY - pr.top + 14, 0.6);
+      }}
+    >
       <style>{HOLDER_CSS}</style>
+      <span className="hcard-water" aria-hidden="true">
+        <canvas ref={canvasRef} />
+      </span>
       <div className="hcard-head">
         <span className="hcard-chip" aria-hidden="true" />
         <span className="hcard-heading">
@@ -108,14 +153,14 @@ export function HolderCard({
               key={field}
               className="hcard-field"
               data-wide={fields.length === 1}
-              ref={helpers.bind(`holder-${field}`)}
+              ref={(el) => { fieldRefs.current[field] = el }}
             >
               <span className="hcard-label">{config.label}</span>
               <input
                 className="hcard-input"
                 value={values[field]}
                 onChange={(event) => onChange(field, config.format(event.target.value))}
-                onFocus={() => helpers.focus(`holder-${field}`)}
+                onFocus={() => setFocused(field)}
                 placeholder={config.placeholder}
                 inputMode={config.inputMode}
                 maxLength={config.maxLength}

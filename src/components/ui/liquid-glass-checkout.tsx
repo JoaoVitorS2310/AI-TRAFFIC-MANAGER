@@ -536,7 +536,7 @@ void main(){
 }`
 
 type Box = { x: number; y: number; w: number; h: number; vx: number; vy: number; vw: number; vh: number }
-type Target = { x: number; y: number; w: number; h: number; r: number }
+export type Target = { x: number; y: number; w: number; h: number; r: number }
 type Sat = { x: number; y: number; vx: number; vy: number; r: number; k: number }
 type Rip = { x: number; y: number; age: number; amp: number }
 type GLC = { gl: WebGLRenderingContext; u: Record<string, WebGLUniformLocation | null> }
@@ -570,7 +570,7 @@ function initGL(canvas: HTMLCanvasElement): GLC | null {
 type Phase = "edit" | "processing" | "success" | "error"
 
 /* ---------- the drop that lives on a glass panel ---------- */
-function useWater(panelRef: React.RefObject<HTMLElement | null>, canvasRef: React.RefObject<HTMLCanvasElement | null>, getTarget: () => Target | null, tone: "light" | "dark") {
+export function useWater(panelRef: React.RefObject<HTMLElement | null>, canvasRef: React.RefObject<HTMLCanvasElement | null>, getTarget: () => Target | null, tone: "light" | "dark") {
   const st = React.useRef({
     a: mkBox(), b: mkBox(), lead: 0 as 0 | 1, lagUntil: 0, sats: [] as Sat[], rips: [] as Rip[],
     mouse: { x: 0, y: 0, s: 0, on: false }, blue: 0, blueT: 0, moving: false, split: false, ready: false,
