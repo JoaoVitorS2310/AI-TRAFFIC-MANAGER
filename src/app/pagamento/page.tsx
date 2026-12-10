@@ -24,7 +24,9 @@ export default async function PaymentPage({
     ? Boolean(env.PAGARME_SECRET_KEY && env.PAGARME_PUBLIC_KEY)
     : env.PAYMENT_PROVIDER === "mercadopago"
       ? Boolean(env.MP_ACCESS_TOKEN && env.MP_PUBLIC_KEY)
-      : Boolean(env.STRIPE_SECRET_KEY);
+      : env.PAYMENT_PROVIDER === "asaas"
+        ? Boolean(env.ASAAS_API_KEY)
+        : Boolean(env.STRIPE_SECRET_KEY);
   const paid = query.checkout === "success";
 
   return (

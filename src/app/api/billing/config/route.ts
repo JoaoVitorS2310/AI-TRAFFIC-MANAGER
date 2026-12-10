@@ -10,7 +10,9 @@ export async function GET() {
     ? Boolean(env.PAGARME_SECRET_KEY && env.PAGARME_PUBLIC_KEY)
     : provider === "mercadopago"
       ? Boolean(env.MP_ACCESS_TOKEN && env.MP_PUBLIC_KEY)
-      : Boolean(env.STRIPE_SECRET_KEY);
+      : provider === "asaas"
+        ? Boolean(env.ASAAS_API_KEY)
+        : Boolean(env.STRIPE_SECRET_KEY);
   return NextResponse.json({
     configured,
     provider,

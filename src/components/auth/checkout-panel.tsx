@@ -33,7 +33,7 @@ export function CheckoutPanel({
   configured: boolean;
   merchant: string;
   publishableKey: string;
-  provider?: "stripe" | "pagarme" | "mercadopago";
+  provider?: "stripe" | "pagarme" | "mercadopago" | "asaas";
   pagarmePublicKey?: string;
   mpPublicKey?: string;
   initialCycle?: "monthly" | "annual";
@@ -41,6 +41,9 @@ export function CheckoutPanel({
   const router = useRouter();
   const [cycle, setCycle] = useState<"monthly" | "annual">(initialCycle);
   const [cpf, setCpf] = useState("");
+  const [cep, setCep] = useState("");
+  const [addressNumber, setAddressNumber] = useState("");
+  const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const money = (cents: number) =>
@@ -78,7 +81,34 @@ export function CheckoutPanel({
 
     let payload: { error?: string; ok?: boolean };
 
-    if (provider === "mercadopago") {
+    if (provider === "asaas") {
+      const digits = (value: string) => value.replace(/\D/g, "");
+      if (digits(cpf).length !== 11) throw new Error("Informe o CPF do titular.");
+      if (digits(cep).length !== 8) throw new Error("Informe um CEP válido.");
+      if (!addressNumber.trim()) throw new Error("Informe o número do endereço.");
+      if (digits(phone).length < 10) throw new Error("Informe um telefone com DDD.");
+
+      const response = await fetch("/api/billing/asaas/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          planCode,
+          cycle,
+          number: details.number,
+          holderName: details.name,
+          expiryMonth: String(month).padStart(2, "0"),
+          expiryYear: String(year),
+          cvc: details.cvc,
+          holder: {
+            cpfCnpj: digits(cpf),
+            postalCode: digits(cep),
+            addressNumber: addressNumber.trim(),
+            phone: digits(phone),
+          },
+        }),
+      });
+      payload = await response.json();
+    } else if (provider === "mercadopago") {
       if (!mpPublicKey) throw new Error("MP_PUBLIC_KEY não configurada.");
       if (cpf.replace(/\D/g, "").length !== 11) throw new Error("Informe um CPF válido para o cartão.");
       const mp = await loadMercadoPago(mpPublicKey);
@@ -210,18 +240,29 @@ export function CheckoutPanel({
       <Card className="atm-surface overflow-hidden">
         <CardContent className="p-4 sm:p-6">
           <div className="flex flex-col items-center gap-4">
-            {provider === "mercadopago" && (
-              <label className="flex w-full max-w-md flex-col gap-1.5 text-sm">
-                CPF do titular do cartão
-                <input
-                  value={cpf}
-                  onChange={(event) => setCpf(event.target.value)}
-                  placeholder="000.000.000-00"
-                  inputMode="numeric"
-                  maxLength={14}
-                  className="h-12 rounded-xl border border-border bg-muted px-4 text-foreground outline-none focus:border-primary"
-                />
-              </label>
+            {(provider === "mercadopago" || provider === "asaas") && (
+              <div className="grid w-full max-w-md gap-3 sm:grid-cols-2">
+                <label className="flex flex-col gap-1.5 text-sm">
+                  CPF do titular
+                  <input value={cpf} onChange={(event) => setCpf(event.target.value)} placeholder="000.000.000-00" inputMode="numeric" maxLength={14} className="h-12 rounded-xl border border-border bg-muted px-4 text-foreground outline-none focus:border-primary" />
+                </label>
+                {provider === "asaas" && (
+                  <>
+                    <label className="flex flex-col gap-1.5 text-sm">
+                      CEP
+                      <input value={cep} onChange={(event) => setCep(event.target.value)} placeholder="00000-000" inputMode="numeric" maxLength={9} className="h-12 rounded-xl border border-border bg-muted px-4 text-foreground outline-none focus:border-primary" />
+                    </label>
+                    <label className="flex flex-col gap-1.5 text-sm">
+                      Número do endereço
+                      <input value={addressNumber} onChange={(event) => setAddressNumber(event.target.value)} placeholder="123" maxLength={20} className="h-12 rounded-xl border border-border bg-muted px-4 text-foreground outline-none focus:border-primary" />
+                    </label>
+                    <label className="flex flex-col gap-1.5 text-sm">
+                      Telefone com DDD
+                      <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="(62) 99999-0000" inputMode="tel" maxLength={16} className="h-12 rounded-xl border border-border bg-muted px-4 text-foreground outline-none focus:border-primary" />
+                    </label>
+                  </>
+                )}
+              </div>
             )}
             <LiquidCheckout
               amount={(cycle === "annual" ? annualPriceCents : priceCents) / 100}
@@ -232,7 +273,7 @@ export function CheckoutPanel({
               layout="form"
               onPay={configured ? gatewayPay : demoPay}
               note={configured
-                ? `Cartão tokenizado pelo ${provider === "pagarme" ? "Pagar.me" : provider === "mercadopago" ? "Mercado Pago" : "Stripe"} · ${cycle === "annual" ? "cobrança anual única" : "cobrança mensal"}`
+                ? `Cartão tokenizado pelo ${provider === "pagarme" ? "Pagar.me" : provider === "mercadopago" ? "Mercado Pago" : provider === "asaas" ? "Asaas" : "Stripe"} · ${cycle === "annual" ? "cobrança anual única" : "cobrança mensal"}`
                 : "Checkout visual · nenhuma cobrança é feita"}
               resetAfter={0}
             />

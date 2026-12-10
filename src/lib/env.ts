@@ -16,7 +16,9 @@ const serverEnvSchema = z.object({
   TOKEN_ENCRYPTION_KEY: z.string().default(""),
   // Stripe: cobrança real das assinaturas mensais.
   /** Provedor ativo: stripe ou pagarme. */
-  PAYMENT_PROVIDER: z.enum(["stripe", "pagarme", "mercadopago"]).default("stripe"),
+  PAYMENT_PROVIDER: z.enum(["stripe", "pagarme", "mercadopago", "asaas"]).default("stripe"),
+  ASAAS_API_KEY: z.string().default(""),
+  ASAAS_WEBHOOK_TOKEN: z.string().default(""),
   MP_ACCESS_TOKEN: z.string().default(""),
   MP_PUBLIC_KEY: z.string().default(""),
   PAGARME_SECRET_KEY: z.string().default(""),

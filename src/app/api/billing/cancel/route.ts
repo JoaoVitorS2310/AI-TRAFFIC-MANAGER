@@ -24,6 +24,14 @@ export async function POST(request: Request) {
 
   const current = await prisma.subscription.findUnique({ where: { organizationId: tenant.organizationId } });
   const env = getServerEnv();
+  if (env.PAYMENT_PROVIDER === "asaas" && current?.externalSubscriptionId) {
+    try {
+      const { asaas, asaasConfigured } = await import("@/server/billing/asaas");
+      if (asaasConfigured()) await asaas.cancelSubscription(current.externalSubscriptionId);
+    } catch (cause) {
+      return NextResponse.json({ error: cause instanceof Error ? cause.message : "Não foi possível cancelar no gateway." }, { status: 400 });
+    }
+  }
   if (env.PAYMENT_PROVIDER === "mercadopago" && current?.externalSubscriptionId) {
     try {
       const { mercadopago, mpConfigured } = await import("@/server/billing/mercadopago");
