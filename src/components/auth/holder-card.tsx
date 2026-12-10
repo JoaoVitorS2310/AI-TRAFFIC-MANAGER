@@ -47,9 +47,9 @@ export function HolderCard({ values, width }: { values: HolderValues; width: num
   return (
     <div aria-label="Dados do titular">
       <WaterCard
-        theme="deep"
+        theme="sky"
         number={formatCpf(values.cpf) || "000.000.000-00"}
-        name="Dados do titular"
+        name={formatPhone(values.phone) || "(00) 00000-0000"}
         expiry={formatCep(values.cep) || "00000-000"}
         cvc={values.addressNumber || "000"}
         brand="TITULAR"
@@ -58,6 +58,7 @@ export function HolderCard({ values, width }: { values: HolderValues; width: num
         interactive
         live
         width={width}
+        labels={{ holder: "Telefone", expires: "CEP", fine: "Dados usados para tokenizar o cartão" }}
       />
     </div>
   );

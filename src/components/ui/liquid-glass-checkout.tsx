@@ -116,6 +116,8 @@ export type WaterCardProps = {
   /** live = animate; false = draw a still frame (for cards sitting in a stack) */
   live?: boolean
   width?: number
+  /** Rótulos do cartão; permite adaptar o mesmo cartão a outros dados. */
+  labels?: { holder?: string; expires?: string; fine?: string }
   className?: string
   style?: React.CSSProperties
 }
@@ -143,7 +145,7 @@ const Cloud = () => (
 )
 
 export const WaterCard = React.forwardRef<WaterCardHandle, WaterCardProps>(function WaterCard(
-  { theme, number, name, expiry, cvc, brand, flipped = false, level = 0.42, bubbles = false, success = false, interactive = true, live = true, width = 360, className, style },
+  { theme, number, name, expiry, cvc, brand, flipped = false, level = 0.42, bubbles = false, success = false, interactive = true, live = true, width = 360, labels, className, style },
   ref,
 ) {
   const T = CARD_THEMES[theme]
@@ -341,8 +343,8 @@ export const WaterCard = React.forwardRef<WaterCardHandle, WaterCardProps>(funct
             <span className="nc-chip"><Chip /></span>
             <div className="nc-num">{number}</div>
             <div className="nc-bottom">
-              <div className="nc-field"><span className="nc-lbl">Titular</span><span className="nc-val nc-name">{name}</span></div>
-              <div className="nc-field"><span className="nc-lbl">Validade</span><span className="nc-val">{expiry}</span></div>
+              <div className="nc-field"><span className="nc-lbl">{labels?.holder ?? "Titular"}</span><span className="nc-val nc-name">{name}</span></div>
+              <div className="nc-field"><span className="nc-lbl">{labels?.expires ?? "Validade"}</span><span className="nc-val">{expiry}</span></div>
               <span className="nc-brand">{brand}</span>
             </div>
           </div>
@@ -350,7 +352,7 @@ export const WaterCard = React.forwardRef<WaterCardHandle, WaterCardProps>(funct
         <div className="nc-face nc-back" aria-hidden="true">
           <div className="nc-stripe" />
           <div className="nc-sigrow"><div className="nc-sig" /><div className="nc-cvc">{cvc}</div></div>
-          <p className="nc-fine">Cartão de demonstração · não é um cartão real</p>
+          <p className="nc-fine">{labels?.fine ?? "Cartão de demonstração · não é um cartão real"}</p>
         </div>
       </div>
     </div>
@@ -781,9 +783,9 @@ const LC_CSS = `
 .nimbus-pay[data-tone="dark"]{--p-fg:#F1F7FF;--p-soft:rgba(241,247,255,.66);--p-faint:rgba(241,247,255,.45);--p-line:rgba(241,247,255,.12);--p-tint:rgba(10,18,40,.3);--p-rim:rgba(255,255,255,.3)}
 .nimbus-pay *{box-sizing:border-box}
 .lc-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px}
-.nimbus-pay[data-pair="true"]{gap:28px}
-.nimbus-pay[data-pair="true"] .lc-stage{flex-direction:column;align-items:center;gap:18px;position:relative;top:-8px}
-.nimbus-pay[data-pair="true"] .lc-panel{width:360px}
+.nimbus-pay[data-pair="true"]{gap:24px}
+.nimbus-pay[data-pair="true"] .lc-stage{flex-direction:column;align-items:center;gap:14px;position:relative;top:-14px}
+.nimbus-pay[data-pair="true"] .lc-panel{width:350px}
 .lc-extra{margin:-6px 0 16px;padding-top:15px;border-top:1px solid var(--p-line)}
 .lc-panel{position:relative;isolation:isolate;width:380px;max-width:100%;padding:26px 24px 22px;border-radius:28px}
 .lc-glass{position:absolute;inset:0;border-radius:inherit;z-index:-2;background:var(--p-tint);
@@ -926,7 +928,7 @@ export function LiquidCheckout({
   const water = useWater(panelRef, canvasRef, getTarget, tone)
 
   const paired = Boolean(beforeCard)
-  const cardWidth = Math.min(360, Math.max(280, width - 400))
+  const cardWidth = Math.min(370, Math.max(280, width - 380))
   const beforeCardNode = typeof beforeCard === "function"
     ? beforeCard({
         bind: (key) => (el) => { extraBoxes.current[key] = el },
