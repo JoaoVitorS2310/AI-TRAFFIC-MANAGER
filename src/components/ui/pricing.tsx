@@ -62,7 +62,7 @@ export function Pricing({
           x: x / window.innerWidth,
           y: y / window.innerHeight,
         },
-        colors: ["#0f5bb3", "#5aa9e6", "#cfe6fb", "#9dc8ef"],
+        colors: ["#0e7c86", "#35b8c9", "#ffb35c", "#8fd9df"],
         ticks: 200,
         gravity: 1.2,
         decay: 0.94,
@@ -74,7 +74,7 @@ export function Pricing({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-14">
-      <style>{`.ttl-price-only button[role="switch"],.ttl-price-slot button[role="switch"]{background:#c9d6e4 !important}.ttl-price-only button[role="switch"][data-state="checked"],.ttl-price-slot button[role="switch"][data-state="checked"]{background:#0f5bb3 !important}.ttl-price-only button[role="switch"] span,.ttl-price-slot button[role="switch"] span{background:#fff !important}`}</style>
+      <style>{`.ttl-price-only button[role="switch"],.ttl-price-slot button[role="switch"]{background:#c9d6e4 !important}.ttl-price-only button[role="switch"][data-state="checked"],.ttl-price-slot button[role="switch"][data-state="checked"]{background:#0e7c86 !important}.ttl-price-only button[role="switch"] span,.ttl-price-slot button[role="switch"] span{background:#fff !important}`}</style>
       <div className="mb-12 space-y-4 text-center">
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
           {title}
@@ -111,12 +111,14 @@ export function Pricing({
             viewport={{ once: true }}
             transition={{ duration: 0.6, ease: "easeOut", delay: index * 0.08 }}
             className={cn(
-              "relative flex min-w-0 flex-col rounded-2xl border bg-card p-5 text-center shadow-sm",
-              plan.isPopular ? "border-2 border-primary" : "border-border",
+              "relative flex min-w-0 flex-col rounded-3xl border bg-card p-6 text-center shadow-[var(--atm-shadow-md)] transition-[border-color,box-shadow,transform] duration-300",
+              plan.isPopular
+                ? "border-primary/60 ring-1 ring-primary/20 shadow-[var(--atm-shadow-lg)] lg:-translate-y-1"
+                : "border-border",
             )}
           >
             {plan.isPopular && (
-              <div className="absolute right-0 top-0 flex items-center rounded-bl-xl rounded-tr-xl bg-primary py-0.5 px-2">
+              <div className="atm-brand-gradient absolute right-0 top-0 flex items-center rounded-bl-2xl rounded-tr-3xl px-3 py-1">
                 <Star className="h-4 w-4 fill-current text-primary-foreground" />
                 <span className="ml-1 font-sans font-semibold text-primary-foreground">
                   Mais escolhido
@@ -144,7 +146,7 @@ export function Pricing({
                 </div>
               ) : null}
               <div className="mt-6 flex items-center justify-center gap-x-2">
-                <span className="text-[2rem] font-bold tracking-tight text-foreground sm:text-4xl">
+                <span className="atm-numeric text-[2rem] font-bold tracking-tight text-foreground sm:text-4xl">
                   <NumberFlow
                     value={Number(isMonthly ? plan.price : Number(plan.yearlyPrice) / 12)}
                     locales="pt-BR"

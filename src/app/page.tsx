@@ -13,24 +13,24 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** Mesma estrutura de tokens da referência, em azul escuro / azul claro. */
-const BLUE_PALETTE: TtlPaletteInput = {
-  page: "#f2f7fc",
+/** Paleta da landing alinhada à identidade do produto: teal, tinta naval e âmbar. */
+const BRAND_PALETTE: TtlPaletteInput = {
+  page: "#f3f7fa",
   paper: "#ffffff",
-  ink: "#0f2a4a",
-  muted: "#5b7186",
-  rule: "#d8e4f0",
-  deep: "#0b2447",
+  ink: "#0b1626",
+  muted: "#566b82",
+  rule: "#d9e3ed",
+  deep: "#07121f",
   deepInk: "#f1f7ff",
-  deepMuted: "#9db8d4",
-  gold: "#2f7fd1",
-  lilac: "#cfe6fb",
-  lilacInk: "#0f2a4a",
-  accent: "#0f5bb3",
+  deepMuted: "#93a6c6",
+  gold: "#0e7c86",
+  lilac: "#dff4f2",
+  lilacInk: "#0b3b3e",
+  accent: "#0e7c86",
   accentInk: "#ffffff",
-  good: "#1f8a63",
-  chart: ["#0f5bb3", "#5aa9e6", "#9dc8ef"],
-  glow: ["#cfe6fb", "#bcd9f5", "#dbeafe"],
+  good: "#0d7a4d",
+  chart: ["#0e7c86", "#35b8c9", "#8fd9df"],
+  glow: ["#b8ece8", "#ffe0b8", "#d8d9ff"],
 };
 
 export default async function HomePage() {
@@ -66,7 +66,7 @@ export default async function HomePage() {
   return (
     <TealTreasuryLanding
       brand="AI Traffic Manager"
-      palette={BLUE_PALETTE}
+      palette={BRAND_PALETTE}
       fund="Operação de tráfego pago"
       height="100svh"
       nav={{

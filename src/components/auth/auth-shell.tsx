@@ -26,7 +26,7 @@ export function AuthShell({
           <div aria-hidden className="auth-orbit absolute -bottom-32 -right-24 size-96 rounded-full border-[3rem] border-white/10" />
           <div className="auth-brand-in relative">
             <Link href="/" className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight" aria-label="AI Traffic Manager — início">
-              <span className="flex size-9 items-center justify-center rounded-lg bg-white/10">
+              <span className="atm-brand-gradient flex size-9 items-center justify-center rounded-lg text-primary-foreground shadow-[0_4px_12px_-6px_var(--brand-glow)]">
                 <BarChart3 className="size-5" aria-hidden />
               </span>
               AI Traffic Manager
@@ -68,7 +68,7 @@ export function AuthShell({
           <div className="auth-form-in mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
             <h1 className="auth-line-in text-3xl font-semibold tracking-tight">{title}</h1>
             <p className="auth-line-in mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
-            <div className="auth-card-in mt-8 rounded-lg border border-border bg-card p-6 shadow-sm">{children}</div>
+            <div className="auth-card-in mt-8 rounded-2xl border border-border/70 bg-card/85 p-6 shadow-[var(--atm-shadow-md)] backdrop-blur">{children}</div>
           </div>
         </section>
       </main>

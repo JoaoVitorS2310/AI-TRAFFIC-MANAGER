@@ -25,7 +25,7 @@ export function StatusPill({
 }) {
   return (
     <Badge variant="outline" className={cn(tones[tone], "border-transparent", className)}>
-      {dot && <span aria-hidden className="size-1.5 rounded-full bg-current" />}
+      {dot && <span aria-hidden className="atm-dot size-1.5 rounded-full bg-current" />}
       {label}
     </Badge>
   );

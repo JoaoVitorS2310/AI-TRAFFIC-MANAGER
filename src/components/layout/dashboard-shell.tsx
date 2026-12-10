@@ -52,7 +52,8 @@ function keepFocusInside(event: KeyboardEvent, container: HTMLElement | null) {
 
 function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary text-primary-foreground shadow-md">
+    <span className="atm-brand-gradient relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl text-primary-foreground shadow-[0_6px_16px_-8px_var(--brand-glow)]">
+      <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(255_255_255/0.18),transparent_55%)]" />
       <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />
       <BarChart3 aria-hidden className={cn("relative", compact ? "size-4" : "size-[18px]")} />
     </span>
@@ -297,7 +298,7 @@ export function DashboardShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header
           style={{ viewTransitionName: "app-header" }}
-          className="relative sticky top-0 z-[var(--z-sticky)] flex h-16 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6"
+          className="relative sticky top-0 z-[var(--z-sticky)] flex h-16 items-center gap-3 border-b border-border bg-background/70 px-4 backdrop-blur-xl sm:px-6"
         >
           <Button
             ref={menuTriggerRef}

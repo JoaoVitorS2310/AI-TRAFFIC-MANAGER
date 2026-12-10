@@ -29,7 +29,7 @@ export function Alert({
   return (
     <div
       role={role}
-      className={cn("atm-state-in flex items-start gap-3 rounded-md border p-4 text-sm", config.wrap, className)}
+      className={cn("atm-state-in flex items-start gap-3 rounded-xl border p-4 text-sm shadow-[var(--atm-shadow-sm)]", config.wrap, className)}
     >
       <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
       <div className="min-w-0 space-y-1">

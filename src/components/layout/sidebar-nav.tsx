@@ -76,17 +76,17 @@ export function SidebarNav({
                   aria-label={collapsed ? item.label : undefined}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-all duration-200",
+                    "group relative flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-medium transition-all duration-200",
                     collapsed && "justify-center px-0",
                     active
-                      ? "bg-primary-soft text-foreground shadow-sm"
-                      : "text-muted-foreground  ",
+                      ? "bg-sidebar-accent/80 text-foreground shadow-sm"
+                      : "text-muted-foreground hover:bg-sidebar-accent/40 hover:text-foreground",
                   )}
                 >
-                  {active && <span aria-hidden className="atm-rail absolute left-0 top-2 h-[calc(100%-1rem)] w-1 rounded-full bg-accent" />}
+                  {active && <span aria-hidden className="atm-rail atm-brand-gradient absolute left-0 top-2 h-[calc(100%-1rem)] w-1 rounded-full" />}
                   <span className={cn(
                     "flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-                    active ? "bg-primary text-primary-foreground" : "group-",
+                    active ? "atm-brand-gradient atm-glow-ring text-primary-foreground" : "group-hover:bg-sidebar-accent/60",
                   )}>
                     <item.icon aria-hidden className="size-4" />
                   </span>

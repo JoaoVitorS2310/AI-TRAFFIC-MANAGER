@@ -52,6 +52,10 @@ export async function proxy(request: NextRequest) {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
+  // O Next.js só aplica o nonce nos próprios scripts se ele estiver no header CSP
+  // da REQUISIÇÃO (docs: app/guides/content-security-policy.md). Só na resposta
+  // o navegador bloquearia os scripts inline do app em produção.
+  requestHeaders.set("Content-Security-Policy", csp);
 
   if (isPrivate(pathname)) {
     const session = await auth.api.getSession({ headers: request.headers });
