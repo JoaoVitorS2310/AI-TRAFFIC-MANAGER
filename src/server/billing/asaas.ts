@@ -11,7 +11,7 @@ export function asaasConfigured() {
   return env.PAYMENT_PROVIDER === "asaas" && Boolean(env.ASAAS_API_KEY);
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function rawRequest<T>(path: string, init: RequestInit = {}): Promise<{ response: Response; payload: T }> {
   const key = getServerEnv().ASAAS_API_KEY;
   if (!key) throw new Error("ASAAS_API_KEY não configurada");
   const response = await fetch(`${baseUrl()}${path}`, {
@@ -20,11 +20,16 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     cache: "no-store",
   });
   const payload = await response.json().catch(() => ({}));
+  return { response, payload: payload as T };
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const { response, payload } = await rawRequest<T>(path, init);
   if (!response.ok) {
     const errors = (payload as { errors?: Array<{ description?: string }> }).errors;
     throw new Error(errors?.map((item) => item.description).filter(Boolean).join("; ") ?? `Asaas HTTP ${response.status}`);
   }
-  return payload as T;
+  return payload;
 }
 
 export type AsaasSubscription = {
@@ -46,6 +51,16 @@ export type AsaasHolder = {
 };
 
 export const asaas = {
+  /** Retorna null quando o ID não existe no Asaas (ex.: ID legado do Stripe). */
+  async findCustomer(id: string) {
+    const { response, payload } = await rawRequest<{ id?: string }>(`/customers/${id}`);
+    return response.ok ? (payload.id ?? null) : null;
+  },
+  findCustomerByCpf(cpfCnpj: string) {
+    return request<{ data?: Array<{ id: string }> }>(
+      `/customers?cpfCnpj=${encodeURIComponent(cpfCnpj)}`,
+    ).then((payload) => payload.data?.[0]?.id ?? null);
+  },
   createCustomer(input: { name: string; email: string; cpfCnpj?: string }) {
     return request<{ id: string }>("/customers", {
       method: "POST",

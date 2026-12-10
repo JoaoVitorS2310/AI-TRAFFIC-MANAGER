@@ -65,6 +65,13 @@ export async function POST(request: Request) {
       select: { externalCustomerId: true },
     });
     let customerId = local?.externalCustomerId;
+    if (customerId && !(await asaas.findCustomer(customerId))) {
+      // ID legado de outro gateway (ex.: Stripe) não é válido no Asaas.
+      customerId = null;
+    }
+    if (!customerId) {
+      customerId = (await asaas.findCustomerByCpf(holder.cpfCnpj)) ?? null;
+    }
     if (!customerId) {
       const customer = await asaas.createCustomer({ name: holder.name, email: holder.email, cpfCnpj: holder.cpfCnpj });
       customerId = customer.id;

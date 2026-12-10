@@ -31,7 +31,7 @@ O Asaas aceita conta de **pessoa física (CPF)** e mantém o checkout líquido d
 2. Preencha os dados do titular com informações **fictícias**:
    - Nome: `Cliente Teste`
    - CPF válido de teste: `123.456.789-09`
-   - CEP: `74000-000`
+   - CEP: `01310-100` (o Asaas valida o CEP na base dos Correios; `74000-000` é recusado)
    - Número: `123`
    - Telefone: `(62) 99999-0000`
 3. Use um dos cartões de teste oficiais do Asaas (documentação: *Testando pagamento com cartão de crédito*):
