@@ -1,86 +1,148 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { PageHeader } from "@/components/ui/page-header";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { PublicShell, TransparencyNote } from "@/components/marketing/public-shell";
 
-type Post = {
-  id: string;
-  title: string;
+type Guide = {
   slug: string;
-  excerpt: string;
-  date: string;
+  title: string;
+  lead: string;
+  sections: Array<{ heading: string; body: string }>;
+  caveat: string;
 };
 
-export const metadata = {
-  title: "[slug] - AI Traffic Manager Blog",
-  description:
-    "Artigo do blog: {title} - insights sobre gestão de tráfego pago, Meta Ads, Google Ads e estratégias de marketing digital com IA.",
-  keywords: ["AI Traffic Manager", "blog", "tráfego pago", "Meta Ads", "Google Ads", "{title}"],
-  openGraph: {
-    title: "{title} - AI Traffic Manager Blog",
-    description:
-      "Artigo do blog: {title} - insights sobre gestão de tráfego pago, Meta Ads, Google Ads e estratégias de marketing digital com IA.",
-    url: "/blog/[slug]",
-    images: [
+/** Conteúdo derivado do playbook real em src/server/ai/prompt.ts. */
+const guides: Guide[] = [
+  {
+    slug: "cpl",
+    title: "CPL: o que o custo por lead diz",
+    lead: "CPL é investimento dividido pelo número de leads. É uma métrica de eficiência de captura, não de qualidade do lead.",
+    sections: [
       {
-        url: "/opengraph-image.png",
-        width: 1200,
-        height: 630,
-        alt: "{title} - AI Traffic Manager",
+        heading: "A fórmula",
+        body: "CPL = investimento ÷ leads. Se os dados disponíveis não trazem investimento ou leads, o CPL não pode ser calculado — e a plataforma diz isso em vez de estimar.",
+      },
+      {
+        heading: "Como interpretar",
+        body: "Um CPL alto pode vir de criativo desgastado, página com baixa conversão, público saturado ou tráfego de baixa intenção. Separar fato de hipótese é parte do diagnóstico.",
+      },
+      {
+        heading: "O que falta para concluir",
+        body: "Leads baratos não significam leads bons. Qualidade depende de dados posteriores à captura, como resposta no WhatsApp, qualificação e venda. Se esses dados não existem, a recomendação é coletá-los.",
       },
     ],
-    locale: "pt_BR",
-    siteName: "AI Traffic Manager",
+    caveat: "Nenhuma alteração de orçamento é executada automaticamente a partir de um CPL alto.",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "{title} - AI Traffic Manager Blog",
-    description:
-      "Artigo do blog: {title} - insights sobre gestão de tráfego pago, Meta Ads, Google Ads e estratégias de marketing digital com IA.",
+  {
+    slug: "ctr",
+    title: "CTR: cliques, impressões e fadiga",
+    lead: "CTR é cliques divididos por impressões. Mostra o quanto a combinação de criativo, copy e oferta despertou interesse.",
+    sections: [
+      {
+        heading: "A fórmula",
+        body: "CTR = cliques ÷ impressões. Sem impressões registradas, não há como calcular a taxa.",
+      },
+      {
+        heading: "Queda ao longo do tempo",
+        body: "Um CTR que diminui pode indicar fadiga do criativo. Para confirmar, é preciso acompanhar a evolução por dia e a frequência — se o painel não mostra esses dados, a conclusão permanece hipótese.",
+      },
+      {
+        heading: "Antes de mexer no orçamento",
+        body: "Compare anúncios pelo CTR e pelo CPL disponíveis. Testar variações do formato que funciona costuma ser mais informativo do que redistribuir investimento às cegas.",
+      },
+    ],
+    caveat: "A plataforma propõe testes de criativo, mas não pausa nem substitui anúncios sem aprovação.",
   },
-};
+  {
+    slug: "aprovacao-humana",
+    title: "Por que toda mudança pede aprovação",
+    lead: "O papel da IA é explicar e propor. A decisão sobre uma campanha pertence a uma pessoa autorizada da organização.",
+    sections: [
+      {
+        heading: "Fluxo de decisão",
+        body: "Cada proposta mostra o valor atual, o valor sugerido, o motivo e os limites do plano verificados. Quem aprova fica registrado no histórico de auditoria.",
+      },
+      {
+        heading: "Limites e reversão",
+        body: "Alterações de orçamento respeitam percentual e valor absoluto por plano. Quando a operação é tecnicamente suportada, o rollback guarda o estado anterior.",
+      },
+      {
+        heading: "Execução desligada por padrão",
+        body: "Mesmo com uma proposta aprovada, a escrita na Meta depende de configuração explícita, plano que permita a execução e escopo de gerenciamento concedido no OAuth.",
+      },
+    ],
+    caveat: "Sem essas condições, a proposta permanece como recomendação — nada é aplicado.",
+  },
+];
 
-export default function BlogPostPage({
+/** Só os três guias conhecidos são rotas válidas; qualquer outro slug é 404. */
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return guides.map((guide) => ({ slug: guide.slug }));
+}
+
+export async function generateMetadata({
   params,
-}: { params: { slug: string } }) {
-  // Mock data - in a real project this would come from a CMS or database
-  const post: Post = {
-    id: params.slug,
-    title: params.slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-    slug: params.slug,
-    excerpt:
-      "Confira este artigo detalhado sobre {title} com estratégias completas de tráfego pago e insights de IA.",
-    date: "24 de novembro de 2024",
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const guide = guides.find((item) => item.slug === slug);
+  // Streaming responde 200 quando notFound() acontece depois do primeiro chunk.
+  // Marcar noindex aqui garante que um slug inválido nunca seja indexado.
+  if (!guide) {
+    return {
+      title: "Guia não encontrado",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  return {
+    title: `${guide.title} — Guias AI Traffic Manager`,
+    description: guide.lead,
+    alternates: { canonical: `/blog/${guide.slug}` },
+    openGraph: {
+      title: guide.title,
+      description: guide.lead,
+      url: `/blog/${guide.slug}`,
+      locale: "pt_BR",
+      siteName: "AI Traffic Manager",
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: guide.title }],
+    },
   };
+}
+
+export default async function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const guide = guides.find((item) => item.slug === slug);
+  if (!guide) notFound();
 
   return (
-    <main className="min-h-screen bg-background">
-      <section className="atm-hero py-20 sm:py-32 lg:py-40 bg-gradient-to-b from-background via-mixed to-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <PageHeader
-            title={post.title}
-            description={`Artigo: ${post.title}`}
-          />
-          <div className="mt-6 text-sm text-muted-foreground">
-            <span>{post.date}</span>
-          </div>
-          <div className="mt-8 text-muted-foreground/70 line-clamp-5">
-            {post.excerpt}
-          </div>
-          <div className="mt-12">
-            <p>
-              <Link
-                href="/blog"
-                className="text-primary underline-offset-4 hover:text-primary/90 transition-colors"
-              >
-                Voltar ao blog
-              </Link>
-            </p>
-          </div>
-        </div>
-      </section>
-    </main>
+    <PublicShell eyebrow="Guia" title={guide.title} description={guide.lead}>
+      <article className="atm-surface-raised max-w-3xl rounded-2xl border border-border/80 p-6 shadow-[var(--atm-shadow-sm)] sm:p-8">
+        {guide.sections.map((section) => (
+          <section key={section.heading} className="mb-8 last:mb-0">
+            <h2 className="text-xl font-semibold tracking-tight">{section.heading}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{section.body}</p>
+          </section>
+        ))}
+        <TransparencyNote>{guide.caveat}</TransparencyNote>
+      </article>
+
+      <p className="mt-8">
+        <Link
+          href="/blog"
+          className="inline-flex items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
+        >
+          <ArrowLeft aria-hidden className="size-4" /> Voltar aos guias
+        </Link>
+      </p>
+    </PublicShell>
   );
 }

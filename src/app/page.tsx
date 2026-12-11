@@ -77,6 +77,9 @@ export default async function HomePage() {
         ],
         links: [
           { label: "Planos", href: "#pricing" },
+          { label: "Como funciona", href: "/home" },
+          { label: "Serviços", href: "/servicos" },
+          { label: "Sobre", href: "/sobre" },
           { label: "Perguntas", href: "#faq" },
         ],
         login: authenticated ? { label: "Painel", href: "/dashboard" } : { label: "Entrar", href: "/login" },
@@ -157,9 +160,24 @@ export default async function HomePage() {
       }}
       footer={{
         columns: [
-          { title: "Produto", links: [{ label: "Painel", href: "/dashboard" }, { label: "Insights", href: "/ai" }, { label: "Planos", href: "#pricing" }] },
-          { title: "Inteligência", links: [{ label: "Assistente", href: "/chat/assistente" }, { label: "Otimizações", href: "/optimizations" }, { label: "Relatórios", href: "/reports" }] },
-          { title: "Conta", links: [{ label: "Criar conta", href: "/cadastro" }, { label: "Entrar", href: "/login" }, { label: "Configurações", href: "/settings" }] },
+          { title: "Produto", links: [
+            { label: "Visão geral", href: "/home" },
+            { label: "Painel", href: "/dashboard" },
+            { label: "Insights", href: "/ai" },
+            { label: "Planos", href: "#pricing" },
+          ] },
+          { title: "Aprenda", links: [
+            { label: "Como funciona", href: "/home" },
+            { label: "Capacidades", href: "/servicos" },
+            { label: "Sobre o produto", href: "/sobre" },
+            { label: "Guias", href: "/blog" },
+          ] },
+          { title: "Conta", links: [
+            { label: "Criar conta", href: "/cadastro" },
+            { label: "Entrar", href: "/login" },
+            { label: "Ajuda", href: "/contato" },
+            { label: "Configurações", href: "/settings" },
+          ] },
           { title: "Perguntas", links: [{ label: "FAQ", href: "#faq" }, { label: "Planos", href: "#pricing" }] },
         ],
         legal: `Interface em português brasileiro · ${DEMO_LABEL.toLowerCase()} nos dados de exemplo · nenhum resultado é prometido.`,

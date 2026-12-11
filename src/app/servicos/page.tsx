@@ -1,156 +1,130 @@
-import Link from "next/link";
-import Image from "next/image";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { PageHeader } from "@/components/ui/page-header";
-import { StatusPill } from "@/components/ui/status-pill";
+import type { Metadata } from "next";
+import {
+  BarChart3,
+  Bot,
+  FileText,
+  MessagesSquare,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "lucide-react";
+import { PLANS } from "@/lib/plans/catalog";
+import {
+  FeatureCard,
+  InlineLink,
+  PublicShell,
+  SectionHeading,
+  TransparencyNote,
+} from "@/components/marketing/public-shell";
 
-const services = [
-  {
-    id: "meta-ads",
-    title: "Gestão de Meta Ads",
-    description:
-      "Otimização contínua de suas campanhas Meta Ads com diagnóstico semanal e sugestões de IA para melhorar seu ROI. Trabalhamos com criação de anúncios, segmentação e relatórios transparentes.",
-    tone: "success",
-    highlight: "ATIVO",
-  },
-  {
-    id: "google-ads",
-    title: "Google Ads",
-    description:
-      "Campanhas de busca e display com segmentação inteligente e ajustes em tempo real. Maximizamos seu orçamento com palavras-chave estratégicas e lances otimizados.",
-    tone: "success",
-    highlight: "ATIVO",
-  },
-  {
-    id: "seo-tecnico",
-    title: "SEO Técnico",
-    description:
-      "Otimização de estrutura, velocidade e conteúdo para ranqueamento orgânico sustentável. Auditoria completa e melhorias contínuas para melhorar seu ranqueamento no Google.",
-    tone: "neutral",
-    highlight: "EM ANÁLISE",
-  },
-  {
-    id: "consultoria",
-    title: "Consultoria Estratégica",
-    description:
-      "Planejamento estratégico personalizado para o seu negócio. Análise de mercado, definição de KPIs e roadmap de otimização com acompanhamento mensal.",
-    tone: "warning",
-    highlight: "NOVO",
-  },
-];
-
-export const metadata = {
-  title: "Serviços - AI Traffic Manager",
+export const metadata: Metadata = {
+  title: "Capacidades e planos — AI Traffic Manager",
   description:
-    "Confira todos os serviços de gestão de tráfego pago oferecidos pela AI Traffic Manager: Meta Ads, Google Ads, SEO técnico e consultoria estratégica com diagnóstico em 24 horas e aprovação humana.",
-  keywords: ["AI Traffic Manager", "serviços", "Meta Ads", "Google Ads", "SEO", "tráfego pago"],
+    "Meta Ads com insights de IA, otimizações com aprovação humana, relatórios e planos por capacidade. Preços em BRL definidos no servidor.",
+  alternates: { canonical: "/servicos" },
   openGraph: {
-    title: "Serviços - AI Traffic Manager",
-    description:
-      "Confira todos os serviços de gestão de tráfego pago oferecidos pela AI Traffic Manager: Meta Ads, Google Ads, SEO técnico e consultoria estratégica com diagnóstico em 24 horas e aprovação humana.",
+    title: "Capacidades e planos — AI Traffic Manager",
+    description: "Gestão de Meta Ads com IA que explica, propõe e espera a sua aprovação.",
     url: "/servicos",
-    images: [
-      {
-        url: "/opengraph-image.png",
-        width: 1200,
-        height: 630,
-        alt: "AI Traffic Manager - Serviços",
-      },
-    ],
     locale: "pt_BR",
     siteName: "AI Traffic Manager",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Serviços - AI Traffic Manager",
-    description:
-      "Confira todos os serviços de gestão de tráfego pago oferecidos pela AI Traffic Manager: Meta Ads, Google Ads, SEO técnico e consultoria estratégica com diagnóstico em 24 horas e aprovação humana.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI Traffic Manager" }],
   },
 };
 
 export default function ServicosPage() {
   return (
-    <main className="min-h-screen bg-background">
-      <section className="atm-hero py-20 sm:py-32 lg:py-40 bg-gradient-to-b from-background via-mixed to-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <PageHeader
-            title="Nossos Serviços"
-            description="Gestão de tráfego pago completa com inteligência artificial e aprovação humana"
-          />
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => (
-              <Card key={service.id} className="h-full">
-                <CardHeader>
-                  <CardTitle>{service.title}</CardTitle>
-                  <CardDescription>{service.description}</CardDescription>
-                </CardHeader>
-                <StatusPill label={service.highlight} tone={service.tone} />
-              </Card>
-            ))}
-          </div>
-        </div>
+    <PublicShell
+      eyebrow="Capacidades"
+      title="O que a plataforma faz"
+      description="Uma ferramenta para gestores de tráfego pago: conectar a conta, entender as métricas, receber diagnósticos com evidência e decidir com segurança."
+    >
+      <section aria-label="Capacidades" className="grid gap-4 md:grid-cols-3">
+        <FeatureCard
+          icon={BarChart3}
+          title="Meta Ads"
+          description="Sincronização de contas, campanhas, conjuntos, anúncios e métricas diárias e geográficas via OAuth oficial."
+        />
+        <FeatureCard
+          icon={Bot}
+          title="Insights com evidência"
+          description="Cada diagnóstico liga evidência, interpretação e recomendação, com rejeição de números inventados pelo modelo."
+          tone="success"
+        />
+        <FeatureCard
+          icon={SlidersHorizontal}
+          title="Otimizações aprovadas"
+          description="Propostas com limites por plano, decisão registrada e rollback quando tecnicamente suportado."
+          tone="warning"
+        />
+        <FeatureCard
+          icon={MessagesSquare}
+          title="Assistente"
+          description="Converse sobre os resultados e sobre o que o cliente relatou, sempre no contexto do diagnóstico."
+        />
+        <FeatureCard
+          icon={FileText}
+          title="Relatórios"
+          description="Resumos semanais e mensais com snapshot imutável, exportação em PDF e endpoint agendável protegido."
+        />
+        <FeatureCard
+          icon={ShieldCheck}
+          title="Acesso por organização"
+          description="Membros e permissões por organização, com isolamento de dados e registro de auditoria."
+        />
       </section>
 
-      <section className="py-24 sm:py-32 lg:py-40 bg-muted/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            <div>
-              <h3 className="text-xs uppercase tracking-widest text-muted-foreground mb-4">
-                Por que escolher nossos serviços
-              </h3>
-              <ul className="list-disc list-inside text-sm text-muted-foreground/70 space-y-2">
+      <section className="mt-20">
+        <SectionHeading
+          eyebrow="Planos"
+          title="Planos por capacidade"
+          description="Valores mensais em reais, definidos no servidor. O ciclo anual é cobrado em 12 parcelas com desconto."
+        />
+        <div className="grid gap-4 md:grid-cols-3">
+          {PLANS.map((plan) => (
+            <article
+              key={plan.code}
+              className="atm-surface-raised flex h-full flex-col rounded-2xl border border-border/80 p-6 shadow-[var(--atm-shadow-sm)]"
+            >
+              <h3 className="text-lg font-semibold tracking-tight">{plan.name}</h3>
+              <p className="atm-numeric mt-4 text-3xl font-semibold">
+                {plan.priceLabel.split("/")[0]}
+                <span className="ml-1 text-sm font-normal text-muted-foreground">/mês</span>
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">{plan.priceLabel}</p>
+              <p className="mt-4 flex-1 text-sm leading-relaxed text-muted-foreground">
+                {plan.description}
+              </p>
+              <ul className="mt-5 space-y-2 text-sm text-muted-foreground">
+                <li>{plan.limits.maxAdAccounts} conta(s) de anúncios</li>
+                <li>{plan.limits.maxUsers} usuário(s) na equipe</li>
                 <li>
-                  Diagnóstico IA em 24 horas para todas as campanhas
+                  {plan.limits.maxAiRequestsPerMonth === null
+                    ? "IA sem limite mensal"
+                    : `${plan.limits.maxAiRequestsPerMonth} usos de IA/mês`}
                 </li>
                 <li>
-                  Todas as mudanças passam por aprovação humana antes da implementação
-                </li>
-                <li>
-                  Relatórios mensais transparentes com métricas completas
-                </li>
-                <li>
-                  Otimização contínua baseada em dados de performance
+                  {plan.limits.maxReportsPerMonth === null
+                    ? "Relatórios sem limite"
+                    : `${plan.limits.maxReportsPerMonth} relatórios/mês`}
                 </li>
               </ul>
-            </div>
-
-            <div>
-              <h3 className="text-xs uppercase tracking-widest text-muted-foreground mb-4">
-                Investimento
-              </h3>
-              <p className="text-sm text-muted-foreground/70">
-                A partir de R$ 1.500/mês com plano mínimo de 3 meses
+              <p className="mt-6">
+                <InlineLink href={`/cadastro?plano=${plan.code}`}>Começar com {plan.name}</InlineLink>
               </p>
-              <StatusPill label="94%" tone="success" />
-              <span className="text-muted-foreground/70">
-                de nossos clientes mantêm plano ativo após 6 meses
-              </span>
-            </div>
-
-            <div>
-              <h3 className="text-xs uppercase tracking-widest text-muted-foreground mb-4">
-                Próximos Passos
-              </h3>
-              <ol className="list-decimal list-inside text-sm text-muted-foreground/70 space-y-2">
-                <li>
-                  Solicite uma análise gratuita do suas campanhas
-                </li>
-                <li>
-                  Receba um diagnóstico detalhado em até 24h
-                </li>
-                <li>
-                  Implemente as recomendações com nossa equipe
-                </li>
-                <li>
-                  Acompanhe os resultados em tempo real
-                </li>
-              </ol>
-            </div>
-          </div>
+            </article>
+          ))}
         </div>
       </section>
-    </main>
+
+      <TransparencyNote>
+        A cobrança real depende das credenciais do gateway de pagamento configuradas no servidor.
+        Sem essa configuração, a plataforma funciona em modo demonstração e a interface avisa que
+        não há cobrança. A execução automática de otimizações também exige liberação explícita.
+      </TransparencyNote>
+
+      <p className="mt-8">
+        <InlineLink href="/home">Voltar para a visão geral</InlineLink>
+      </p>
+    </PublicShell>
   );
 }
