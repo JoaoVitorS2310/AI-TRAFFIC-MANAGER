@@ -5,13 +5,19 @@ import { usePathname } from "next/navigation";
 import {
   Activity,
   BarChart3,
+  Bell,
   Bot,
   FileText,
+  Film,
   LayoutDashboard,
   MessageSquare,
+  Plus,
+  Search,
+  Send,
   Settings,
   SlidersHorizontal,
   Sparkles,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -30,9 +36,20 @@ export const navGroups: NavGroup[] = [
     ],
   },
   {
+    label: "Criação",
+    items: [
+      { href: "/campanha/nova", label: "Nova campanha", icon: Plus },
+      { href: "/campanha/publicar", label: "Publicar", icon: Send },
+      { href: "/campanha/editar-video", label: "Editar vídeo", icon: Film },
+      { href: "/campanha/pesquisa", label: "Pesquisa", icon: Search },
+      { href: "/campanha/creditos", label: "Créditos", icon: Wallet },
+    ],
+  },
+  {
     label: "Inteligência",
     items: [
       { href: "/ai", label: "Insights da IA", icon: Bot },
+      { href: "/ai/ajustes", label: "Ajustes com IA", icon: Sparkles },
       { href: "/chat/assistente", label: "Assistente de IA", icon: MessageSquare },
       { href: "/optimizations", label: "Otimizações", icon: SlidersHorizontal },
       { href: "/reports", label: "Relatórios", icon: FileText },
@@ -40,7 +57,10 @@ export const navGroups: NavGroup[] = [
   },
   {
     label: "Conta",
-    items: [{ href: "/settings", label: "Configurações", icon: Settings }],
+    items: [
+      { href: "/settings", label: "Configurações", icon: Settings },
+      { href: "/settings/notificacoes", label: "Notificações", icon: Bell },
+    ],
   },
 ];
 

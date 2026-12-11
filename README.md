@@ -6,7 +6,7 @@ validadas; itens que dependem de credenciais externas estão implementados em c�
 tokens semânticos claro/escuro, PageHeader, Cards, Badges, StatusPill, Alert, Skeletons, Tabs,
 EmptyState, sidebar agrupada com item ativo, drawer mobile, header sticky com busca (`/`),
 view transitions direcionais e motion respeitando `prefers-reduced-motion`.
-Consulte [`docs/ROADMAP.md`](docs/ROADMAP.md), [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md), [`docs/DEPLOY.md`](docs/DEPLOY.md) e [`docs/SECURITY.md`](docs/SECURITY.md).
+Consulte [`docs/ROADMAP.md`](docs/ROADMAP.md), [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md), [`docs/FLUXO-COMPLETO.md`](docs/FLUXO-COMPLETO.md), [`docs/DEPLOY.md`](docs/DEPLOY.md) e [`docs/SECURITY.md`](docs/SECURITY.md).
 
 ## O que está implementado
 

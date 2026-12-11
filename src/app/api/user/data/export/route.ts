@@ -21,7 +21,7 @@ export async function GET(request: Request) {
   }
 
   const organizationId = tenant.organizationId;
-  const [organization, user, conversations, messages, feedbacks, insights, proposals, reports, auditLogs, assets] =
+  const [organization, user, conversations, messages, feedbacks, insights, proposals, reports, auditLogs, assets, campaignPlans, creativeEdits, creditTransactions, whatsapp] =
     await Promise.all([
       prisma.organization.findUnique({
         where: { id: organizationId },
@@ -136,6 +136,47 @@ export async function GET(request: Request) {
           createdAt: true,
         },
       }),
+      prisma.campaignPlan.findMany({
+        where: { organizationId },
+        select: {
+          id: true,
+          answersJson: true,
+          previewJson: true,
+          status: true,
+          dailyBudgetCents: true,
+          createdAt: true,
+          approvedAt: true,
+          publishedAt: true,
+          activatedAt: true,
+        },
+      }),
+      prisma.creativeEditPlan.findMany({
+        where: { organizationId },
+        select: {
+          id: true,
+          assetId: true,
+          planJson: true,
+          status: true,
+          createdAt: true,
+        },
+      }),
+      prisma.creditTransaction.findMany({
+        where: { organizationId },
+        select: {
+          id: true,
+          amountCents: true,
+          status: true,
+          createdAt: true,
+        },
+      }),
+      prisma.whatsAppOptIn.findUnique({
+        where: { organizationId },
+        select: {
+          // Nunca exportar o hash de verificação.
+          status: true,
+          createdAt: true,
+        },
+      }),
     ]);
 
   if (!organization) return NextResponse.json({ error: "Organização não encontrada" }, { status: 404 });
@@ -163,6 +204,12 @@ export async function GET(request: Request) {
     reports,
     auditLogs,
     assets,
+    campaignPlans,
+    creativeEdits,
+    creditTransactions,
+    whatsapp: whatsapp
+      ? { status: whatsapp.status, createdAt: whatsapp.createdAt, phone: "mascarado" }
+      : null,
   };
 
   return new NextResponse(JSON.stringify(payload, null, 2), {

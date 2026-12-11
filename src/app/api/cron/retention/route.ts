@@ -14,6 +14,7 @@ export type RetentionSummary = {
   chatMessagesDeleted: number;
   conversationsDeleted: number;
   auditLogsDeleted: number;
+  expiredWhatsappOptInsDeleted: number;
   errors: Array<{ organizationId: string; error: string }>;
 };
 
@@ -34,6 +35,7 @@ export async function runRetention(now = new Date()): Promise<RetentionSummary> 
     chatMessagesDeleted: 0,
     conversationsDeleted: 0,
     auditLogsDeleted: 0,
+    expiredWhatsappOptInsDeleted: 0,
     errors: [],
   };
 
@@ -75,6 +77,14 @@ export async function runRetention(now = new Date()): Promise<RetentionSummary> 
   const auditCutoff = new Date(now.getTime() - AUDIT_RETENTION_DAYS * DAY_MS);
   const audit = await prisma.auditLog.deleteMany({ where: { createdAt: { lt: auditCutoff } } });
   summary.auditLogsDeleted = audit.count;
+
+  const whatsapp = await prisma.whatsAppOptIn.deleteMany({
+    where: {
+      createdAt: { lt: auditCutoff },
+      status: { not: "VERIFIED" },
+    },
+  });
+  summary.expiredWhatsappOptInsDeleted = whatsapp.count;
   return summary;
 }
 

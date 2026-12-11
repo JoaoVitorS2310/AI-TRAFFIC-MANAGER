@@ -31,7 +31,9 @@ export async function POST(request: Request) {
   }
 
   const rawBody = await request.text();
-  if (!verifyWebhookSignature(rawBody, request.headers.get("x-hub-signature"), config.appSecret)) {
+  const signature =
+    request.headers.get("x-hub-signature-256") ?? request.headers.get("x-hub-signature");
+  if (!verifyWebhookSignature(rawBody, signature, config.appSecret)) {
     return NextResponse.json({ error: "Assinatura inválida" }, { status: 401 });
   }
 

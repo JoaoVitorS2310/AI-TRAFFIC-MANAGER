@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { apiError } from "@/server/api-errors";
+import { rejectForeignOrigin } from "@/server/api/guards";
 import { getTenantFromRequest, requirePermission } from "@/server/auth/tenant";
 import { prisma } from "@/server/db/prisma";
 import { checkRateLimit } from "@/server/lib/rate-limit";
@@ -48,6 +49,9 @@ export function allowedVideoKind(input: { name: string; type: string; buffer: Bu
 }
 
 export async function POST(request: Request) {
+  const foreign = rejectForeignOrigin(request);
+  if (foreign) return foreign;
+
   const tenant = await getTenantFromRequest(request);
   if (!tenant) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
 

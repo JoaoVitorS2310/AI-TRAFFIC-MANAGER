@@ -10,11 +10,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 type Plan = {
   objective: string;
-  audience: string;
+  niche?: string;
+  audience?: string;
   city: string;
   link: string;
   budget: string;
-  placement: string;
+  placement?: string;
+  placements?: string;
   needed: string[];
   video: string;
   destination: string;
@@ -82,9 +84,9 @@ export function CampaignReview() {
         </p>
         <dl className="mt-6">
           <Row label="Objetivo" value={plan.objective} />
-          <Row label="Público" value={plan.audience} />
+          <Row label="Público" value={plan.niche ?? plan.audience ?? "Não informado"} />
           <Row label="Cidade ou região" value={plan.city} />
-          <Row label="Onde aparece" value={plan.placement} />
+          <Row label="Onde aparece" value={plan.placements ?? plan.placement ?? "Não informado"} />
           <Row label="Destino do anúncio" value={plan.destination} />
           <Row label="Orçamento por mês" value={plan.budget} />
           <Row label="Orçamento por dia" value={`${dailyBudget(plan.budget)} (mensal ÷ 30)`} />
@@ -100,6 +102,9 @@ export function CampaignReview() {
           </Button>
           <Button asChild variant="outline">
             <Link href="/campanha/criativo"><Film aria-hidden /> Ver roteiro do criativo</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/campanha/publicar"><ShieldCheck aria-hidden /> Revisar e publicar</Link>
           </Button>
           <Button asChild>
             <Link href="/settings"><ShieldCheck aria-hidden /> Conectar a Meta para publicar</Link>

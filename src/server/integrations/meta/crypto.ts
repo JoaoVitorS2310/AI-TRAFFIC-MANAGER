@@ -73,10 +73,21 @@ export function readSignedPayload<T>(signed: string | undefined): T | null {
   }
 }
 
-/** Meta assina webhooks com HMA SHA-1 (X-Hub-Signature). */
+/** Meta assina webhooks com HMAC. Preferimos SHA-256; SHA-1 fica só como fallback. */
 export function verifyWebhookSignature(rawBody: string, signatureHeader: string | null, secret: string) {
+  return verifyWebhookSignatureWith(rawBody, signatureHeader, secret, "sha256")
+    || verifyWebhookSignatureWith(rawBody, signatureHeader, secret, "sha1");
+}
+
+export function verifyWebhookSignatureWith(
+  rawBody: string,
+  signatureHeader: string | null,
+  secret: string,
+  algorithm: "sha1" | "sha256",
+) {
   if (!signatureHeader) return false;
-  const expected = `sha1=${createHmac("sha1", secret).update(rawBody).digest("hex")}`;
+  const digest = createHmac(algorithm, secret).update(rawBody).digest("hex");
+  const expected = `${algorithm}=${digest}`;
   const a = Buffer.from(signatureHeader);
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);

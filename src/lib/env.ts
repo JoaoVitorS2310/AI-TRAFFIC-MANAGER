@@ -14,6 +14,11 @@ const serverEnvSchema = z.object({
   META_OAUTH_REDIRECT_URI: z.string().default(""),
   META_WEBHOOK_VERIFY_TOKEN: z.string().default(""),
   TOKEN_ENCRYPTION_KEY: z.string().default(""),
+  // WhatsApp Cloud: envio de código de verificação (somente após opt-in explícito).
+  WHATSAPP_CLOUD_ACCESS_TOKEN: z.string().default(""),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().default(""),
+  /** Nome do template aprovado pela Meta que contém o código de verificação. */
+  WHATSAPP_VERIFY_TEMPLATE_NAME: z.string().default(""),
   // Stripe: cobrança real das assinaturas mensais.
   /** Provedor ativo: stripe ou pagarme. */
   PAYMENT_PROVIDER: z.enum(["stripe", "pagarme", "mercadopago", "asaas"]).default("stripe"),

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { GraduationCap, Gauge } from "lucide-react";
+import { Bell, GraduationCap, Gauge } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -84,9 +85,18 @@ export function ExperiencePanel({ current }: { current: Mode }) {
       <p className="text-xs text-muted-foreground">
         {saving ? "Salvando..." : "A escolha vale para esta organização e pode ser mudada quando quiser."}
       </p>
-      <Button asChild variant="link" size="sm" className="self-start px-0">
-        <a href="/campanha/nova">Criar minha primeira campanha com a IA</a>
-      </Button>
+      <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+        <Button asChild variant="outline" size="sm">
+          <Link href="/settings/notificacoes" transitionTypes={["nav-forward"]}>
+            <Bell aria-hidden /> Ajustar notificações no WhatsApp
+          </Link>
+        </Button>
+        <Button asChild variant="link" size="sm" className="px-0">
+          <Link href="/campanha/nova" transitionTypes={["nav-forward"]}>
+            Criar minha primeira campanha com a IA
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }

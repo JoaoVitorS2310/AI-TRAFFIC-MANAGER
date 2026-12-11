@@ -212,16 +212,19 @@ export function CampaignWizard() {
   }
   needed.push("Sua conferência final antes de qualquer publicação.");
 
-  function savePlan() {
-    const plan = {
+  async function savePlan() {
+    const answersPayload = {
       objective: objectiveLabel,
-      audience: nicheLabel,
+      niche: nicheLabel,
       city: cityLabel,
       link: linkLabel,
       budget: budgetLabel,
-      placement: placementLabel,
-      needed,
       video: answers.video === "tenho" ? "Vídeo próprio" : "Roteiro guiado pela IA",
+      placements: placementLabel,
+      needed,
+    };
+    const localPlan = {
+      ...answersPayload,
       destination:
         answers.objective === "whatsapp" && answers.link.trim()
           ? `wa.me com mensagem pré-preenchida (${answers.link.trim()})`
@@ -229,9 +232,22 @@ export function CampaignWizard() {
       savedAt: new Date().toISOString(),
     };
     try {
-      sessionStorage.setItem("sharkflow.campaign.plan", JSON.stringify(plan));
+      sessionStorage.setItem("sharkflow.campaign.plan", JSON.stringify(localPlan));
     } catch {
       // Armazenamento bloqueado: a revisão avisa que o plano não foi guardado.
+    }
+    try {
+      const response = await fetch("/api/campaign-plans", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answers: answersPayload }),
+      });
+      if (response.ok) {
+        const payload = (await response.json()) as { plan?: { id?: string } };
+        if (payload.plan?.id) sessionStorage.setItem("sharkflow.campaign.planId", payload.plan.id);
+      }
+    } catch {
+      // O plano local continua disponível; a tela de publicação avisa se não houver plano salvo.
     }
     router.push("/campanha/revisar");
   }
@@ -582,7 +598,7 @@ export function CampaignWizard() {
               <ArrowLeft aria-hidden />
               Voltar
             </Button>
-            <Button type="button" onClick={savePlan}>
+            <Button type="button" onClick={() => void savePlan()}>
               Montar campanha
               <ArrowRight aria-hidden />
             </Button>

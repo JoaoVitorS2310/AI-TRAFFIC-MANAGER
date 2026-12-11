@@ -12,6 +12,7 @@ export const PERMISSIONS = {
   CREATIVE_READ: ["owner", "admin", "member", "viewer"],
   AI_READ: ["owner", "admin", "member", "viewer"],
   CHAT_WRITE: ["owner", "admin", "member"],
+  WHATSAPP_MANAGE: ["owner", "admin"],
   PROPOSAL_APPROVE: ["owner", "admin"],
   REPORT_READ: ["owner", "admin", "member", "viewer"],
 } as const satisfies Record<string, readonly Role[]>;

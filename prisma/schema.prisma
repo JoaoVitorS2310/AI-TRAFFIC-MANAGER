@@ -23,15 +23,17 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  sessions         Session[]
-  accounts         Account[]
-  memberships      Member[]
-  invitations      Invitation[]           @relation("Inviter")
-  conversations    ChatConversation[]
-  feedbacks        ClientFeedback[]
-  decidedProposals OptimizationProposal[] @relation("ProposalDecidedBy")
-  appliedProposals OptimizationProposal[] @relation("ProposalAppliedBy")
-  auditLogs        AuditLog[]
+  sessions              Session[]
+  accounts              Account[]
+  memberships           Member[]
+  invitations           Invitation[]           @relation("Inviter")
+  conversations         ChatConversation[]
+  feedbacks             ClientFeedback[]
+  decidedProposals      OptimizationProposal[] @relation("ProposalDecidedBy")
+  appliedProposals      OptimizationProposal[] @relation("ProposalAppliedBy")
+  auditLogs             AuditLog[]
+  approvedCampaignPlans CampaignPlan[]         @relation("CampaignPlanApprovedBy")
+  decidedCreativeEdits  CreativeEditPlan[]     @relation("CreativeEditDecidedBy")
 }
 
 model Session {
@@ -91,25 +93,30 @@ model Organization {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  members         Member[]
-  invitations     Invitation[]
-  subscription    Subscription?
-  companyProfile  CompanyProfile?
-  metaConnections MetaConnection[]
-  adAccounts      AdAccount[]
-  campaigns       Campaign[]
-  adSets          AdSet[]
-  ads             Ad[]
-  metricDaily     MetricDaily[]
-  geoMetricDaily  GeoMetricDaily[]
-  conversations   ChatConversation[]
-  messages        ChatMessage[]
-  feedbacks       ClientFeedback[]
-  insights        AIInsight[]
-  proposals       OptimizationProposal[]
-  auditLogs       AuditLog[]
-  reports         Report[]
-  creativeAssets  CreativeAsset[]
+  members            Member[]
+  invitations        Invitation[]
+  subscription       Subscription?
+  companyProfile     CompanyProfile?
+  metaConnections    MetaConnection[]
+  adAccounts         AdAccount[]
+  campaigns          Campaign[]
+  adSets             AdSet[]
+  ads                Ad[]
+  metricDaily        MetricDaily[]
+  geoMetricDaily     GeoMetricDaily[]
+  conversations      ChatConversation[]
+  messages           ChatMessage[]
+  feedbacks          ClientFeedback[]
+  insights           AIInsight[]
+  proposals          OptimizationProposal[]
+  auditLogs          AuditLog[]
+  reports            Report[]
+  creativeAssets     CreativeAsset[]
+  campaignPlans      CampaignPlan[]
+  creativeEditPlans  CreativeEditPlan[]
+  creditBalance      CreditBalance?
+  creditTransactions CreditTransaction[]
+  whatsappOptIn      WhatsAppOptIn?
 }
 
 enum Role {
@@ -712,7 +719,127 @@ model CreativeAsset {
   size           Int
   createdAt      DateTime @default(now())
 
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  editPlans    CreativeEditPlan[]
+
+  @@index([organizationId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Ciclo de vida de campanhas, edições de criativo, créditos e notificações
+// Status são String para evitar migrações de enum: valores são validados no servidor.
+// ---------------------------------------------------------------------------
+
+model CampaignPlan {
+  id                 String    @id @default(cuid())
+  organizationId     String
+  /**
+   * DRAFT | APPROVED | REJECTED | PUBLISHED_PAUSED | ACTIVATED | CANCELED
+   */
+  status             String    @default("DRAFT")
+  answersJson        Json
+  previewJson        Json
+  /**
+   * Centavos derivados APENAS do valor informado no pedido; null quando ausente.
+   */
+  monthlyBudgetCents Int?
+  dailyBudgetCents   Int?
+  approvalUserId     String?
+  approvedAt         DateTime?
+  publishedAt        DateTime?
+  activatedAt        DateTime?
+  canceledAt         DateTime?
+  /**
+   * ID real devolvido pela Graph API, gravado somente após publicação confirmada.
+   */
+  metaCampaignId     String?
+  adAccountId        String?
+  /**
+   * Motivo seguro (sem detalhe de token/API) de bloqueio ou falha externa.
+   */
+  blockedReason      String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  approvalUser User?        @relation("CampaignPlanApprovedBy", fields: [approvalUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, status])
+}
+
+model CreativeEditPlan {
+  id              String    @id @default(cuid())
+  organizationId  String
+  assetId         String
+  /**
+   * PENDING | APPROVED | REJECTED
+   */
+  status          String    @default("PENDING")
+  planJson        Json
+  decidedAt       DateTime?
+  decidedByUserId String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  asset        CreativeAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  decidedBy    User?         @relation("CreativeEditDecidedBy", fields: [decidedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, assetId, createdAt])
+  @@index([organizationId, status])
+}
+
+model CreditBalance {
+  id             String   @id @default(cuid())
+  organizationId String   @unique
+  /**
+   * Nunca é alterado sem confirmação externa real de pagamento.
+   */
+  balanceCents   Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model CreditTransaction {
+  id             String   @id @default(cuid())
+  organizationId String
+  /**
+   * Valor escolhido pelo usuário, em centavos. Nenhum valor é fixo no servidor.
+   */
+  amountCents    Int
+  /**
+   * PENDING | CONFIRMED | CANCELED — confirmação exige webhook real do gateway.
+   */
+  status         String   @default("PENDING")
+  externalId     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, createdAt])
+  @@index([organizationId, status])
+}
+
+model WhatsAppOptIn {
+  id                    String    @id @default(cuid())
+  organizationId        String    @unique
+  /**
+   * E.164 normalizado (+55...).
+   */
+  phone                 String
+  /**
+   * NONE | PENDING_VERIFICATION | VERIFIED | OPTED_OUT
+   */
+  status                String    @default("PENDING_VERIFICATION")
+  verificationCodeHash  String?
+  verificationSentAt    DateTime?
+  verificationExpiresAt DateTime?
+  verificationAttempts  Int       @default(0)
+  updatedAt             DateTime  @updatedAt
+  createdAt             DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
