@@ -676,8 +676,8 @@ function Nav({ brand, logo, nav, go, scrolled }: { brand: string; logo?: React.R
           </button>
         </div>
         <div className="ttl-sheet" data-open={sheet || undefined}>
-          {[...products.map((p) => ({ label: p.label, href: p.href })), ...(nav.links ?? []), ...(nav.login ? [nav.login] : [])].map((l) => (
-            <a key={l.label} href={l.href ?? "#"} onClick={close(l.href)} tabIndex={sheet ? 0 : -1}>
+          {[...products.map((p) => ({ label: p.label, href: p.href })), ...(nav.links ?? []), ...(nav.login ? [nav.login] : [])].map((l, i) => (
+            <a key={`${l.label}-${i}`} href={l.href ?? "#"} onClick={close(l.href)} tabIndex={sheet ? 0 : -1}>
               {l.label}
               <Icon d={I.arrow} size={15} />
             </a>
