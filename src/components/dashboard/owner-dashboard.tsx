@@ -8,6 +8,7 @@ import type { DashboardData } from "@/lib/demo/dashboard";
 import { OwnerTrendChart } from "@/components/dashboard/owner-trend-chart";
 import { CampaignsTable } from "@/components/dashboard/campaigns-table";
 import { Button } from "@/components/ui/button";
+import { AnimatedMetric, AiBadge } from "@/components/ui/premium";
 import {
   explainVariation,
   Reveal,
@@ -42,7 +43,7 @@ function NumberCard({
         <Term term={term}>{label}</Term>
       </p>
       <p className="atm-numeric atm-count mt-5 text-[1.9rem] font-semibold leading-none tracking-tight sm:text-4xl">
-        {money ? formatCents(value) : formatNumber(value)}
+        <AnimatedMetric value={value} money={money} />
       </p>
       <p className={`mt-4 text-sm font-medium ${good ? "text-success" : "text-warning"}`}>
         {explainVariation(pct, lowerIsBetter)}
@@ -325,7 +326,10 @@ export function OwnerDashboard({ data }: { data: DashboardData }) {
         <section aria-labelledby="status-title" className="atm-surface-raised atm-hairline-top relative overflow-hidden rounded-3xl border border-border/80 p-6 shadow-[var(--atm-shadow-sm)] sm:p-10 lg:p-12">
           <div aria-hidden className="atm-ambient pointer-events-none absolute inset-0" />
           <div className="relative">
-            <p id="status-title" className="text-xs font-medium uppercase tracking-[0.12em] text-primary">Em uma frase</p>
+            <p id="status-title" className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.12em] text-primary">
+              <AiBadge>Leitura da IA</AiBadge>
+              Em uma frase
+            </p>
             <p className="mt-5 max-w-4xl text-lg font-medium leading-relaxed text-balance sm:text-xl lg:text-2xl">
               Nos últimos 30 dias você investiu <strong className="text-primary">{formatCents(data.current.spendCents)}</strong> e recebeu{" "}
               <strong className="text-primary">{formatNumber(data.current.leads)} conversas</strong>. Cada conversa custou{" "}

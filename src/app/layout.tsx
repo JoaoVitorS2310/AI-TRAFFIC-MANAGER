@@ -82,7 +82,7 @@ export default async function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${inter.variable}${theme === "dark" ? " dark" : ""}`}
+      className={`${inter.variable}${theme === "light" ? "" : " dark"}`}
       data-theme={theme ?? undefined}
       suppressHydrationWarning
       data-scroll-behavior="smooth"

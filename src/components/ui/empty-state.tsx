@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { EmptyIllustration } from "@/components/ui/premium";
 
 export function EmptyState({
   icon: Icon,
@@ -21,8 +22,9 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="flex size-12 items-center justify-center rounded-2xl bg-primary-soft text-primary shadow-[var(--atm-shadow-sm)]">
-        <Icon aria-hidden className="size-5" />
+      <div className="relative flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary shadow-[var(--atm-shadow-sm)]">
+        <EmptyIllustration className="absolute -inset-x-4 -bottom-3 h-16 w-full opacity-30" />
+        <Icon aria-hidden className="relative size-5" />
       </div>
       <p className="mt-4 text-base font-semibold text-balance">{title}</p>
       <p className="mt-1 max-w-sm text-sm text-pretty text-muted-foreground">{description}</p>

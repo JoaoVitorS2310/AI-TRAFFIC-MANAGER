@@ -19,10 +19,6 @@ function readChoice(): Choice {
   }
 }
 
-function systemPrefersDark() {
-  return typeof window !== "undefined" && window.matchMedia(DARK_QUERY).matches;
-}
-
 function applyTheme(dark: boolean, choice: Choice) {
   const root = document.documentElement;
   // .dark mantém os utilitários dark:; data-theme fixa a escolha explícita.
@@ -41,7 +37,7 @@ export function ThemeToggle() {
   useEffect(() => {
     function sync() {
       const choice = readChoice();
-      const next = choice ? choice === "dark" : systemPrefersDark();
+      const next = choice ? choice === "dark" : true;
       applyTheme(next, choice);
       setDark(next);
     }
@@ -49,7 +45,7 @@ export function ThemeToggle() {
     sync();
     const media = window.matchMedia(DARK_QUERY);
     const onSystemChange = () => {
-      if (!readChoice()) sync(); // sem escolha salva, acompanha o sistema
+      if (!readChoice()) sync(); // sem escolha salva, mantém o padrão dark-first
     };
     const onStorage = (event: StorageEvent) => {
       if (event.key === STORAGE_KEY) sync();

@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PremiumSurface } from "@/components/ui/premium";
 
 type Plan = {
   objective: string;
@@ -77,7 +78,7 @@ export function CampaignReview() {
         Esta é uma montagem local. A publicação na Meta acontece pausada por padrão e só depois que você conectar a conta de anúncios e confirmar. Nada foi enviado à Meta até agora.
       </Alert>
 
-      <section aria-labelledby="review-title" className="ctrl-card p-6 sm:p-8">
+      <PremiumSurface aria-label="Revisão da campanha" className="scroll-mt-24">
         <h2 id="review-title" className="text-xl font-semibold tracking-tight">Confira tudo antes de seguir</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           Se algo estiver errado, volte nas perguntas e corrija só aquele ponto.
@@ -110,7 +111,7 @@ export function CampaignReview() {
             <Link href="/settings"><ShieldCheck aria-hidden /> Conectar a Meta para publicar</Link>
           </Button>
         </div>
-      </section>
+      </PremiumSurface>
 
       <section aria-labelledby="next-title" className="ctrl-card p-6 sm:p-8">
         <h2 id="next-title" className="text-lg font-semibold">Próximos passos</h2>

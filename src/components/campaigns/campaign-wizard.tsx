@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
@@ -139,6 +140,13 @@ export function CampaignWizard() {
   const [error, setError] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
+  const previousStep = useRef(0);
+  const reducedMotion = useReducedMotion();
+  const direction = step >= previousStep.current ? 1 : -1;
+
+  useEffect(() => {
+    previousStep.current = step;
+  }, [step]);
 
   useEffect(() => {
     if (firstRender.current) {
@@ -488,7 +496,13 @@ export function CampaignWizard() {
 
   return (
     <Card className="atm-surface overflow-hidden">
-      {view === "questions" && (
+      <motion.div
+        key={`${view}-${step}`}
+        initial={reducedMotion ? false : { opacity: 0, x: 24 * direction }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: reducedMotion ? 0 : 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+      >
+        {view === "questions" && (
         <>
           <CardHeader className="gap-4 border-b border-border/70 p-6 sm:p-8">
             <p className="flex items-center gap-2 text-xs font-semibold text-primary">
@@ -669,6 +683,7 @@ export function CampaignWizard() {
           </div>
         </CardContent>
       )}
+      </motion.div>
     </Card>
   );
 }

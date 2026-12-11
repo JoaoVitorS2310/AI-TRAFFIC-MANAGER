@@ -118,6 +118,10 @@
   --duration-fast: 150ms;
   --duration-base: 240ms;
   --duration-slow: 420ms;
+  --motion-micro: 160ms;
+  --motion-screen: 300ms;
+  --motion-data: 420ms;
+  --ease-premium: cubic-bezier(0.2, 0.8, 0.2, 1);
   --atm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --z-base: 0;
   --z-sticky: 20;
@@ -1087,6 +1091,62 @@ html[data-theme="dark"] {
 
 @media (prefers-reduced-motion: reduce) {
   .ctrl-signal, .ctrl-enter { animation: none !important; }
+}
+
+/* --------------------------------------------------------------------------
+   9. Motion premium — comunica estado, direção e causa-efeito.
+   -------------------------------------------------------------------------- */
+@keyframes premium-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes premium-shimmer {
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
+}
+
+@keyframes premium-check {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.premium-enter {
+  animation: premium-enter var(--motion-data) var(--ease-premium) both;
+}
+
+.premium-stagger > * {
+  animation: premium-enter var(--motion-data) var(--ease-premium) both;
+  animation-delay: calc(var(--premium-index, 0) * 60ms);
+}
+
+.premium-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+.premium-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-100%, 0, 0);
+  background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--foreground) 8%, transparent), transparent);
+  animation: premium-shimmer 1.3s var(--ease-premium) infinite;
+}
+
+.premium-check {
+  animation: premium-check 420ms var(--ease-premium) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-enter,
+  .premium-stagger > *,
+  .premium-skeleton::after,
+  .premium-check {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }
 
 /* View transitions direcionais (guia Next 16.5 / React 19.3) */

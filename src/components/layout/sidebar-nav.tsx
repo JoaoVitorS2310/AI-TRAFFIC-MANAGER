@@ -67,7 +67,6 @@ export function SidebarNav({
         <div key={group.label}>
           {!collapsed && (
             <div className="mb-3 flex items-center gap-2 px-3">
-              <span aria-hidden className="h-px w-3 bg-primary/50" />
               <p className="atm-kicker text-muted-foreground">{group.label}</p>
             </div>
           )}
