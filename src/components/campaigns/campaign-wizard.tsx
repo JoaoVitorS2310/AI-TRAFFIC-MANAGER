@@ -92,6 +92,27 @@ const initialAnswers: Answers = {
 
 type View = "questions" | "summary" | "saved";
 
+type WizardDraft = { step: number; view: View; answers: Answers; reviewing: boolean };
+const DRAFT_KEY = "sharkflow.campaign.draft";
+
+function readDraft(): WizardDraft | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<WizardDraft>;
+    if (!parsed.answers || typeof parsed.answers !== "object") return null;
+    return {
+      step: typeof parsed.step === "number" ? parsed.step : 0,
+      view: parsed.view === "summary" || parsed.view === "saved" ? parsed.view : "questions",
+      answers: { ...initialAnswers, ...parsed.answers },
+      reviewing: Boolean(parsed.reviewing),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function CampaignWizard() {
   const router = useRouter();
   const uid = useId();
@@ -108,10 +129,13 @@ export function CampaignWizard() {
     budget: `${uid}-budget`,
   };
 
-  const [step, setStep] = useState(0);
-  const [view, setView] = useState<View>("questions");
-  const [reviewing, setReviewing] = useState(false);
-  const [answers, setAnswers] = useState<Answers>(initialAnswers);
+  const [step, setStep] = useState<number>(() => {
+    const saved = readDraft();
+    return saved ? Math.min(saved.step, TOTAL_STEPS - 1) : 0;
+  });
+  const [view, setView] = useState<View>(() => readDraft()?.view ?? "questions");
+  const [reviewing, setReviewing] = useState<boolean>(() => readDraft()?.reviewing ?? false);
+  const [answers, setAnswers] = useState<Answers>(() => readDraft()?.answers ?? initialAnswers);
   const [error, setError] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
@@ -123,6 +147,16 @@ export function CampaignWizard() {
     }
     headingRef.current?.focus();
   }, [step, view]);
+
+  /** Salva automaticamente cada resposta: sair no meio não perde mais nada. */
+  useEffect(() => {
+    const draft: WizardDraft = { step, view, answers, reviewing };
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch {
+      // Sem armazenamento, o wizard segue funcionando nesta sessão.
+    }
+  }, [step, view, answers, reviewing]);
 
   const describedBy = [
     ids.help,
@@ -233,6 +267,7 @@ export function CampaignWizard() {
     };
     try {
       sessionStorage.setItem("sharkflow.campaign.plan", JSON.stringify(localPlan));
+      sessionStorage.removeItem(DRAFT_KEY);
     } catch {
       // Armazenamento bloqueado: a revisão avisa que o plano não foi guardado.
     }
@@ -243,7 +278,9 @@ export function CampaignWizard() {
         body: JSON.stringify({ answers: answersPayload }),
       });
       if (response.ok) {
-        const payload = (await response.json()) as { plan?: { id?: string } };
+        const raw = await response.text();
+        let payload: { plan?: { id?: string } } = {};
+        try { payload = raw ? (JSON.parse(raw) as typeof payload) : {}; } catch { payload = {}; }
         if (payload.plan?.id) sessionStorage.setItem("sharkflow.campaign.planId", payload.plan.id);
       }
     } catch {

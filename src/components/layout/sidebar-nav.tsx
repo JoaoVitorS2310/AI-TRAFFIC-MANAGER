@@ -3,17 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Activity,
   BarChart3,
-  Bell,
   Bot,
-  FileText,
   Film,
   LayoutDashboard,
-  MessageSquare,
-  Plus,
-  Search,
-  Send,
   Settings,
   SlidersHorizontal,
   Sparkles,
@@ -26,40 +19,33 @@ import { Tooltip } from "@/components/ui/tooltip";
 type NavItem = { href: string; label: string; icon: LucideIcon };
 type NavGroup = { label: string; items: NavItem[] };
 
+/**
+ * Navegação canônica: 8 itens em três agrupamentos.
+ * Rotas antigas (/central, /analytics, /chat/assistente, /boas-vindas) saem
+ * do menu; continuam acessíveis por alias ou por seus fluxos próprios.
+ */
 export const navGroups: NavGroup[] = [
   {
-    label: "Monitoramento",
+    label: "Trabalho",
     items: [
-      { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
-      { href: "/central", label: "Central de Campanhas", icon: Sparkles },
-      { href: "/analytics", label: "Analytics", icon: Activity },
-    ],
-  },
-  {
-    label: "Criação",
-    items: [
-      { href: "/campanha/nova", label: "Nova campanha", icon: Plus },
-      { href: "/campanha/publicar", label: "Publicar", icon: Send },
-      { href: "/campanha/editar-video", label: "Editar vídeo", icon: Film },
-      { href: "/campanha/pesquisa", label: "Pesquisa", icon: Search },
-      { href: "/campanha/creditos", label: "Créditos", icon: Wallet },
+      { href: "/dashboard", label: "Início", icon: LayoutDashboard },
+      { href: "/campanhas", label: "Campanhas", icon: BarChart3 },
+      { href: "/campanha/nova", label: "Criar com IA", icon: Sparkles },
+      { href: "/campanha/criativo", label: "Criativos", icon: Film },
     ],
   },
   {
     label: "Inteligência",
     items: [
-      { href: "/ai", label: "Insights da IA", icon: Bot },
-      { href: "/ai/ajustes", label: "Ajustes com IA", icon: Sparkles },
-      { href: "/chat/assistente", label: "Assistente de IA", icon: MessageSquare },
-      { href: "/optimizations", label: "Otimizações", icon: SlidersHorizontal },
-      { href: "/reports", label: "Relatórios", icon: FileText },
+      { href: "/ai", label: "IA copiloto", icon: Bot },
+      { href: "/ai/ajustes", label: "Ajustes", icon: SlidersHorizontal },
     ],
   },
   {
     label: "Conta",
     items: [
+      { href: "/campanha/creditos", label: "Saldo", icon: Wallet },
       { href: "/settings", label: "Configurações", icon: Settings },
-      { href: "/settings/notificacoes", label: "Notificações", icon: Bell },
     ],
   },
 ];
@@ -82,7 +68,7 @@ export function SidebarNav({
           {!collapsed && (
             <div className="mb-3 flex items-center gap-2 px-3">
               <span aria-hidden className="h-px w-3 bg-primary/50" />
-              <p className="text-[11px] text-muted-foreground">{group.label}</p>
+              <p className="atm-kicker text-muted-foreground">{group.label}</p>
             </div>
           )}
           <ul className="space-y-1">
@@ -96,22 +82,28 @@ export function SidebarNav({
                   aria-label={collapsed ? item.label : undefined}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group relative flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-medium transition-all duration-200",
+                    "group relative flex min-h-11 items-center gap-3 rounded-sm px-2.5 py-2 text-sm font-medium transition-colors duration-200",
                     collapsed && "justify-center px-0",
                     active
-                      ? "bg-sidebar-accent/80 text-foreground shadow-sm"
-                      : "text-muted-foreground hover:bg-sidebar-accent/40 hover:text-foreground",
+                      ? "bg-surface-2 text-foreground"
+                      : "text-muted-foreground hover:bg-surface-2/60 hover:text-foreground",
                   )}
                 >
-                  {active && <span aria-hidden className="atm-rail atm-brand-gradient absolute left-0 top-2 h-[calc(100%-1rem)] w-1 rounded-full" />}
-                  <span className={cn(
-                    "flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-                    active ? "atm-brand-gradient atm-glow-ring text-primary-foreground" : "group-hover:bg-sidebar-accent/60",
-                  )}>
+                  {active && (
+                    <span
+                      aria-hidden
+                      className="atm-rail absolute left-0 top-2 h-[calc(100%-1rem)] w-[3px] rounded-full bg-primary"
+                    />
+                  )}
+                  <span
+                    className={cn(
+                      "flex size-8 shrink-0 items-center justify-center rounded-md transition-colors",
+                      active ? "bg-primary-soft text-primary" : "group-hover:bg-surface-3",
+                    )}
+                  >
                     <item.icon aria-hidden className="size-4" />
                   </span>
                   {!collapsed && <span className="truncate">{item.label}</span>}
-                  {active && !collapsed && <span aria-hidden className="ml-auto size-1.5 rounded-full bg-primary" />}
                 </Link>
               );
               return (
@@ -129,7 +121,7 @@ export function SidebarNav({
           transitionTypes={["nav-back"]}
           aria-label="Voltar ao site"
           className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs text-muted-foreground transition-colors  ",
+            "flex min-h-11 items-center gap-3 rounded-sm px-3 py-2.5 text-xs text-muted-foreground transition-colors hover:text-foreground",
             collapsed && "justify-center px-0",
           )}
         >

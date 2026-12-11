@@ -3,66 +3,86 @@
 @custom-variant dark (&:is(.dark *));
 
 /* --------------------------------------------------------------------------
-   1. Tokens semânticos — cores em oklch, ajustadas para contraste WCAG AA
+   1. Tokens semânticos — dark-first premium, identidade aquática Shark Flow.
+   Todos os nomes de tokens existentes são preservados; só os valores mudam.
    -------------------------------------------------------------------------- */
 :root {
-  color-scheme: light;
-  /* Shark Flow — água clara: gelo, ciano e oceano profundo. */
-  --background: #eaf5ff;
-  --foreground: #071c33;
-  --card: #ffffff;
-  --card-foreground: #071c33;
-  --popover: #ffffff;
-  --popover-foreground: #071c33;
-  --primary: #0b63d6;
-  --primary-foreground: #ffffff;
-  --primary-soft: #d9ebff;
-  --secondary: #e3f1ff;
-  --secondary-foreground: #0a2440;
-  --muted: #e8f3fc;
-  --muted-foreground: #476585;
-  --accent: #0089a8;
-  --accent-foreground: #ffffff;
-  --destructive: #c62d40;
-  --destructive-foreground: #ffffff;
-  --success: #0b7a63;
-  --success-soft: #d6f3ed;
-  --warning: #9a5b00;
-  --warning-soft: #fff0d8;
-  --border: #cfe1f3;
-  --border-strong: #a9c4e0;
-  --input: #cfe1f3;
-  --ring: #0b63d6;
-  --sidebar: #e2f0fc;
-  --sidebar-foreground: #0a2440;
-  --sidebar-accent: #d3e8ff;
+  color-scheme: dark;
 
-  --deep: #041a33;
-  --deep-ink: #eef8ff;
-  --deep-muted: #8fb3d6;
-  --sky: #0a8fd1;
-  --sky-ink: #ffffff;
-  --chart-1: #0b63d6;
-  --chart-2: #00a6c7;
-  --chart-3: #5f8df7;
-  --glow-a: #c9e8ff;
-  --glow-b: #bff3ff;
-  --glow-c: #d7e4ff;
+  /* Superfícies: aquário noturno, profundidade por camada — não por sombra. */
+  --background: #0b0f0d;
+  --foreground: #ecf1ee;
+  --card: #121816;
+  --card-foreground: #ecf1ee;
+  --popover: #18201d;
+  --popover-foreground: #ecf1ee;
+  --primary: #7fe3f2;
+  --primary-foreground: #06262b;
+  --primary-soft: color-mix(in oklch, var(--primary) 14%, var(--background));
+  --secondary: #18201d;
+  --secondary-foreground: #ecf1ee;
+  --muted: #1e2824;
+  --muted-foreground: #9aa6a0;
+  --accent: #7fe3f2;
+  --accent-foreground: #06262b;
+  --destructive: #ff6b5e;
+  --destructive-foreground: #0b0f0d;
+  --success: #7fe3f2;
+  --success-soft: color-mix(in oklch, var(--primary) 12%, var(--background));
+  --warning: #ffc24b;
+  --warning-foreground: #0b0f0d;
+  --warning-soft: color-mix(in oklch, var(--warning) 12%, var(--background));
+
+  /* IA: violeta reservado a badge, ícone e faixa de insight/chat.
+     NUNCA usar #ECF1EE sobre --ai (2.86:1) — usar --ai-foreground. */
+  --ai: #8b7cff;
+  --ai-foreground: #0b0f0d;
+  --ai-soft: color-mix(in oklch, var(--ai) 16%, var(--background));
+
+  /* Borda única e translúcida; o mesmo fio separa tudo. */
+  --border: rgb(236 241 238 / 0.1);
+  --border-strong: var(--border);
+  --input: var(--border);
+  --ring: var(--primary);
+  --sidebar: #121816;
+  --sidebar-foreground: #ecf1ee;
+  --sidebar-accent: #18201d;
+
+  --deep: #0b0f0d;
+  --deep-ink: #ecf1ee;
+  --deep-muted: #9aa6a0;
+  --sky: #7fe3f2;
+  --sky-ink: #06262b;
+  --chart-1: #7fe3f2;
+  --chart-2: #8b7cff;
+  --chart-3: #ffc24b;
+  --chart-danger: #ff6b5e;
+  --glow-a: color-mix(in oklch, var(--primary) 22%, transparent);
+  --glow-b: color-mix(in oklch, var(--ai) 14%, transparent);
+  --glow-c: color-mix(in oklch, var(--warning) 10%, transparent);
+  /* Aliases de superfície já consumidos por @theme inline. */
+  --surface-1: #121816;
+  --surface-2: #18201d;
+  --surface-3: #1e2824;
+  --border-subtle: var(--border);
+  --ai-ink: var(--ai-foreground);
 
   /* Marca e superfícies derivadas: referenciam os tokens acima, então
-     acompanham o tema (claro/escuro) sem precisar de cópia no bloco .dark. */
+     acompanham o tema (dark-first / claro explícito) sem cópia. */
   --brand-gradient: linear-gradient(
     135deg,
     var(--primary) 0%,
-    color-mix(in oklch, var(--primary) 55%, var(--accent)) 55%,
-    var(--accent) 100%
+    color-mix(in oklch, var(--primary) 72%, var(--background)) 55%,
+    color-mix(in oklch, var(--primary) 45%, var(--background)) 100%
   );
-  --brand-glow: color-mix(in oklch, var(--primary) 26%, transparent);
+  --brand-glow: color-mix(in oklch, var(--primary) 22%, transparent);
   --surface-raised: color-mix(in oklch, var(--card) 86%, var(--background));
   --hairline: color-mix(in oklch, var(--border) 72%, transparent);
 
-  /* Tipografia — Inter é cada vez self-hosted por next/font no layout raiz. */
+  /* Tipografia — Inter self-hosted por next/font no layout raiz.
+     Não há Sora instalada: --font-display aponta para a própria Inter. */
   --font-body: var(--font-inter, Inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-body);
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
@@ -85,15 +105,16 @@
   --space-8: 2rem;
   --space-12: 3rem;
 
-  /* Raios, elevação, tempo e camadas */
-  --atm-radius-xs: 0.375rem;
-  --atm-radius-sm: 0.5rem;
-  --atm-radius-md: 0.75rem;
-  --atm-radius-lg: 1rem;
+  /* Raios 8 / 12 / 16 / 24; elevação por borda + fio interno, sem sombra pesada. */
+  --atm-radius-xs: 0.5rem;
+  --atm-radius-sm: 0.75rem;
+  --atm-radius-md: 1rem;
+  --atm-radius-lg: 1.5rem;
   --atm-radius-xl: 1.5rem;
-  --atm-shadow-sm: 0 1px 2px oklch(0.23 0.07 258 / 0.07), 0 1px 3px oklch(0.23 0.07 258 / 0.05);
-  --atm-shadow-md: 0 4px 12px oklch(0.23 0.07 258 / 0.10), 0 2px 4px oklch(0.23 0.07 258 / 0.05);
-  --atm-shadow-lg: 0 18px 40px oklch(0.23 0.07 258 / 0.16), 0 4px 12px oklch(0.23 0.07 258 / 0.07);
+  --atm-elevation: inset 0 1px 0 rgb(236 241 238 / 0.06);
+  --atm-shadow-sm: var(--atm-elevation);
+  --atm-shadow-md: var(--atm-elevation);
+  --atm-shadow-lg: var(--atm-elevation);
   --duration-fast: 150ms;
   --duration-base: 240ms;
   --duration-slow: 420ms;
@@ -105,105 +126,76 @@
   --z-toast: 60;
 }
 
-.dark {
-  --background: #041424;
-  --foreground: #e9f5ff;
-  --card: #0a2138;
-  --card-foreground: #e9f5ff;
-  --popover: #0d2a46;
-  --popover-foreground: #e9f5ff;
-  --primary: #38bdf8;
-  --primary-foreground: #031a2b;
-  --primary-soft: #0c3451;
-  --secondary: #102c47;
-  --secondary-foreground: #e9f5ff;
-  --muted: #081c30;
-  --muted-foreground: #92b2d0;
-  --accent: #22d3ee;
-  --accent-foreground: #03222b;
-  --destructive: #ff6b6b;
-  --destructive-foreground: #200608;
-  --success: #5ee0b8;
-  --success-soft: #0d3a30;
-  --warning: #ffc46b;
-  --warning-soft: #3a2a12;
-  --border: #1c3b59;
-  --border-strong: #315677;
-  --input: #1c3b59;
-  --ring: #38bdf8;
-  --sidebar: #061a2d;
-  --sidebar-foreground: #d9ecff;
-  --sidebar-accent: #0d3450;
-  --deep: #020d1a;
-  --deep-ink: #eaf7ff;
-  --deep-muted: #8aabc9;
-  --sky: #38bdf8;
-  --sky-ink: #031a2b;
-  --chart-1: #38bdf8;
-  --chart-2: #22d3ee;
-  --chart-3: #8aa9ff;
-  --glow-a: #38bdf8;
-  --glow-b: #22d3ee;
-  --glow-c: #8aa9ff;
-  --atm-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
-  --atm-shadow-md: 0 10px 24px rgb(0 0 0 / 0.45);
-  --atm-shadow-lg: 0 24px 60px rgb(0 0 0 / 0.6);
+/* .dark e html[data-theme="dark"] permanecem como aliases: o toggle ainda
+   escreve a classe, mas o padrão já é escuro. Só [data-theme="light"] troca. */
+.dark,
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
-/*
-  Tema sem script inline: quando não há escolha salva (data-theme ausente),
-  seguimos o sistema. O toggle grava a escolha em data-theme + .dark.
-  Estas declarações espelham .dark para que o first paint já respeite o sistema.
-*/
+/* Dark-first: o padrão já é escuro em :root. Só uma escolha explícita
+   [data-theme="light"] troca para a paleta aquática clara atual. */
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]):not(.dark) {
-    --background: #041424;
-    --foreground: #e9f5ff;
-    --card: #0a2138;
-    --card-foreground: #e9f5ff;
-    --popover: #0d2a46;
-    --popover-foreground: #e9f5ff;
-    --primary: #38bdf8;
-    --primary-foreground: #031a2b;
-    --primary-soft: #0c3451;
-    --secondary: #102c47;
-    --secondary-foreground: #e9f5ff;
-    --muted: #081c30;
-    --muted-foreground: #92b2d0;
-    --accent: #22d3ee;
-    --accent-foreground: #03222b;
-    --destructive: #ff6b6b;
-    --destructive-foreground: #200608;
-    --success: #5ee0b8;
-    --success-soft: #0d3a30;
-    --warning: #ffc46b;
-    --warning-soft: #3a2a12;
-    --border: #1c3b59;
-    --border-strong: #315677;
-    --input: #1c3b59;
-    --ring: #38bdf8;
-    --sidebar: #061a2d;
-    --sidebar-foreground: #d9ecff;
-    --sidebar-accent: #0d3450;
-    --deep: #020d1a;
-    --deep-ink: #eaf7ff;
-    --deep-muted: #8aabc9;
-    --sky: #38bdf8;
-    --sky-ink: #031a2b;
-    --chart-1: #38bdf8;
-    --chart-2: #22d3ee;
-    --chart-3: #8aa9ff;
-    --glow-a: #38bdf8;
-    --glow-b: #22d3ee;
-    --glow-c: #8aa9ff;
-    --atm-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
-    --atm-shadow-md: 0 10px 24px rgb(0 0 0 / 0.45);
-    --atm-shadow-lg: 0 24px 60px rgb(0 0 0 / 0.6);
+  html:not([data-theme="light"]) {
     color-scheme: dark;
   }
-  html[data-theme="dark"] {
-    color-scheme: dark;
-  }
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #eaf5ff;
+  --foreground: #071c33;
+  --card: #ffffff;
+  --card-foreground: #071c33;
+  --popover: #ffffff;
+  --popover-foreground: #071c33;
+  --primary: #0b63d6;
+  --primary-foreground: #ffffff;
+  --primary-soft: #d9ebff;
+  --secondary: #e3f1ff;
+  --secondary-foreground: #0a2440;
+  --muted: #e8f3fc;
+  --muted-foreground: #476585;
+  --accent: #0089a8;
+  --accent-foreground: #ffffff;
+  --success: #0b7a63;
+  --success-soft: #d6f3ed;
+  --destructive: #c62d40;
+  --destructive-foreground: #ffffff;
+  --warning: #9a5b00;
+  --warning-foreground: #ffffff;
+  --warning-soft: #fff0d8;
+  --ai: #5b4bd6;
+  --ai-foreground: #ffffff;
+  --ai-soft: #ece9ff;
+  --ai-ink: #ffffff;
+  --border: #cfe1f3;
+  --border-subtle: #cfe1f3;
+  --border-strong: #a9c4e0;
+  --input: #cfe1f3;
+  --ring: #0b63d6;
+  --sidebar: #e2f0fc;
+  --sidebar-foreground: #0a2440;
+  --sidebar-accent: #d3e8ff;
+  --deep: #041a33;
+  --deep-ink: #eef8ff;
+  --deep-muted: #8fb3d6;
+  --sky: #0a8fd1;
+  --sky-ink: #ffffff;
+  --chart-1: #0b63d6;
+  --chart-2: #0089a8;
+  --chart-3: #5f8df7;
+  --chart-danger: #c62d40;
+  --glow-a: #c9e8ff;
+  --glow-b: #bff3ff;
+  --glow-c: #d7e4ff;
+  --surface-1: #ffffff;
+  --surface-2: #e3f1ff;
+  --surface-3: #d9ebff;
+  --atm-elevation: 0 1px 2px color-mix(in oklch, var(--foreground) 8%, transparent);
+  --atm-shadow-sm: var(--atm-elevation);
+  --atm-shadow-md: var(--atm-elevation);
+  --atm-shadow-lg: var(--atm-elevation);
 }
 
 /* --------------------------------------------------------------------------
@@ -211,6 +203,7 @@
    -------------------------------------------------------------------------- */
 @theme inline {
   --font-sans: var(--font-body);
+  --font-display: var(--font-body);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -231,6 +224,7 @@
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-warning-soft: var(--warning-soft);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
@@ -247,9 +241,17 @@
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
+  --color-chart-danger: var(--chart-danger);
   --color-glow-a: var(--glow-a);
   --color-glow-b: var(--glow-b);
   --color-glow-c: var(--glow-c);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ai: var(--ai);
+  --color-ai-foreground: var(--ai-foreground);
+  --color-ai-soft: var(--ai-soft);
+  --color-ai-ink: var(--ai-ink);
 
   --text-xs: var(--font-size-xs);
   --text-sm: var(--font-size-sm);
@@ -942,8 +944,8 @@
 .atm-bezel {
   border-radius: 1.25rem;
   padding: 10px;
-  background: linear-gradient(160deg, #163a63, #071a33);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 50px 100px -45px oklch(0.23 0.07 258 / 0.6), 0 20px 40px -30px oklch(0.23 0.07 258 / 0.5);
+  background: linear-gradient(160deg, var(--surface-2), var(--background));
+  box-shadow: var(--atm-elevation);
 }
 .atm-device-in { border-radius: 0.85rem; overflow: hidden; }
 .atm-tilt { transform-origin: 50% 100%; animation: atm-device-rise 1.1s var(--ease-out) both; }
@@ -979,8 +981,8 @@
   border-radius: 0.85rem;
   background: var(--deep);
   color: var(--deep-ink);
-  border: 1px solid rgb(255 255 255 / 0.08);
-  box-shadow: 0 24px 50px -24px oklch(0.13 0.03 260 / 0.7);
+  border: 1px solid var(--border);
+  box-shadow: var(--atm-elevation);
 }
 .atm-flow-card small { color: var(--deep-muted); }
 
@@ -1141,6 +1143,16 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  /* Cobertura explícita (auditoria §6.7): "rápido" ainda pisca nesses casos. */
+  .atm-animate-in,
+  .atm-stagger > *,
+  .atm-shimmer::after,
+  .atm-progress {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .atm-shimmer::after { content: none !important; }
   ::view-transition-old(*),
   ::view-transition-new(*),
   ::view-transition-group(*) {
@@ -1165,9 +1177,7 @@
 
 /* Halo suave para elementos de marca (botão primário, ícone ativo). */
 .atm-glow-ring {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 8px 24px -12px var(--brand-glow);
+  box-shadow: var(--atm-elevation);
 }
 
 .atm-glass {
@@ -1195,12 +1205,21 @@
 
 /* Fio de luz no topo de cartões: dá profundidade sem borda extra. */
 .atm-hairline-top {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  box-shadow: var(--atm-elevation);
 }
 
 /* Preço e números de destaque: algarismos tabulares e aperto óptico. */
 .atm-numeric {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
+}
+
+/* Métricas usam Inter com algarismos tabulares (sem dependência de Sora). */
+.dash-kpi,
+.ctrl-number,
+.atm-numeric,
+.atm-metric {
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
 }
 

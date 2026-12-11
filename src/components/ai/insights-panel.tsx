@@ -254,7 +254,7 @@ export function InsightsPanel({
                     </p>
                   )}
                   <div className="mt-auto flex flex-wrap gap-2 border-t border-border pt-4">
-                    <Button size="sm" variant="outline" onClick={() => router.push(`/chat?insightId=${insight.id}`)}>
+                    <Button size="sm" variant="outline" onClick={() => router.push(`/chat/assistente?insightId=${insight.id}`)}>
                       <MessageSquareText aria-hidden /> Conversar com a IA
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => generateProposal(insight.id)} loading={loading === insight.id}>

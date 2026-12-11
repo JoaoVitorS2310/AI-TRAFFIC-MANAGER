@@ -30,7 +30,9 @@ export function CreativeScript() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, business: business.trim(), segment: segment.trim(), material: material.trim() }),
       });
-      const payload = await response.json();
+      const text = await response.text();
+      let payload: { text?: string; error?: string } = {};
+      try { payload = text ? (JSON.parse(text) as typeof payload) : {}; } catch { payload = {}; }
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível gerar o roteiro.");
       setResult(payload.text ?? "A IA não retornou um roteiro desta vez.");
     } catch (cause) {

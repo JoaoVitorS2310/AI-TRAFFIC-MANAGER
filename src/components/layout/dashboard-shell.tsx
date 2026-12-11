@@ -6,13 +6,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { SharkMark } from "@/components/brand/shark-mark";
 import {
   ArrowLeft,
-  ChevronDown,
+  Bell,
   ChevronsLeft,
   ChevronsRight,
   Command,
   Menu,
   Plus,
   Search,
+  Wallet,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -52,9 +53,7 @@ function keepFocusInside(event: KeyboardEvent, container: HTMLElement | null) {
 
 function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="atm-brand-gradient relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl text-primary-foreground shadow-[0_6px_16px_-8px_var(--brand-glow)]">
-      <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(255_255_255/0.18),transparent_55%)]" />
-      <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />
+    <span className="atm-brand-gradient atm-hairline-top relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-sm text-primary-foreground shadow-sm">
       <SharkMark className={cn("relative", compact ? "size-4" : "size-[18px]")} />
     </span>
   );
@@ -67,6 +66,7 @@ export function DashboardShell({
   organizationName,
   role,
   organizations,
+  metaConnected = null,
 }: {
   children: React.ReactNode;
   userEmail: string;
@@ -74,21 +74,25 @@ export function DashboardShell({
   organizationName: string;
   role: string;
   organizations: OrganizationOption[];
+  /** Status real da conexão Meta. null = ainda não consultado: nunca inventar. */
+  metaConnected?: boolean | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [productsOpen, setProductsOpen] = useState(false);
+  const [avatarOpen, setAvatarOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
-  const productsRef = useRef<HTMLDivElement>(null);
+  const [saldo, setSaldo] = useState<string | null>(null);
+  const avatarRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const searchTriggerRef = useRef<HTMLElement | null>(null);
+  const avatarTriggerRef = useRef<HTMLButtonElement>(null);
 
   /** Busca local e honesta: apenas páginas do menu, nenhuma entidade do banco. */
   const results = useMemo(() => {
@@ -101,9 +105,37 @@ export function DashboardShell({
     navGroups.flatMap((group) => group.items).find((item) => pathname === item.href)?.label ??
     "Painel";
 
+  const metaLabel =
+    metaConnected === true ? "Conectada" : metaConnected === false ? "Não conectada" : "Ver status";
+  const metaTone =
+    metaConnected === true ? "bg-primary" : metaConnected === false ? "bg-warning" : "bg-muted-foreground";
+  const avatarInitial = userEmail.trim().charAt(0).toLocaleUpperCase("pt-BR") || "?";
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/credits", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("créditos indisponíveis");
+        return response.json() as Promise<{ balance?: { balanceCents?: number } }>;
+      })
+      .then((data) => {
+        const cents = data.balance?.balanceCents;
+        setSaldo(
+          typeof cents === "number"
+            ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100)
+            : "—",
+        );
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setSaldo("—");
+      });
+    return () => controller.abort();
+  }, []);
+
   function openSearch(trigger?: HTMLElement | null) {
     searchTriggerRef.current = trigger ?? (document.activeElement as HTMLElement | null);
     setActiveIndex(0);
+    setAvatarOpen(false);
     setSearchOpen(true);
   }
 
@@ -122,6 +154,12 @@ export function DashboardShell({
     if (trigger?.isConnected) requestAnimationFrame(() => trigger.focus());
   }
 
+  function closeAvatar() {
+    setAvatarOpen(false);
+    const trigger = avatarTriggerRef.current;
+    if (trigger?.isConnected) requestAnimationFrame(() => trigger.focus());
+  }
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -131,8 +169,9 @@ export function DashboardShell({
         } else if (mobileOpen) {
           event.preventDefault();
           closeDrawer();
-        } else if (productsOpen) {
-          setProductsOpen(false);
+        } else if (avatarOpen) {
+          event.preventDefault();
+          closeAvatar();
         }
         return;
       }
@@ -151,7 +190,7 @@ export function DashboardShell({
       if (mobileOpen) keepFocusInside(event, drawerRef.current);
     }
     function onPointerDown(event: PointerEvent) {
-      if (productsRef.current && !productsRef.current.contains(event.target as Node)) setProductsOpen(false);
+      if (avatarRef.current && !avatarRef.current.contains(event.target as Node)) setAvatarOpen(false);
     }
     window.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
@@ -159,7 +198,7 @@ export function DashboardShell({
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [searchOpen, mobileOpen, productsOpen]);
+  }, [searchOpen, mobileOpen, avatarOpen]);
 
   useEffect(() => {
     if (searchOpen) inputRef.current?.focus();
@@ -198,11 +237,11 @@ export function DashboardShell({
         Pular para o conteúdo principal
       </a>
 
-      {/* Sidebar desktop */}
+      {/* Sidebar desktop — 264px, colapsa para 72px */}
       <aside
         className={cn(
           "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-sidebar p-4 text-sidebar-foreground transition-[width] duration-200 lg:flex",
-          collapsed ? "w-16" : "w-72",
+          collapsed ? "w-[72px]" : "w-[264px]",
         )}
       >
         <div className={cn("mb-8 flex items-center", collapsed ? "justify-center" : "justify-between px-1")}>
@@ -223,17 +262,11 @@ export function DashboardShell({
             )}
           </Link>
         </div>
-        {!collapsed && (
-          <div className="mb-6 flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-xs text-primary">
-            <span aria-hidden className="ctrl-signal size-1.5" />
-            Sinais da operação
-          </div>
-        )}
         <SidebarNav collapsed={collapsed} />
         <div className="mt-4 space-y-2 border-t border-border pt-4">
           {!collapsed && (
-            <div className="rounded-lg border border-border bg-card/70 p-3">
-              <p className="text-[11px] text-muted-foreground">Organização ativa</p>
+            <div className="rounded-sm border border-border bg-card p-3">
+              <p className="atm-kicker text-muted-foreground">Organização ativa</p>
               <p className="mt-1 truncate text-xs font-medium" title={organizationName}>{organizationName}</p>
               <p className="mt-0.5 text-[11px] capitalize text-muted-foreground">{role}</p>
             </div>
@@ -248,11 +281,6 @@ export function DashboardShell({
           >
             {collapsed ? <ChevronsRight aria-hidden /> : <ChevronsLeft aria-hidden />}
           </Button>
-          {!collapsed && (
-            <div aria-hidden className="pointer-events-none overflow-hidden pt-2 opacity-[0.07]">
-              <span className="atm-giant-wordmark !text-[2.6rem]">ATM</span>
-            </div>
-          )}
         </div>
       </aside>
 
@@ -275,7 +303,7 @@ export function DashboardShell({
         inert={!mobileOpen}
         tabIndex={-1}
         className={cn(
-          "fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-72 flex-col border-r border-border bg-sidebar p-4 shadow-lg transition-transform duration-200 lg:hidden",
+          "fixed inset-y-0 left-0 z-[var(--z-modal)] flex w-[264px] flex-col border-r border-border bg-sidebar p-4 shadow-lg transition-transform duration-200 lg:hidden",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -313,53 +341,14 @@ export function DashboardShell({
             <Menu aria-hidden />
           </Button>
 
-          <div className="hidden min-w-0 flex-col lg:flex">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Área de trabalho</span>
+          <div className="hidden min-w-0 flex-col xl:flex">
+            <span className="atm-kicker text-muted-foreground">Área de trabalho</span>
             <span className="truncate text-sm font-medium">{currentLabel}</span>
-          </div>
-
-          <div ref={productsRef} className="relative hidden lg:block">
-            <button
-              type="button"
-              aria-expanded={productsOpen}
-              aria-haspopup="true"
-              onClick={() => setProductsOpen((value) => !value)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:-translate-y-px "
-            >
-              Produtos
-              <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-200", productsOpen && "rotate-180")} />
-            </button>
-            {productsOpen && (
-              <div className="atm-state-in absolute left-0 top-[calc(100%+10px)] z-50 w-[340px] rounded-xl border border-border bg-popover p-2 shadow-lg">
-                {navGroups.map((group) => (
-                  <div key={group.label} className="p-1">
-                    <p className="atm-kicker px-2 py-1 !text-[10px]">{group.label}</p>
-                    {group.items.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        transitionTypes={["nav-forward"]}
-                        onClick={() => setProductsOpen(false)}
-                        className="flex items-center gap-3 rounded-lg p-2.5 transition-colors hover:-translate-y-px"
-                      >
-                        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
-                          <item.icon aria-hidden className="size-4" />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-sm font-medium">{item.label}</span>
-                          <span className="block text-xs text-muted-foreground">{group.label}</span>
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
 
           <button
             onClick={(event) => openSearch(event.currentTarget)}
-            className="ml-auto hidden h-9 w-full max-w-xs items-center gap-2 rounded-md border border-input bg-card px-3 text-sm text-muted-foreground shadow-sm transition-all lg:flex"
+            className="ml-auto hidden h-9 w-full max-w-xs items-center gap-2 rounded-sm border border-input bg-card px-3 text-sm text-muted-foreground shadow-sm transition-colors hover:border-primary/40 lg:flex"
             aria-label="Buscar página do painel (atalho /)"
             aria-haspopup="dialog"
           >
@@ -381,19 +370,76 @@ export function DashboardShell({
             <Search aria-hidden />
           </Button>
 
-          <div className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Selo Conta Meta — status só quando conhecido, nunca inventado. */}
             <Link
-              href="/boas-vindas?nova=1"
+              href="/conta/meta"
               transitionTypes={["nav-forward"]}
-              className="hidden items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs transition-colors hover:-translate-y-px  sm:inline-flex"
-              title="Criar outra organização"
+              aria-label={`Conta Meta: ${metaLabel}. Gerenciar conexão.`}
+              className="hidden items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-foreground transition-colors hover:border-primary/40 sm:inline-flex"
             >
-              <Plus aria-hidden className="size-3.5" /> Nova organização
+              <span aria-hidden className={cn("size-2 rounded-full", metaTone)} />
+              <span className="hidden md:inline">Conta Meta</span>
+              <span className="text-muted-foreground">{metaLabel}</span>
             </Link>
+
+            <Link
+              href="/saldo"
+              transitionTypes={["nav-forward"]}
+              aria-label={`Saldo: ${saldo ?? "carregando"}. Abrir saldo e pagamentos.`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs transition-colors hover:border-primary/40"
+            >
+              <Wallet aria-hidden className="size-3.5 text-primary" />
+              <span className="atm-numeric font-medium" aria-busy={saldo === null}>
+                {saldo ?? "—"}
+              </span>
+            </Link>
+
+            <Link
+              href="/settings/notificacoes"
+              transitionTypes={["nav-forward"]}
+              aria-label="Notificações"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground"
+            >
+              <Bell aria-hidden className="size-4" />
+            </Link>
+
             <OrgSwitcher organizations={organizations} activeId={organizationId} />
-            <span className="hidden max-w-40 truncate xl:inline">{userEmail}</span>
-            <ThemeToggle />
-            <SignOutButton />
+
+            <div ref={avatarRef} className="relative">
+              <button
+                ref={avatarTriggerRef}
+                type="button"
+                onClick={() => setAvatarOpen((value) => !value)}
+                aria-label="Abrir menu da conta"
+                aria-haspopup="true"
+                aria-expanded={avatarOpen}
+                className="flex size-9 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+              >
+                {avatarInitial}
+              </button>
+              {avatarOpen && (
+                <div className="atm-state-in absolute right-0 top-[calc(100%+10px)] z-[var(--z-modal)] w-64 rounded-md border border-border bg-popover p-2 shadow-md">
+                  <p className="truncate px-2 py-2 text-xs text-muted-foreground" title={userEmail}>
+                    {userEmail}
+                  </p>
+                  <div className="my-1 h-px bg-border" />
+                  <Link
+                    href="/boas-vindas?nova=1"
+                    transitionTypes={["nav-forward"]}
+                    onClick={() => setAvatarOpen(false)}
+                    className="flex min-h-11 items-center gap-2 rounded-sm px-2 text-sm transition-colors hover:bg-surface-2"
+                  >
+                    <Plus aria-hidden className="size-4 text-primary" /> Nova organização
+                  </Link>
+                  <div className="flex items-center justify-between gap-2 px-2 py-1">
+                    <span className="text-xs text-muted-foreground">Tema</span>
+                    <ThemeToggle />
+                  </div>
+                  <SignOutButton />
+                </div>
+              )}
+            </div>
           </div>
 
           <span aria-hidden className="atm-scroll-progress pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-sky" />
@@ -411,7 +457,7 @@ export function DashboardShell({
               aria-modal="true"
               aria-label="Busca de páginas do painel"
               tabIndex={-1}
-              className="atm-state-in w-full max-w-lg overflow-hidden rounded-xl border border-border bg-popover shadow-lg"
+              className="atm-state-in w-full max-w-lg overflow-hidden rounded-md border border-border bg-popover shadow-md"
               onClick={(event) => event.stopPropagation()}
             >
               <div className="flex items-center gap-2 border-b border-border p-3">
@@ -455,11 +501,11 @@ export function DashboardShell({
                         onClick={() => closeSearch()}
                         onMouseEnter={() => setActiveIndex(index)}
                         className={cn(
-                          "group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors",
-                          index === activeIndex ? "bg-primary-soft text-foreground" : "hover:-translate-y-px",
+                          "group flex min-h-11 items-center gap-3 rounded-sm px-3 py-2.5 text-sm transition-colors",
+                          index === activeIndex ? "bg-primary-soft text-foreground" : "hover:bg-surface-2",
                         )}
                       >
-                        <span className="flex size-8 items-center justify-center rounded-sm bg-primary-soft text-primary">
+                        <span className="flex size-8 items-center justify-center rounded-xs bg-primary-soft text-primary">
                           <item.icon aria-hidden className="size-4" />
                         </span>
                         <span className="font-medium">{item.label}</span>

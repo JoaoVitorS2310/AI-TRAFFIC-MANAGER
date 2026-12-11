@@ -25,7 +25,13 @@ export function ExperiencePanel({ current }: { current: Mode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ trafficProfile: next }),
       });
-      const payload = await response.json();
+      const text = await response.text();
+      let payload: { error?: string } = {};
+      try {
+        payload = text ? (JSON.parse(text) as { error?: string }) : {};
+      } catch {
+        payload = {};
+      }
       if (!response.ok) throw new Error(payload.error ?? "Não foi possível trocar o modo.");
       setMode(next);
       setMessage("Modo atualizado. O painel já está adaptado.");
