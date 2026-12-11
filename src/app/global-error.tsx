@@ -26,7 +26,7 @@ export default function GlobalError({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#f2f6fb",
+          background: "#eaf5ff",
           color: "#0b1626",
           fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
           padding: 24,
@@ -39,10 +39,10 @@ export default function GlobalError({
               fontWeight: 700,
               letterSpacing: "0.12em",
               textTransform: "uppercase",
-              color: "#0e7c86",
+              color: "#0b63d6",
             }}
           >
-            AI Traffic Manager
+            Shark Flow
           </p>
           <h1 style={{ fontSize: 28, margin: "18px 0 8px" }}>
             A aplicação parou de responder
@@ -62,7 +62,7 @@ export default function GlobalError({
               marginTop: 24,
               border: 0,
               borderRadius: 10,
-              background: "#0e7c86",
+              background: "#0b63d6",
               color: "#fff",
               fontSize: 15,
               fontWeight: 600,

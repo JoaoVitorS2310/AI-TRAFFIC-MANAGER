@@ -1,4 +1,4 @@
-# AI Traffic Manager
+# Shark Flow
 
 Plataforma SaaS de gestão de tráfego pago com IA. As 10 etapas do roadmap foram executadas e
 validadas; itens que dependem de credenciais externas estão implementados em código, mas

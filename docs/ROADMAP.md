@@ -1,4 +1,4 @@
-# Roadmap de execução — AI Traffic Manager
+# Roadmap de execução — Shark Flow
 
 Status final: **Etapas 1 a 10 concluídas e validadas.** Funcionalidades que dependem de credenciais externas (Meta, IA, SMTP, gateway de pagamento, instância gerenciada) estão implementadas em código, mas marcadas como não configuradas/não executadas.
 

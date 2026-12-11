@@ -73,7 +73,7 @@ export function ReportDocument({ snapshot, organizationName, reportType }: Repor
   const isDemo = snapshot.source === "demo";
 
   return (
-    <Document title="AI Traffic Manager — Relatório" author="AI Traffic Manager">
+    <Document title="Shark Flow — Relatório" author="Shark Flow">
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
           <Text style={styles.eyebrow}>{organizationName}</Text>
@@ -183,7 +183,7 @@ export function ReportDocument({ snapshot, organizationName, reportType }: Repor
         </View>
 
         <View style={styles.footer} fixed>
-          <Text>AI Traffic Manager · {isDemo ? "dados de demonstração" : "dados Meta Ads"}</Text>
+          <Text>Shark Flow · {isDemo ? "dados de demonstração" : "dados Meta Ads"}</Text>
           <Text
             render={({ pageNumber, totalPages }: { pageNumber: number; totalPages: number }) =>
               `${pageNumber} / ${totalPages}`

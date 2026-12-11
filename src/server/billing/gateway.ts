@@ -53,7 +53,7 @@ export class StripeGateway implements PaymentGateway {
             unit_amount: input.cycle === "annual" ? plan.yearlyPriceCents : plan.priceCents,
             recurring: { interval: input.cycle === "annual" ? "year" : "month" },
             product_data: {
-              name: `AI Traffic Manager — ${plan.name}`,
+              name: `Shark Flow — ${plan.name}`,
               description: plan.description,
             },
           },
@@ -99,7 +99,7 @@ export class StripeGateway implements PaymentGateway {
             unit_amount: input.cycle === "annual" ? plan.yearlyPriceCents : plan.priceCents,
             recurring: { interval: input.cycle === "annual" ? "year" : "month" },
             product_data: {
-              name: `AI Traffic Manager — ${plan.name}`,
+              name: `Shark Flow — ${plan.name}`,
               description: plan.description,
             },
           },

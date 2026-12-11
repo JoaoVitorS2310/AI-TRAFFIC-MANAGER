@@ -62,7 +62,7 @@ export function Pricing({
           x: x / window.innerWidth,
           y: y / window.innerHeight,
         },
-        colors: ["#0e7c86", "#35b8c9", "#ffb35c", "#8fd9df"],
+        colors: ["#0b63d6", "#38bdf8", "#00a6c7", "#8fd3ff"],
         ticks: 200,
         gravity: 1.2,
         decay: 0.94,
@@ -74,7 +74,7 @@ export function Pricing({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-14">
-      <style>{`.ttl-price-only button[role="switch"],.ttl-price-slot button[role="switch"]{background:#c9d6e4 !important}.ttl-price-only button[role="switch"][data-state="checked"],.ttl-price-slot button[role="switch"][data-state="checked"]{background:#0e7c86 !important}.ttl-price-only button[role="switch"] span,.ttl-price-slot button[role="switch"] span{background:#fff !important}`}</style>
+      <style>{`.ttl-price-only button[role="switch"],.ttl-price-slot button[role="switch"]{background:#c9d6e4 !important}.ttl-price-only button[role="switch"][data-state="checked"],.ttl-price-slot button[role="switch"][data-state="checked"]{background:#0b63d6 !important}.ttl-price-only button[role="switch"] span,.ttl-price-slot button[role="switch"] span{background:#fff !important}`}</style>
       <div className="mb-12 space-y-4 text-center">
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
           {title}

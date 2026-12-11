@@ -105,7 +105,7 @@ export async function POST(request: Request) {
       cycle,
       creditCardToken: token.creditCardToken,
       externalReference,
-      description: `AI Traffic Manager — ${plan.name}${annual ? " (12 parcelas mensais)" : ""}`,
+      description: `Shark Flow — ${plan.name}${annual ? " (12 parcelas mensais)" : ""}`,
       remoteIp,
     });
 

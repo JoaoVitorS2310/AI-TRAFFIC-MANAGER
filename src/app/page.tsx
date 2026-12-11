@@ -7,30 +7,30 @@ import TealTreasuryLanding, { type TtlPaletteInput } from "@/components/ui/teal-
 import { Pricing } from "@/components/ui/pricing";
 
 export const metadata: Metadata = {
-  title: "Tráfego pago com IA para clínicas em Goiânia",
+  title: "Shark Flow — tráfego pago com IA para clínicas em Goiânia",
   description:
     "Campanhas Meta Ads, métricas consolidadas e diagnósticos de IA para clínicas em Goiânia. A IA propõe, você aprova.",
   alternates: { canonical: "/" },
 };
 
-/** Paleta da landing alinhada à identidade do produto: teal, tinta naval e âmbar. */
+/** Shark Flow — água clara: gelo, ciano e oceano profundo. */
 const BRAND_PALETTE: TtlPaletteInput = {
-  page: "#f3f7fa",
+  page: "#eef7ff",
   paper: "#ffffff",
-  ink: "#0b1626",
-  muted: "#566b82",
-  rule: "#d9e3ed",
-  deep: "#07121f",
-  deepInk: "#f1f7ff",
-  deepMuted: "#93a6c6",
-  gold: "#0e7c86",
-  lilac: "#dff4f2",
-  lilacInk: "#0b3b3e",
-  accent: "#0e7c86",
+  ink: "#071c33",
+  muted: "#476585",
+  rule: "#cfe1f3",
+  deep: "#041a33",
+  deepInk: "#eef8ff",
+  deepMuted: "#8fb3d6",
+  gold: "#0b63d6",
+  lilac: "#d9ebff",
+  lilacInk: "#0a2440",
+  accent: "#0b63d6",
   accentInk: "#ffffff",
-  good: "#0d7a4d",
-  chart: ["#0e7c86", "#35b8c9", "#8fd9df"],
-  glow: ["#b8ece8", "#ffe0b8", "#d8d9ff"],
+  good: "#0b7a63",
+  chart: ["#0b63d6", "#00a6c7", "#8fd3ff"],
+  glow: ["#c9e8ff", "#bff3ff", "#d7e4ff"],
 };
 
 export default async function HomePage() {
@@ -65,7 +65,7 @@ export default async function HomePage() {
 
   return (
     <TealTreasuryLanding
-      brand="AI Traffic Manager"
+      brand="Shark Flow"
       palette={BRAND_PALETTE}
       fund="Operação de tráfego pago"
       height="100svh"

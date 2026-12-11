@@ -18,18 +18,18 @@ import {
 } from "@/components/marketing/public-shell";
 
 export const metadata: Metadata = {
-  title: "AI Traffic Manager — tráfego pago com leitura clara",
+  title: "Shark Flow — tráfego pago com leitura clara",
   description:
     "Conecte sua conta Meta Ads, entenda as métricas e decida com segurança. A IA explica cada achado e pede aprovação antes de qualquer mudança.",
   alternates: { canonical: "/home" },
   openGraph: {
-    title: "AI Traffic Manager — tráfego pago com leitura clara",
+    title: "Shark Flow — tráfego pago com leitura clara",
     description:
       "Campanhas Meta Ads, métricas consolidadas e diagnósticos de IA com aprovação humana.",
     url: "/home",
     locale: "pt_BR",
-    siteName: "AI Traffic Manager",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI Traffic Manager" }],
+    siteName: "Shark Flow",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shark Flow" }],
   },
 };
 

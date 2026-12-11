@@ -63,7 +63,7 @@ export async function POST(request: Request) {
     }
 
     const product = await stripe.products.create({
-      name: `AI Traffic Manager — ${plan.name}`,
+      name: `Shark Flow — ${plan.name}`,
       description: plan.description,
     });
 

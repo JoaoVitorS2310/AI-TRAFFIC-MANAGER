@@ -78,7 +78,7 @@ SMTP_HOST="smtp.seuprovedor.com"
 SMTP_PORT="587"
 SMTP_USER="..."
 SMTP_PASS="..."
-EMAIL_FROM="AI Traffic Manager <contato@seudominio.com>"
+EMAIL_FROM="Shark Flow <contato@seudominio.com>"
 ```
 
 Sem SMTP, as mensagens de e-mail aparecem apenas na interface; em dev o link pode ser impresso no console com `DEV_MAIL_FALLBACK="true"`.

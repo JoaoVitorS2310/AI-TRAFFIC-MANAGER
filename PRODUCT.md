@@ -58,7 +58,7 @@ contas de anúncios e plano, com papéis owner/admin/member/viewer.
 
 ## Brand Commitments
 
-Nome: AI Traffic Manager. Interface em português brasileiro. Voz direta e transparente:
+Nome: Shark Flow. Interface em português brasileiro. Voz direta e transparente:
 explicar evidência, diagnóstico e recomendação sem prometer resultados. A identidade visual
 está registrada no código e não faz parte deste documento de verdade do produto.
 

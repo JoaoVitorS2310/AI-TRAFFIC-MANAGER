@@ -15,7 +15,7 @@ const DEMO_CARDS: LiquidWalletCard[] = [
   { id: "amex", label: "Amex de teste", theme: "deep", brand: "AMEX", last4: "0005", holder: "Cliente ATM", expiry: "03/30" },
 ];
 
-export function PaymentsPanel({ organizationName = "AI Traffic Manager" }: { organizationName?: string }) {
+export function PaymentsPanel({ organizationName = "Shark Flow" }: { organizationName?: string }) {
   const [tone, setTone] = useState<"light" | "dark">("light");
 
   // Mantém o checkout no mesmo tema do app (classe .dark no <html>).

@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 
 export const metadata: Metadata = {
   title: "Página não encontrada",
-  description: "O endereço acessado não existe no AI Traffic Manager.",
+  description: "O endereço acessado não existe no Shark Flow.",
 };
 
 export default function NotFound() {

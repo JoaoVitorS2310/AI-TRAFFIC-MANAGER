@@ -1,6 +1,6 @@
 # Segurança
 
-Modelo de segurança **atual** do AI Traffic Manager, baseado no código deste repositório. Não descreve intenções futuras como se já estivessem implementadas.
+Modelo de segurança **atual** do Shark Flow, baseado no código deste repositório. Não descreve intenções futuras como se já estivessem implementadas.
 
 ## 1. Autenticação (better-auth)
 

@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     const reference = `${tenant.organizationId}|${plan.code}|${parsed.data.cycle}|${Date.now()}`;
 
     const subscription = await mercadopago.createSubscription({
-      reason: `AI Traffic Manager — ${plan.name} ${parsed.data.cycle === "annual" ? "anual" : "mensal"}`,
+      reason: `Shark Flow — ${plan.name} ${parsed.data.cycle === "annual" ? "anual" : "mensal"}`,
       externalReference: reference,
       payerEmail: tenant.userEmail,
       cardTokenId: parsed.data.token,

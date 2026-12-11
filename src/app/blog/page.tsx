@@ -39,17 +39,17 @@ const guides: Guide[] = [
 ];
 
 export const metadata: Metadata = {
-  title: "Guias de tráfego pago — AI Traffic Manager",
+  title: "Guias de tráfego pago — Shark Flow",
   description:
     "Guias curtos sobre CPL, CTR e aprovação humana, baseados no playbook de tráfego pago usado pela IA da plataforma.",
   alternates: { canonical: "/blog" },
   openGraph: {
-    title: "Guias de tráfego pago — AI Traffic Manager",
+    title: "Guias de tráfego pago — Shark Flow",
     description: "Conceitos de Meta Ads explicados sem promessa de resultado.",
     url: "/blog",
     locale: "pt_BR",
-    siteName: "AI Traffic Manager",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI Traffic Manager" }],
+    siteName: "Shark Flow",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shark Flow" }],
   },
 };
 

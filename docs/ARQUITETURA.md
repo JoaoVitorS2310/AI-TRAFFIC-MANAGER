@@ -1,4 +1,4 @@
-# AI Traffic Manager — Arquitetura técnica (v1)
+# Shark Flow — Arquitetura técnica (v1)
 
 > Documento vivo. Última atualização: 07/12/2026 — Todas as 10 etapas concluídas e validadas (typecheck, 51 testes + 4 E2E, build, auditoria limpa). Integração Meta real aguarda credenciais.
 

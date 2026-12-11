@@ -17,17 +17,17 @@ import {
 } from "@/components/marketing/public-shell";
 
 export const metadata: Metadata = {
-  title: "Capacidades e planos — AI Traffic Manager",
+  title: "Capacidades e planos — Shark Flow",
   description:
     "Meta Ads com insights de IA, otimizações com aprovação humana, relatórios e planos por capacidade. Preços em BRL definidos no servidor.",
   alternates: { canonical: "/servicos" },
   openGraph: {
-    title: "Capacidades e planos — AI Traffic Manager",
+    title: "Capacidades e planos — Shark Flow",
     description: "Gestão de Meta Ads com IA que explica, propõe e espera a sua aprovação.",
     url: "/servicos",
     locale: "pt_BR",
-    siteName: "AI Traffic Manager",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI Traffic Manager" }],
+    siteName: "Shark Flow",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shark Flow" }],
   },
 };
 

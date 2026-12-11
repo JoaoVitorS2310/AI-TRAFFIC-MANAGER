@@ -20,12 +20,12 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "AI Traffic Manager — tráfego pago com leitura clara",
-    template: "%s | AI Traffic Manager",
+    default: "Shark Flow — tráfego pago com leitura clara",
+    template: "%s | Shark Flow",
   },
   description:
-    "Gestão inteligente de tráfego pago em Goiânia: campanhas Meta Ads, métricas consolidadas e diagnósticos de IA com aprovação humana.",
-  applicationName: "AI Traffic Manager",
+    "Gestão inteligente de tráfego pago: campanhas Meta Ads, métricas consolidadas e diagnósticos de IA com aprovação humana.",
+  applicationName: "Shark Flow",
   keywords: [
     "tráfego pago",
     "Meta Ads",
@@ -34,8 +34,8 @@ export const metadata: Metadata = {
     "IA para marketing",
     "clínicas",
   ],
-  authors: [{ name: "AI Traffic Manager" }],
-  creator: "AI Traffic Manager",
+  authors: [{ name: "Shark Flow" }],
+  creator: "Shark Flow",
   alternates: { canonical: "/" },
   robots: {
     index: true,
@@ -45,17 +45,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    siteName: "AI Traffic Manager",
+    siteName: "Shark Flow",
     url: "/",
-    title: "AI Traffic Manager — tráfego pago com leitura clara",
+    title: "Shark Flow — tráfego pago com leitura clara",
     description:
       "Invista, entenda e decida com evidência. Campanhas Meta Ads, métricas consolidadas e IA que propõe — nunca muda nada sem sua aprovação.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "AI Traffic Manager — tráfego pago com leitura clara",
+    title: "Shark Flow — tráfego pago com leitura clara",
     description:
-      "Campanhas Meta Ads, métricas consolidadas e diagnósticos de IA para operações de tráfego pago em Goiânia.",
+      "Campanhas Meta Ads, métricas consolidadas e diagnósticos de IA com aprovação humana.",
   },
   formatDetection: { telephone: false },
 };
@@ -64,8 +64,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f6fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#080d18" },
+    { media: "(prefers-color-scheme: light)", color: "#eaf5ff" },
+    { media: "(prefers-color-scheme: dark)", color: "#041424" },
   ],
 };
 

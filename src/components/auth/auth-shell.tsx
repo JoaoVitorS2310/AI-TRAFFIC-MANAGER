@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, BarChart3, LockKeyhole, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, LockKeyhole, ShieldCheck, Users } from "lucide-react";
+import { SharkMark } from "@/components/brand/shark-mark";
 import { PageTransition } from "@/components/ui/page-transition";
 
 /** Layout split-screen para autenticação; no mobile o painel vira topo compacto. */
@@ -25,11 +26,11 @@ export function AuthShell({
           <div aria-hidden className="auth-orbit atm-glow -left-16 -top-24 h-96 w-96 opacity-50" />
           <div aria-hidden className="auth-orbit absolute -bottom-32 -right-24 size-96 rounded-full border-[3rem] border-white/10" />
           <div className="auth-brand-in relative">
-            <Link href="/" className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight" aria-label="AI Traffic Manager — início">
+            <Link href="/" className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight" aria-label="Shark Flow — início">
               <span className="atm-brand-gradient flex size-9 items-center justify-center rounded-lg text-primary-foreground shadow-[0_4px_12px_-6px_var(--brand-glow)]">
-                <BarChart3 className="size-5" aria-hidden />
+                <SharkMark className="size-5" />
               </span>
-              AI Traffic Manager
+              Shark Flow
             </Link>
             <div className="mt-20 max-w-md">
               <p className="atm-display text-4xl text-deep-ink">
@@ -50,11 +51,11 @@ export function AuthShell({
 
         <section className="flex min-h-screen w-full flex-col px-5 py-6 sm:px-8 lg:w-1/2 lg:px-16 lg:py-10">
           <div className="flex items-center justify-between lg:justify-end">
-            <Link href="/" className="flex items-center gap-2 font-semibold lg:hidden" aria-label="AI Traffic Manager — início">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <BarChart3 aria-hidden className="size-4" />
+            <Link href="/" className="flex items-center gap-2 font-semibold lg:hidden" aria-label="Shark Flow — início">
+              <span className="atm-brand-gradient flex size-8 items-center justify-center rounded-lg text-primary-foreground">
+                <SharkMark className="size-4" />
               </span>
-              AI Traffic Manager
+              Shark Flow
             </Link>
             <Link
               href={backHref}

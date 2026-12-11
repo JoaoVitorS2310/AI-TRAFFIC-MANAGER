@@ -76,7 +76,7 @@ const authEnv = getAuthEnv();
 const appUrl = authEnv.NEXT_PUBLIC_APP_URL || authEnv.BETTER_AUTH_URL;
 
 export const auth = betterAuth({
-  appName: "AI Traffic Manager",
+  appName: "Shark Flow",
   secret: authEnv.BETTER_AUTH_SECRET,
   baseURL: authEnv.BETTER_AUTH_URL,
   database: prismaAdapter(prisma, { provider: "postgresql" }),
@@ -148,7 +148,7 @@ export const auth = betterAuth({
     sendResetPassword: async ({ user, url, token }) => {
       await sendMail({
         to: user.email,
-        subject: "Redefinição de senha — AI Traffic Manager",
+        subject: "Redefinição de senha — Shark Flow",
         text: `Recebemos um pedido para redefinir sua senha.\n\nAbra este link: ${url}\n\nToken: ${token}\n\nSe não foi você, ignore este e-mail.`,
       });
     },
@@ -159,7 +159,7 @@ export const auth = betterAuth({
     sendVerificationEmail: async ({ user, url, token }) => {
       await sendMail({
         to: user.email,
-        subject: "Confirme seu e-mail — AI Traffic Manager",
+        subject: "Confirme seu e-mail — Shark Flow",
         text: `Confirme seu e-mail para convites e segurança da conta.\n\nLink: ${url}\n\nToken: ${token}`,
       });
     },
@@ -204,7 +204,7 @@ export const auth = betterAuth({
       sendInvitationEmail: async ({ email, inviter, organization: org, id }) => {
         await sendMail({
           to: email,
-          subject: `Convite para ${org.name} — AI Traffic Manager`,
+          subject: `Convite para ${org.name} — Shark Flow`,
           text: `${inviter.user.name} convidou você para ${org.name}.\n\nAceite o convite: ${appUrl}/convite/${id}\n\nVocê precisa estar autenticado e com o e-mail verificado.`,
         });
       },

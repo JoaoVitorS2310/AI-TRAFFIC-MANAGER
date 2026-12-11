@@ -100,7 +100,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${guide.title} — Guias AI Traffic Manager`,
+    title: `${guide.title} — Guias Shark Flow`,
     description: guide.lead,
     alternates: { canonical: `/blog/${guide.slug}` },
     openGraph: {
@@ -108,7 +108,7 @@ export async function generateMetadata({
       description: guide.lead,
       url: `/blog/${guide.slug}`,
       locale: "pt_BR",
-      siteName: "AI Traffic Manager",
+      siteName: "Shark Flow",
       images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: guide.title }],
     },
   };

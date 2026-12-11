@@ -15,17 +15,17 @@ import {
 } from "@/components/marketing/public-shell";
 
 export const metadata: Metadata = {
-  title: "Sobre o produto — AI Traffic Manager",
+  title: "Sobre o produto — Shark Flow",
   description:
-    "Os princípios por trás da AI Traffic Manager: humano decide, evidência antes de afirmação, transparência sobre origem, isolamento por organização e explicabilidade.",
+    "Os princípios por trás da Shark Flow: humano decide, evidência antes de afirmação, transparência sobre origem, isolamento por organização e explicabilidade.",
   alternates: { canonical: "/sobre" },
   openGraph: {
-    title: "Sobre o produto — AI Traffic Manager",
+    title: "Sobre o produto — Shark Flow",
     description: "IA de tráfego pago que explica, com o humano no controle.",
     url: "/sobre",
     locale: "pt_BR",
-    siteName: "AI Traffic Manager",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI Traffic Manager" }],
+    siteName: "Shark Flow",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shark Flow" }],
   },
 };
 
@@ -67,7 +67,7 @@ export default function SobrePage() {
     <PublicShell
       eyebrow="Sobre o produto"
       title="Explicar antes de prometer"
-      description="A AI Traffic Manager é uma plataforma de gestão de tráfego pago em português brasileiro. O objetivo é tornar o raciocínio por trás de cada recomendação auditável e manter o humano no controle."
+      description="O Shark Flow é uma plataforma de gestão de tráfego pago em português brasileiro. O objetivo é tornar o raciocínio por trás de cada recomendação auditável e manter o humano no controle."
     >
       <section aria-label="Princípios" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {principles.map((principle) => (

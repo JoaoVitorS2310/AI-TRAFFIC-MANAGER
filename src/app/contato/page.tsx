@@ -9,17 +9,17 @@ import {
 } from "@/components/marketing/public-shell";
 
 export const metadata: Metadata = {
-  title: "Como receber ajuda — AI Traffic Manager",
+  title: "Como receber ajuda — Shark Flow",
   description:
     "O atendimento é feito dentro da própria organização, pelo administrador da conta. Veja os canais disponíveis na plataforma e o tutorial de Meta Ads.",
   alternates: { canonical: "/contato" },
   openGraph: {
-    title: "Como receber ajuda — AI Traffic Manager",
+    title: "Como receber ajuda — Shark Flow",
     description: "Atendimento dentro da organização e tutorial de configuração da Meta Ads.",
     url: "/contato",
     locale: "pt_BR",
-    siteName: "AI Traffic Manager",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AI Traffic Manager" }],
+    siteName: "Shark Flow",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Shark Flow" }],
   },
 };
 

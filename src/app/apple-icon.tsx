@@ -3,6 +3,7 @@ import { ImageResponse } from "next/og";
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
+/** Ícone iOS: oceano profundo com a letra S em gradiente de água. */
 export default function AppleIcon() {
   return new ImageResponse(
     (
@@ -13,15 +14,31 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#08111f",
+          background: "linear-gradient(145deg, #0b63d6 0%, #041a33 100%)",
           borderRadius: 40,
         }}
       >
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 10 }}>
-          <div style={{ width: 18, height: 44, background: "#35e0d0", borderRadius: 6 }} />
-          <div style={{ width: 18, height: 72, background: "#7be0a1", borderRadius: 6 }} />
-          <div style={{ width: 18, height: 100, background: "#ffb35c", borderRadius: 6 }} />
+        <div
+          style={{
+            display: "flex",
+            fontSize: 108,
+            fontWeight: 700,
+            color: "#eaf7ff",
+            letterSpacing: -6,
+          }}
+        >
+          SF
         </div>
+        <div
+          style={{
+            position: "absolute",
+            bottom: 26,
+            width: 72,
+            height: 5,
+            borderRadius: 999,
+            background: "#38bdf8",
+          }}
+        />
       </div>
     ),
     { ...size },

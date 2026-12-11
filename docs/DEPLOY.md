@@ -1,6 +1,6 @@
 # Deploy
 
-Guia operacional do AI Traffic Manager (Next.js 16 + Prisma 7 + PostgreSQL). Vale para Vercel e para VPS com Docker ou systemd. Este documento cobre apenas o que existe no projeto: monolito Next.js com route handlers, Prisma migrations e storage local de criativos.
+Guia operacional do Shark Flow (Next.js 16 + Prisma 7 + PostgreSQL). Vale para Vercel e para VPS com Docker ou systemd. Este documento cobre apenas o que existe no projeto: monolito Next.js com route handlers, Prisma migrations e storage local de criativos.
 
 ## 1. Pré-requisitos
 
@@ -68,7 +68,7 @@ Nunca rode `prisma migrate dev` em produção: ele pode resetar o banco. O coman
 ```ini
 # /etc/systemd/system/ai-traffic-manager.service
 [Unit]
-Description=AI Traffic Manager
+Description=Shark Flow
 After=network.target postgresql.service
 
 [Service]

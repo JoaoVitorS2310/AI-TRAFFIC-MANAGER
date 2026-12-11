@@ -109,7 +109,7 @@ export function LoginSso({ callbackUrl = "/dashboard", demoAvailable = false }: 
         <span className="flex size-9 items-center justify-center rounded-lg bg-white/15 backdrop-blur">
           <Sparkles aria-hidden className="size-5" />
         </span>
-        AI Traffic Manager
+        Shark Flow
       </div>
       <Link href="/" className="absolute right-6 top-6 inline-flex items-center gap-2 text-sm text-white/80 transition-colors ">
         <ArrowLeft aria-hidden className="size-4" /> Voltar ao site

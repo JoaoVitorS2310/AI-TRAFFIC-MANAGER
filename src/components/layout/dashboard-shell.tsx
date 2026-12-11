@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { SharkMark } from "@/components/brand/shark-mark";
 import {
   ArrowLeft,
-  BarChart3,
   ChevronDown,
   ChevronsLeft,
   ChevronsRight,
@@ -55,7 +55,7 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
     <span className="atm-brand-gradient relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl text-primary-foreground shadow-[0_6px_16px_-8px_var(--brand-glow)]">
       <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(255_255_255/0.18),transparent_55%)]" />
       <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />
-      <BarChart3 aria-hidden className={cn("relative", compact ? "size-4" : "size-[18px]")} />
+      <SharkMark className={cn("relative", compact ? "size-4" : "size-[18px]")} />
     </span>
   );
 }
@@ -209,15 +209,15 @@ export function DashboardShell({
           <Link
             href="/dashboard"
             transitionTypes={["nav-forward"]}
-            aria-label="AI Traffic Manager — visão geral"
+            aria-label="Shark Flow — visão geral"
             className="flex items-center gap-3 font-semibold tracking-tight"
           >
             <BrandMark />
             {!collapsed && (
               <span className="min-w-0">
-                <span className="block truncate text-sm">AI Traffic Manager</span>
+                <span className="block truncate text-sm">Shark Flow</span>
                 <span className="block text-[11px] font-normal text-muted-foreground">
-                  Tráfego pago, sem achismo
+                  Tráfego com correnteza clara
                 </span>
               </span>
             )}
@@ -282,7 +282,7 @@ export function DashboardShell({
         <div className="mb-8 flex items-center justify-between">
           <Link href="/dashboard" onClick={() => closeDrawer()} className="flex items-center gap-3 font-semibold">
             <BrandMark />
-            AI Traffic Manager
+            Shark Flow
           </Link>
           <Button variant="ghost" size="icon" onClick={() => closeDrawer()} aria-label="Fechar menu">
             <X aria-hidden />
