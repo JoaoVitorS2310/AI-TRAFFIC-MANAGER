@@ -7,7 +7,6 @@ import { getDemoDashboardData, DEMO_LABEL } from "@/lib/demo/dashboard";
 import { PageTransition } from "@/components/ui/page-transition";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { DemoBanner } from "@/components/dashboard/demo-banner";
 import { OwnerDashboard } from "@/components/dashboard/owner-dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -61,8 +60,6 @@ export default function DashboardPage() {
         <Suspense fallback={<div aria-busy="true"><Skeleton className="h-24 rounded-lg" /></div>}>
           <ProfileAlert />
         </Suspense>
-
-        <DemoBanner />
 
         <Suspense fallback={null}>
           <BeginnerShortcut />

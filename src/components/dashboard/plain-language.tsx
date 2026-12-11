@@ -24,18 +24,18 @@ export type GlossaryTerm = keyof typeof GLOSSARY;
 export function Term({ term, children }: { term: GlossaryTerm; children?: ReactNode }) {
   const id = useId();
   return (
-    <span className="group relative inline-flex">
+    <span className="relative inline-flex">
       <button
         type="button"
         aria-describedby={id}
-        className="rounded-sm decoration-primary/60 underline decoration-dotted underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="peer rounded-sm decoration-primary/60 underline decoration-dotted underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {children ?? term}
       </button>
       <span
         id={id}
         role="tooltip"
-        className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-[var(--z-toast)] w-max max-w-60 -translate-x-1/2 rounded-lg border border-border bg-popover px-3 py-2 text-left text-xs font-normal leading-relaxed text-popover-foreground opacity-0 shadow-[var(--atm-shadow-md)] transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+        className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-[var(--z-toast)] w-max max-w-60 -translate-x-1/2 rounded-lg border border-border bg-popover px-3 py-2 text-left text-xs font-normal leading-relaxed text-popover-foreground opacity-0 shadow-[var(--atm-shadow-md)] transition-opacity peer-hover:opacity-100 peer-focus-visible:opacity-100"
       >
         {GLOSSARY[term]}
       </span>

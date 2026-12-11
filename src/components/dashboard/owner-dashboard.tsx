@@ -1,10 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import NumberFlow from "@number-flow/react";
-import { useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronDown, Eye, Handshake, MousePointer2, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { ArrowRight, ChevronDown, Eye, Handshake, MousePointer2, Sparkles } from "lucide-react";
 import { formatCents, formatDate, formatNumber, formatPercent } from "@/lib/format";
 import type { DashboardData } from "@/lib/demo/dashboard";
 import { OwnerTrendChart } from "@/components/dashboard/owner-trend-chart";
@@ -36,26 +34,20 @@ function NumberCard({
   detail: string;
   term: GlossaryTerm;
 }) {
-  const reduced = useReducedMotion();
   const good = lowerIsBetter ? pct < 0 : pct > 0;
 
   return (
-    <article className="atm-surface-raised atm-lift flex min-h-40 flex-col rounded-2xl border border-border/80 p-5 shadow-[var(--atm-shadow-sm)]">
-      <p className="atm-kicker">
+    <article className="atm-surface-raised atm-lift flex flex-col rounded-2xl border border-border/80 p-6 shadow-[var(--atm-shadow-sm)] sm:p-7">
+      <p className="text-xs font-medium uppercase tracking-[0.12em] text-primary">
         <Term term={term}>{label}</Term>
       </p>
-      <p className="atm-numeric mt-4 text-3xl font-semibold sm:text-4xl">
-        <NumberFlow
-          value={value}
-          locales="pt-BR"
-          format={money ? { style: "currency", currency: "BRL" } : { maximumFractionDigits: 0 }}
-          transformTiming={{ duration: reduced ? 0 : 500, easing: "ease-out" }}
-        />
+      <p className="atm-numeric atm-count mt-5 text-[1.9rem] font-semibold leading-none tracking-tight sm:text-4xl">
+        {money ? formatCents(value) : formatNumber(value)}
       </p>
-      <p className="mt-2 text-sm font-medium">
-        <span className={good ? "text-success" : "text-warning"}>{explainVariation(pct, lowerIsBetter)}</span>
+      <p className={`mt-4 text-sm font-medium ${good ? "text-success" : "text-warning"}`}>
+        {explainVariation(pct, lowerIsBetter)}
       </p>
-      <p className="mt-auto pt-3 text-xs leading-relaxed text-muted-foreground">{detail}</p>
+      <p className="mt-auto border-t border-border/70 pt-4 text-sm leading-relaxed text-muted-foreground">{detail}</p>
     </article>
   );
 }
@@ -90,38 +82,35 @@ function MoneyPath({ data }: { data: DashboardData }) {
   const top = Math.max(impressions, 1);
 
   return (
-    <section aria-labelledby="money-path-title" className="ctrl-card p-6 sm:p-8">
+    <section aria-labelledby="money-path-title" className="ctrl-card p-6 sm:p-8 lg:p-10">
       <h2 id="money-path-title" className="text-xl font-semibold tracking-tight sm:text-2xl">
         Para onde foi seu dinheiro
       </h2>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         Três passos simples: alguém viu, alguém clicou, alguém chamou você.
       </p>
-      <ol className="mt-6 grid gap-4 md:grid-cols-3">
+      <ol className="mt-7 grid gap-5 md:grid-cols-3">
         {stages.map((stage, index) => {
           const Icon = stage.icon;
           const rate = index === 0 ? null : index === 1 ? clicks / top : leads / Math.max(clicks, 1);
           return (
-            <li key={stage.label} className="rounded-xl border border-border bg-muted/40 p-4">
+            <li key={stage.label} className="rounded-2xl border border-border bg-muted/30 p-5">
               <div className="flex items-center gap-2">
                 <Icon aria-hidden className="size-4 text-primary" />
                 <h3 className="text-sm font-semibold">
                   <Term term={stage.term}>{stage.label}</Term>
                 </h3>
               </div>
-              <p className="atm-numeric mt-3 text-2xl font-semibold">{formatNumber(stage.value)}</p>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{stage.detail}</p>
-              <span
-                aria-hidden
-                className="mt-4 block h-1.5 w-full overflow-hidden rounded-full bg-border"
-              >
+              <p className="atm-numeric mt-4 text-2xl font-semibold tracking-tight">{formatNumber(stage.value)}</p>
+              <p className="mt-2 min-h-10 text-sm leading-relaxed text-muted-foreground">{stage.detail}</p>
+              <span aria-hidden className="mt-4 block h-1.5 w-full overflow-hidden rounded-full bg-border">
                 <span
                   className="block h-full rounded-full bg-primary"
                   style={{ width: `${Math.max(3, (stage.value / top) * 100)}%` }}
                 />
               </span>
               {rate !== null && (
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className="mt-3 text-sm text-muted-foreground">
                   De cada 100 da etapa anterior, <strong className="text-foreground">{formatPercent(rate, 1)}</strong> chegaram aqui.
                 </p>
               )}
@@ -149,11 +138,7 @@ function buildAdvice(data: DashboardData): Advice[] {
       id: "best",
       title: "Siga com o que já está funcionando",
       diagnosis: `A campanha “${best.name}” está trazendo conversas pelo menor custo.`,
-      evidence: (
-        <>
-          {formatCents(best.cplCents)} por conversa · {formatNumber(best.leads)} conversas
-        </>
-      ),
+      evidence: <>{formatCents(best.cplCents)} por conversa · {formatNumber(best.leads)} conversas</>,
       detail: "Manter o investimento dessa campanha costuma ser mais seguro do que mudar tudo de uma vez. Qualquer ajuste ainda precisa da sua aprovação.",
     });
   }
@@ -162,11 +147,7 @@ function buildAdvice(data: DashboardData): Advice[] {
       id: "worst",
       title: "Dê uma olhada na campanha mais cara",
       diagnosis: `A campanha “${worst.name}” está custando mais caro por conversa do que as outras.`,
-      evidence: (
-        <>
-          {formatCents(worst.cplCents)} por conversa · {formatNumber(worst.leads)} conversas
-        </>
-      ),
+      evidence: <>{formatCents(worst.cplCents)} por conversa · {formatNumber(worst.leads)} conversas</>,
       detail: "Antes de mexer no valor, vale conferir o anúncio e o público dessa campanha. A IA pode ajudar a comparar com as demais.",
     });
   }
@@ -175,11 +156,7 @@ function buildAdvice(data: DashboardData): Advice[] {
       id: "clicks",
       title: "Poucas pessoas clicaram no anúncio",
       diagnosis: "De cada 100 pessoas que viram o anúncio, poucas foram até o clique.",
-      evidence: (
-        <>
-          {formatPercent(clickRate, 1)} de <Term term="CTR">cliques</Term> no período
-        </>
-      ),
+      evidence: <>{formatPercent(clickRate, 1)} de <Term term="CTR">cliques</Term> no período</>,
       detail: "Isso pode dizer que o anúncio não chamou atenção. Testar outra imagem ou texto é uma hipótese — não uma conclusão.",
     });
   }
@@ -195,28 +172,32 @@ function NextSteps({ data }: { data: DashboardData }) {
       <h2 id="next-steps-title" className="text-xl font-semibold tracking-tight sm:text-2xl">
         O que fazer agora
       </h2>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
         Três sugestões baseadas apenas nos números deste período. Nada é aplicado sem sua aprovação.
       </p>
-      <div className="mt-5 grid gap-4 md:grid-cols-3">
+      <div className="mt-6 grid gap-6 md:grid-cols-3">
         {advice.map((item, index) => (
-          <article key={item.id} className="ctrl-card atm-surface flex flex-col p-5">
-            <span className="atm-kicker">Prioridade {index + 1}</span>
-            <h3 className="mt-3 text-base font-semibold leading-snug">{item.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.diagnosis}</p>
-            <p className="mt-3 rounded-lg bg-muted/60 p-3 text-xs leading-relaxed text-foreground">
-              Evidência: {item.evidence}
-            </p>
+          <article key={item.id} className="ctrl-card atm-surface flex flex-col rounded-2xl p-6">
+            <p className="text-xs font-medium uppercase tracking-[0.12em] text-primary">Prioridade {index + 1}</p>
+            <h3 className="mt-4 text-base font-semibold leading-snug">{item.title}</h3>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.diagnosis}</p>
+            <p className="mt-4 rounded-xl bg-muted/60 p-4 text-sm leading-relaxed">{item.evidence}</p>
             <button
               type="button"
               aria-expanded={openId === item.id}
+              aria-controls={`advice-${item.id}`}
               onClick={() => setOpenId((current) => (current === item.id ? null : item.id))}
-              className="mt-4 inline-flex items-center gap-1.5 self-start rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-5 inline-flex items-center gap-1.5 self-start rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Entender melhor <ChevronDown aria-hidden className={`size-4 transition-transform ${openId === item.id ? "rotate-180" : ""}`} />
+              Entender melhor
+              <ChevronDown aria-hidden className={`size-4 transition-transform ${openId === item.id ? "rotate-180" : ""}`} />
             </button>
-            {openId === item.id && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.detail}</p>}
-            <p className="mt-auto pt-5">
+            {openId === item.id && (
+              <p id={`advice-${item.id}`} className="mt-4 border-t border-border pt-4 text-sm leading-relaxed text-muted-foreground">
+                {item.detail}
+              </p>
+            )}
+            <p className="mt-auto pt-6">
               <Link href="/ai" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline">
                 Perguntar à IA <ArrowRight aria-hidden className="size-3.5" />
               </Link>
@@ -233,30 +214,30 @@ function CampaignsSimplified({ data }: { data: DashboardData }) {
   const maxCpl = Math.max(...data.campaigns.map((campaign) => campaign.cplCents), 1);
 
   return (
-    <section aria-labelledby="campaigns-title" className="ctrl-card p-6 sm:p-8">
+    <section aria-labelledby="campaigns-title" className="ctrl-card p-6 sm:p-8 lg:p-10">
       <h2 id="campaigns-title" className="text-xl font-semibold tracking-tight sm:text-2xl">
         Suas campanhas, sem complicação
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">
         Custo por conversa e quantidade de conversas de cada uma.
       </p>
-      <ul className="mt-5 space-y-3">
+      <ul className="mt-6 space-y-4">
         {data.campaigns.map((campaign) => (
-          <li key={campaign.id} className="rounded-xl border border-border bg-muted/30 p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
+          <li key={campaign.id} className="rounded-2xl border border-border bg-muted/30 p-5">
+            <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="truncate font-medium" title={campaign.name}>{campaign.name}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground">
                   {campaign.status === "ACTIVE" ? "Rodando agora" : "Pausada"} ·{" "}
                   <Term term="conjunto de anúncios">campanha</Term>
                 </p>
               </div>
               <div className="text-right">
-                <p className="font-semibold tabular-nums">{formatCents(campaign.cplCents)}</p>
-                <p className="text-xs text-muted-foreground">por conversa · {formatNumber(campaign.leads)} conversas</p>
+                <p className="atm-numeric font-semibold tabular-nums">{formatCents(campaign.cplCents)}</p>
+                <p className="text-sm text-muted-foreground">por conversa · {formatNumber(campaign.leads)} conversas</p>
               </div>
             </div>
-            <span aria-hidden className="mt-3 block h-1.5 w-full overflow-hidden rounded-full bg-border">
+            <span aria-hidden className="mt-4 block h-1.5 w-full overflow-hidden rounded-full bg-border">
               <span
                 className="block h-full rounded-full bg-primary"
                 style={{ width: `${Math.max(8, (campaign.cplCents / maxCpl) * 100)}%` }}
@@ -265,21 +246,21 @@ function CampaignsSimplified({ data }: { data: DashboardData }) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-muted-foreground">Barra menor = conversa mais barata.</p>
+      <p className="mt-4 text-sm text-muted-foreground">Barra menor = conversa mais barata.</p>
 
       <button
         type="button"
         aria-expanded={expanded}
         aria-controls="campaigns-details"
         onClick={() => setExpanded((value) => !value)}
-        className="mt-5 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mt-6 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {expanded ? "Ocultar detalhes" : "Ver detalhes"}
         <ChevronDown aria-hidden className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`} />
       </button>
       {expanded && (
-        <div id="campaigns-details" className="mt-4">
-          <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+        <div id="campaigns-details" className="mt-5">
+          <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
             <Term term="CTR">CTR</Term>: de cada 100 pessoas que viram, quantas clicaram.{" "}
             <Term term="impressões">Impressões</Term>: quantas vezes o anúncio apareceu.{" "}
             <Term term="cliques">Cliques</Term>: quantas pessoas tocaram no anúncio.
@@ -294,12 +275,12 @@ function CampaignsSimplified({ data }: { data: DashboardData }) {
 function Glossary() {
   const terms: GlossaryTerm[] = ["investimento", "conversas", "custo por conversa", "impressões", "cliques", "CTR", "CPM"];
   return (
-    <section aria-labelledby="glossary-title" className="ctrl-card p-6">
+    <section aria-labelledby="glossary-title" className="ctrl-card p-6 sm:p-8">
       <h2 id="glossary-title" className="text-base font-semibold">
         Palavras que aparecem por aqui
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">Passe o mouse ou use o teclado em cada termo para ver a explicação.</p>
-      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      <p className="mt-2 text-sm text-muted-foreground">Passe o mouse ou use o teclado em cada termo para ver a explicação.</p>
+      <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
         {terms.map((term) => (
           <li key={term}><Term term={term} /></li>
         ))}
@@ -317,17 +298,17 @@ export function OwnerDashboard({ data }: { data: DashboardData }) {
       : `${formatDate(data.period.start)} a ${formatDate(data.period.end)}`;
 
   return (
-    <div className="flex flex-col gap-8 sm:gap-10">
+    <div className="flex flex-col gap-12 sm:gap-16">
       <Reveal index={0}>
-        <header className="flex flex-wrap items-end justify-between gap-4">
+        <header className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="atm-kicker">Seu resumo</p>
+            <p className="text-xs font-medium uppercase tracking-[0.12em] text-primary">Seu resumo</p>
             <h1 className="atm-display mt-3 text-3xl sm:text-4xl lg:text-5xl">Olá! Veja como foi o seu período</h1>
-            <p className="mt-2 text-sm text-muted-foreground">{periodLabel} · últimos 30 dias</p>
+            <p className="mt-3 text-sm text-muted-foreground">{periodLabel} · últimos 30 dias</p>
           </div>
           <span
             title="O período é fixo enquanto os dados são de demonstração."
-            className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-full border border-border bg-card px-4 text-sm text-muted-foreground"
+            className="inline-flex h-11 cursor-not-allowed items-center rounded-full border border-border bg-card px-5 text-sm text-muted-foreground"
             aria-disabled="true"
           >
             Últimos 30 dias
@@ -336,18 +317,18 @@ export function OwnerDashboard({ data }: { data: DashboardData }) {
       </Reveal>
 
       <Reveal index={1}>
-        <section aria-labelledby="status-title" className="atm-surface-raised atm-hairline-top relative overflow-hidden rounded-3xl border border-border/80 p-6 shadow-[var(--atm-shadow-md)] sm:p-8">
+        <section aria-labelledby="status-title" className="atm-surface-raised atm-hairline-top relative overflow-hidden rounded-3xl border border-border/80 p-6 shadow-[var(--atm-shadow-sm)] sm:p-10 lg:p-12">
           <div aria-hidden className="atm-ambient pointer-events-none absolute inset-0" />
           <div className="relative">
-            <p id="status-title" className="atm-kicker">Em uma frase</p>
-            <p className="mt-3 max-w-3xl text-xl font-medium leading-relaxed text-balance sm:text-2xl lg:text-3xl">
+            <p id="status-title" className="text-xs font-medium uppercase tracking-[0.12em] text-primary">Em uma frase</p>
+            <p className="mt-5 max-w-4xl text-lg font-medium leading-relaxed text-balance sm:text-xl lg:text-2xl">
               Nos últimos 30 dias você investiu <strong className="text-primary">{formatCents(data.current.spendCents)}</strong> e recebeu{" "}
               <strong className="text-primary">{formatNumber(data.current.leads)} conversas</strong>. Cada conversa custou{" "}
               <strong className="text-primary">{formatCents(data.current.cplCents)}</strong>.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4 border-t border-border/70 pt-6">
               <StatusBadge tone={status.tone} label={status.label} />
-              <p className="text-sm text-muted-foreground">{status.explanation} Comparado com o <Term term="período anterior">período anterior</Term>.</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">{status.explanation} Comparado com o período anterior.</p>
               <Button asChild size="sm">
                 <Link href="#o-que-fazer-agora">O que fazer agora? <ArrowRight aria-hidden /></Link>
               </Button>
@@ -357,46 +338,22 @@ export function OwnerDashboard({ data }: { data: DashboardData }) {
       </Reveal>
 
       <Reveal index={2}>
-        <section aria-label="Três números principais" className="grid gap-4 md:grid-cols-3">
-          <NumberCard
-            label="Investimento"
-            value={data.current.spendCents}
-            money
-            pct={data.variation.spendPct}
-            lowerIsBetter={false}
-            detail="Todo o dinheiro gasto em anúncios no período."
-            term="investimento"
-          />
-          <NumberCard
-            label="Conversas recebidas"
-            value={data.current.leads}
-            money={false}
-            pct={data.variation.leadsPct}
-            lowerIsBetter={false}
-            detail="Pessoas que chamaram você depois de ver o anúncio."
-            term="conversas"
-          />
-          <NumberCard
-            label="Custo por conversa"
-            value={data.current.cplCents}
-            money
-            pct={data.variation.cplPct}
-            lowerIsBetter
-            detail="Quanto você gastou, em média, para receber cada chamada."
-            term="custo por conversa"
-          />
+        <section aria-label="Três números principais" className="grid gap-6 lg:grid-cols-3">
+          <NumberCard label="Investimento" value={data.current.spendCents} money pct={data.variation.spendPct} lowerIsBetter={false} detail="Todo o dinheiro gasto em anúncios no período." term="investimento" />
+          <NumberCard label="Conversas recebidas" value={data.current.leads} money={false} pct={data.variation.leadsPct} lowerIsBetter={false} detail="Pessoas que chamaram você depois de ver o anúncio." term="conversas" />
+          <NumberCard label="Custo por conversa" value={data.current.cplCents} money pct={data.variation.cplPct} lowerIsBetter detail="Quanto você gastou, em média, para receber cada chamada." term="custo por conversa" />
         </section>
       </Reveal>
 
       <Reveal index={3}>
-        <section aria-labelledby="trend-title" className="ctrl-card p-6 sm:p-8">
+        <section aria-labelledby="trend-title" className="ctrl-card p-6 sm:p-8 lg:p-10">
           <h2 id="trend-title" className="text-xl font-semibold tracking-tight sm:text-2xl">
             Como andaram o investimento e as conversas
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Cada ponto é um dia. Passe o mouse ou use o teclado sobre o gráfico para ver os valores.
+            Cada ponto é um dia. Passe o mouse sobre o gráfico para ver os valores.
           </p>
-          <div className="mt-6"><OwnerTrendChart data={data.timeseries} /></div>
+          <div className="mt-8"><OwnerTrendChart data={data.timeseries} /></div>
         </section>
       </Reveal>
 
