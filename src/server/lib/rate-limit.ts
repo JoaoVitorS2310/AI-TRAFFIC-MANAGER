@@ -8,7 +8,6 @@
  * quando o banco está indisponível.
  */
 import { createHash } from "node:crypto";
-import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/server/db/prisma";
 
 export type RateLimitDecision = {
@@ -42,10 +41,6 @@ const RETRY_WHEN_DB_FAILS_SECONDS = 60;
 const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
 
 let lastPruneAt = 0;
-
-function isUniqueViolation(error: unknown) {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
-}
 
 export function fixedWindowStart(now: number, windowMs: number) {
   return Math.floor(now / Math.max(1, windowMs)) * Math.max(1, windowMs);
@@ -124,60 +119,39 @@ export async function consumeRateLimit(
   maybePrune(now);
 
   try {
-    return await prisma.$transaction(async (tx) => {
-      // 1) Primeira requisição da janela: cria a linha. Concorrência gera P2002;
-      //    nesse caso seguimos para o incremento condicional abaixo.
-      try {
-        await tx.rateLimitCounter.create({ data: { key, windowStart: new Date(windowStart), count: 1 } });
-        return { allowed: true, remaining: limit - 1, retryAfterSeconds: 0, windowStart };
-      } catch (error) {
-        if (!isUniqueViolation(error)) throw error;
-      }
-
-      // 2) Claim atômico: updateMany só incrementa se ainda há espaço na janela atual.
-      const claimed = await tx.rateLimitCounter.updateMany({
-        where: { key, windowStart: new Date(windowStart), count: { lt: limit } },
-        data: { count: { increment: 1 } },
-      });
-      if (claimed.count === 1) {
-        const row = await tx.rateLimitCounter.findUnique({
-          where: { key },
-          select: { count: true },
-        });
-        return {
-          allowed: true,
-          remaining: Math.max(0, limit - (row?.count ?? limit)),
-          retryAfterSeconds: 0,
-          windowStart,
-        };
-      }
-
-      // 3) Janela expirada: zera o contador de forma atômica.
-      const reset = await tx.rateLimitCounter.updateMany({
-        where: { key, windowStart: { lt: new Date(windowStart) } },
-        data: { windowStart: new Date(windowStart), count: 1 },
-      });
-      if (reset.count === 1) {
-        return { allowed: true, remaining: limit - 1, retryAfterSeconds: 0, windowStart };
-      }
-
-      // 4) Limite atingido. Backoff progressivo multiplica o Retry-After.
-      const row = await tx.rateLimitCounter.findUnique({
-        where: { key },
-        select: { count: true, windowStart: true },
-      });
-      const currentWindowStart = row?.windowStart.getTime() ?? windowStart;
-      const baseSeconds = Math.max(1, Math.ceil((currentWindowStart + windowMs - now) / 1000));
-      const over = Math.max(0, (row?.count ?? limit) - limit + 1);
-      const factor = options.backoff ? 2 ** Math.min(over, 5) : 1;
-      return {
-        allowed: false,
-        remaining: 0,
-        retryAfterSeconds: baseSeconds * factor,
-        windowStart: currentWindowStart,
-      };
-    });
-  } catch {
+    // INSERT ... ON CONFLICT é atômico e evita o problema do P2002 dentro de
+    // transação interativa: no Postgres, um erro aborta a transação inteira.
+    const start = new Date(windowStart);
+    const rows = await prisma.$queryRaw<Array<{ count: number; windowStart: Date }>>`
+      INSERT INTO "RateLimitCounter" ("key", "windowStart", "count", "updatedAt")
+      VALUES (${key}, ${start}, 1, NOW())
+      ON CONFLICT ("key") DO UPDATE SET
+        "count" = CASE
+          WHEN "RateLimitCounter"."windowStart" < ${start} THEN 1
+          WHEN "RateLimitCounter"."count" < ${limit} THEN "RateLimitCounter"."count" + 1
+          ELSE "RateLimitCounter"."count"
+        END,
+        "windowStart" = CASE
+          WHEN "RateLimitCounter"."windowStart" < ${start} THEN ${start}
+          ELSE "RateLimitCounter"."windowStart"
+        END,
+        "updatedAt" = NOW()
+      RETURNING "count", "windowStart"
+    `;
+    const count = Number(rows[0]?.count ?? limit + 1);
+    const currentWindowStart = rows[0]?.windowStart?.getTime?.() ?? windowStart;
+    const allowed = count <= limit;
+    const baseSeconds = Math.max(1, Math.ceil((currentWindowStart + windowMs - now) / 1000));
+    const over = Math.max(0, count - limit + 1);
+    const factor = options.backoff ? 2 ** Math.min(over, 5) : 1;
+    return {
+      allowed,
+      remaining: Math.max(0, limit - count),
+      retryAfterSeconds: allowed ? 0 : baseSeconds * factor,
+      windowStart: currentWindowStart,
+    };
+  } catch (cause) {
+    console.error("[rate-limit] falha no backend compartilhado:", cause);
     // Não sobrescreve o espelho local: ele continua sendo o fallback.
     return fallbackDecision(limit, mode, windowStart);
   }

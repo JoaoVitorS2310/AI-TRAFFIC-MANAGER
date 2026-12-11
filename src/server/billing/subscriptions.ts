@@ -130,27 +130,21 @@ export async function consumeUsage(organizationId: string, action: string, limit
 
   const now = new Date();
   const periodStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  const where = { organizationId, action, periodStart };
 
-  return prisma.$transaction(async (tx) => {
-    try {
-      await tx.usageCounter.create({ data: { ...where, count: 1 } });
-      return { allowed: true, used: 1, limit } as const;
-    } catch (cause) {
-      if (!(cause instanceof Prisma.PrismaClientKnownRequestError && cause.code === "P2002")) throw cause;
-    }
-
-    const claimed = await tx.usageCounter.updateMany({
-      where: { ...where, count: { lt: limit } },
-      data: { count: { increment: 1 } },
-    });
-    const row = await tx.usageCounter.findUnique({
-      where: { organizationId_action_periodStart: where },
-      select: { count: true },
-    });
-    const used = row?.count ?? limit;
-    return { allowed: claimed.count === 1, used, limit } as const;
-  });
+  // Upsert atômico: evita o P2002 que abortaria a transação no Postgres.
+  const rows = await prisma.$queryRaw<Array<{ count: number }>>`
+    INSERT INTO "UsageCounter" ("organizationId", "action", "periodStart", "count", "updatedAt")
+    VALUES (${organizationId}, ${action}, ${periodStart}, 1, NOW())
+    ON CONFLICT ("organizationId", "action", "periodStart") DO UPDATE SET
+      "count" = CASE
+        WHEN "UsageCounter"."count" < ${limit} THEN "UsageCounter"."count" + 1
+        ELSE "UsageCounter"."count"
+      END,
+      "updatedAt" = NOW()
+    RETURNING "count"
+  `;
+  const used = Number(rows[0]?.count ?? limit + 1);
+  return { allowed: used <= limit, used, limit } as const;
 }
 
 export async function changePlan(
