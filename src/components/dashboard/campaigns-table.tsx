@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { formatCents, formatNumber, formatPercent } from "@/lib/format";
 import { StatusPill } from "@/components/ui/status-pill";
+import { Term } from "@/components/dashboard/plain-language";
 import { cn } from "@/lib/utils";
 import type { DemoCampaign } from "@/lib/demo/dashboard";
 
@@ -29,7 +30,17 @@ export function CampaignsTable({ campaigns }: { campaigns: DemoCampaign[] }) {
     setSort((current) => ({ key, desc: current.key === key ? !current.desc : true }));
   }
 
-  function Header({ label, sortKey, align = "left" }: { label: string; sortKey: Key; align?: "left" | "right" }) {
+  function Header({
+    label,
+    sortKey,
+    align = "left",
+    sortLabel,
+  }: {
+    label: ReactNode;
+    sortKey: Key;
+    align?: "left" | "right";
+    sortLabel: string;
+  }) {
     const active = sort.key === sortKey;
     const Icon = active ? (sort.desc ? ArrowDown : ArrowUp) : ArrowUpDown;
     return (
@@ -42,7 +53,7 @@ export function CampaignsTable({ campaigns }: { campaigns: DemoCampaign[] }) {
             active && "text-primary",
             align === "right" && "flex-row-reverse",
           )}
-          aria-label={`Ordenar por ${label}`}
+          aria-label={`Ordenar por ${sortLabel}`}
         >
           {label} <Icon aria-hidden className="size-3" />
         </button>
@@ -55,13 +66,13 @@ export function CampaignsTable({ campaigns }: { campaigns: DemoCampaign[] }) {
       <table className="w-full min-w-[780px] text-sm">
         <thead className="sticky top-0 z-10 border-b border-border bg-muted/95 text-xs uppercase tracking-wide text-muted-foreground backdrop-blur">
           <tr>
-            <Header label="Campanha" sortKey="name" />
+            <Header label="Campanha" sortKey="name" sortLabel="nome da campanha" />
             <th scope="col" className="px-5 py-3 font-medium">Status</th>
-            <Header label="Investimento" sortKey="spendCents" align="right" />
-            <Header label="Leads" sortKey="leads" align="right" />
-            <Header label="CPL" sortKey="cplCents" align="right" />
+            <Header label={<Term term="investimento">Investimento</Term>} sortKey="spendCents" sortLabel="investimento" align="right" />
+            <Header label={<Term term="leads">Leads</Term>} sortKey="leads" sortLabel="quantidade de conversas" align="right" />
+            <Header label={<Term term="CPL">CPL</Term>} sortKey="cplCents" sortLabel="custo por conversa" align="right" />
             <th scope="col" className="px-5 py-3 font-medium">Eficiência</th>
-            <Header label="CTR" sortKey="ctr" align="right" />
+            <Header label={<Term term="CTR">CTR</Term>} sortKey="ctr" sortLabel="taxa de cliques" align="right" />
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
