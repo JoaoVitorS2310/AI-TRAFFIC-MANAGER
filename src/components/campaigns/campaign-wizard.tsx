@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 
 import { Alert } from "@/components/ui/alert";
@@ -92,6 +93,7 @@ const initialAnswers: Answers = {
 type View = "questions" | "summary" | "saved";
 
 export function CampaignWizard() {
+  const router = useRouter();
   const uid = useId();
   const ids = {
     question: `${uid}-question`,
@@ -209,6 +211,30 @@ export function CampaignWizard() {
     needed.push("Um link (Instagram, página ou site), se você quiser informar depois.");
   }
   needed.push("Sua conferência final antes de qualquer publicação.");
+
+  function savePlan() {
+    const plan = {
+      objective: objectiveLabel,
+      audience: nicheLabel,
+      city: cityLabel,
+      link: linkLabel,
+      budget: budgetLabel,
+      placement: placementLabel,
+      needed,
+      video: answers.video === "tenho" ? "Vídeo próprio" : "Roteiro guiado pela IA",
+      destination:
+        answers.objective === "whatsapp" && answers.link.trim()
+          ? `wa.me com mensagem pré-preenchida (${answers.link.trim()})`
+          : answers.link.trim() || "A definir",
+      savedAt: new Date().toISOString(),
+    };
+    try {
+      sessionStorage.setItem("sharkflow.campaign.plan", JSON.stringify(plan));
+    } catch {
+      // Armazenamento bloqueado: a revisão avisa que o plano não foi guardado.
+    }
+    router.push("/campanha/revisar");
+  }
 
   const summaryRows = [
     { key: "objetivo", label: "Objetivo", value: objectiveLabel, step: 1 },
@@ -556,8 +582,8 @@ export function CampaignWizard() {
               <ArrowLeft aria-hidden />
               Voltar
             </Button>
-            <Button type="button" onClick={() => setView("saved")}>
-              Salvar resumo e continuar depois
+            <Button type="button" onClick={savePlan}>
+              Montar campanha
               <ArrowRight aria-hidden />
             </Button>
           </div>
@@ -582,8 +608,8 @@ export function CampaignWizard() {
               Voltar ao resumo
             </Button>
             <Button asChild>
-              <Link href="/central" transitionTypes={["nav-forward"]}>
-                Ir para a Central de Campanhas
+              <Link href="/campanha/revisar" transitionTypes={["nav-forward"]}>
+                Ver montagem da campanha
                 <ArrowRight aria-hidden />
               </Link>
             </Button>
