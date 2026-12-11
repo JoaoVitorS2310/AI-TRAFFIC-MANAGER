@@ -8,6 +8,7 @@ import { PageTransition } from "@/components/ui/page-transition";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { OwnerDashboard } from "@/components/dashboard/owner-dashboard";
+import { ProDashboard } from "@/components/dashboard/pro-dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata = { title: "Visão geral" };
@@ -51,8 +52,9 @@ async function BeginnerShortcut() {
   );
 }
 
-export default function DashboardPage() {
-  const data = getDemoDashboardData();
+export default async function DashboardPage() {
+  const [data, profile] = await Promise.all([getDemoDashboardData(), getProfile()]);
+  const beginner = profile?.trafficProfile === "beginner";
 
   return (
     <PageTransition>
@@ -65,7 +67,7 @@ export default function DashboardPage() {
           <BeginnerShortcut />
         </Suspense>
 
-        <OwnerDashboard data={data} />
+        {beginner ? <OwnerDashboard data={data} /> : <ProDashboard data={data} />}
 
         <p className="pb-2 text-xs text-muted-foreground">
           Fonte: gerador local de dados fictícios ({DEMO_LABEL}). Nenhuma requisição foi feita à Meta Marketing API.

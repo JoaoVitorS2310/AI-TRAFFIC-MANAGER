@@ -182,13 +182,13 @@ export function OnboardingFlow({
       {step === 0 && (
         <div className="atm-state-in flex flex-col gap-5">
           <div>
-            <h2 className="text-xl font-semibold tracking-tight">Como você trabalha com tráfego pago?</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Sua resposta define a experiência que você verá daqui em diante.</p>
+            <h2 className="text-xl font-semibold tracking-tight">Como você quer usar o Shark Flow?</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Uma resposta e já adaptamos tudo para você. Depois dá para trocar nas configurações.</p>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             {([
-              { id: "manager" as const, title: "Sou gestor de tráfego", text: "Já gerencio campanhas para empresas ou clientes e quero acompanhar contas, resultados e insights." },
-              { id: "beginner" as const, title: "Quero começar no tráfego pago", text: "Nunca trabalhei com tráfego pago. Quero aprender e criar minhas primeiras campanhas com ajuda da IA." },
+              { id: "manager" as const, title: "Já trabalho com tráfego pago", text: "Quero velocidade: dados completos, comparações e um copiloto de IA para mexer rápido nas campanhas." },
+              { id: "beginner" as const, title: "Nunca mexi com anúncios", text: "Quero criar minha primeira campanha no Meta Ads sem saber o que é público, orçamento ou token." },
             ]).map((option) => (
               <button
                 key={option.id}

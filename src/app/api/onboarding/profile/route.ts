@@ -26,6 +26,36 @@ export async function GET(request: Request) {
   return NextResponse.json({ profile });
 }
 
+/** Troca rápida de experiência nas configurações, sem reenviar o questionário. */
+export async function PATCH(request: Request) {
+  const tenant = await getTenantFromRequest(request);
+  if (!tenant) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+
+  const parsed = z
+    .object({ trafficProfile: z.enum(["manager", "beginner"]) })
+    .safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Modo inválido" }, { status: 400 });
+
+  const profile = await prisma.companyProfile.update({
+    where: { organizationId: tenant.organizationId },
+    data: { trafficProfile: parsed.data.trafficProfile },
+  });
+
+  await prisma.auditLog.create({
+    data: {
+      organizationId: tenant.organizationId,
+      actorUserId: tenant.userId,
+      action: "EXPERIENCE_MODE_CHANGED",
+      entityType: "CompanyProfile",
+      entityId: profile.id,
+      afterJson: { trafficProfile: parsed.data.trafficProfile },
+      success: true,
+    },
+  });
+
+  return NextResponse.json({ trafficProfile: parsed.data.trafficProfile });
+}
+
 export async function POST(request: Request) {
   const tenant = await getTenantFromRequest(request);
   if (!tenant) return NextResponse.json({ error: "Não autenticado" }, { status: 401 });

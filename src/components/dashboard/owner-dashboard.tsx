@@ -306,13 +306,18 @@ export function OwnerDashboard({ data }: { data: DashboardData }) {
             <h1 className="atm-display mt-3 text-3xl sm:text-4xl lg:text-5xl">Olá! Veja como foi o seu período</h1>
             <p className="mt-3 text-sm text-muted-foreground">{periodLabel} · últimos 30 dias</p>
           </div>
-          <span
-            title="O período é fixo enquanto os dados são de demonstração."
-            className="inline-flex h-11 cursor-not-allowed items-center rounded-full border border-border bg-card px-5 text-sm text-muted-foreground"
-            aria-disabled="true"
-          >
-            Últimos 30 dias
-          </span>
+          <div className="flex flex-wrap items-center gap-4">
+            <span
+              title="O período é fixo enquanto os dados são de demonstração."
+              className="inline-flex h-11 cursor-not-allowed items-center rounded-full border border-border bg-card px-5 text-sm text-muted-foreground"
+              aria-disabled="true"
+            >
+              Últimos 30 dias
+            </span>
+            <Button asChild>
+              <Link href="/campanha/nova">Criar minha primeira campanha com a IA <ArrowRight aria-hidden /></Link>
+            </Button>
+          </div>
         </header>
       </Reveal>
 

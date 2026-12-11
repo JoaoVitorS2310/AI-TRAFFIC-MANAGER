@@ -16,6 +16,7 @@ import { auth } from "@/server/auth/auth";
 const PRIVATE_PATHS = [
   "/dashboard",
   "/central",
+  "/campanha",
   "/analytics",
   "/ai",
   "/chat/assistente",

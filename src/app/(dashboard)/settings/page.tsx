@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { AlertTriangle, CreditCard, ExternalLink, PlugZap, Users } from "lucide-react";
+import { AlertTriangle, CreditCard, ExternalLink, GraduationCap, PlugZap, Users } from "lucide-react";
 import { requireTenant } from "@/server/auth/tenant";
 import { hasPermission } from "@/server/auth/permissions";
 import { prisma } from "@/server/db/prisma";
@@ -16,6 +16,7 @@ import { MembersPanel } from "@/components/settings/members-panel";
 import { CancelPanel } from "@/components/settings/cancel-panel";
 import { MetaConnectionPanel } from "@/components/settings/meta-connection";
 import { PlansPanel } from "@/components/settings/plans-panel";
+import { ExperiencePanel } from "@/components/settings/experience-panel";
 
 export const metadata = { title: "Configurações" };
 
@@ -31,7 +32,7 @@ async function SettingsData({ statusMessage }: { statusMessage: string | null })
   const env = getServerEnv();
   const configured = Boolean(env.META_APP_ID && env.META_APP_SECRET && env.META_OAUTH_REDIRECT_URI);
 
-  const [subscription, connections, accounts] = await Promise.all([
+  const [subscription, connections, accounts, profile] = await Promise.all([
     prisma.subscription.findUnique({
       where: { organizationId: tenant.organizationId },
       select: { planCode: true, status: true, externalCustomerId: true, currentPeriodEnd: true, commitmentEnd: true },
@@ -47,10 +48,30 @@ async function SettingsData({ statusMessage }: { statusMessage: string | null })
       orderBy: { createdAt: "desc" },
       select: { id: true, metaAccountId: true, name: true, lastSyncedAt: true },
     }),
+    prisma.companyProfile.findUnique({
+      where: { organizationId: tenant.organizationId },
+      select: { trafficProfile: true },
+    }),
   ]);
 
   return (
     <>
+      <Card className="atm-surface atm-lift overflow-hidden">
+        <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+          <div className="flex gap-3">
+            <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm"><GraduationCap aria-hidden className="size-[18px]" /></span>
+            <div>
+              <h2 className="text-base font-semibold leading-tight text-balance">Como você quer usar o Shark Flow?</h2>
+              <CardDescription>Troque entre o modo iniciante e o modo profissional quando quiser.</CardDescription>
+            </div>
+          </div>
+          <StatusPill label={profile?.trafficProfile === "beginner" ? "Iniciante" : "Profissional"} tone="primary" />
+        </CardHeader>
+        <CardContent>
+          <ExperiencePanel current={profile?.trafficProfile === "beginner" ? "beginner" : "manager"} />
+        </CardContent>
+      </Card>
+
       <Card className="atm-surface atm-lift overflow-hidden">
         <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
           <div className="flex gap-3">
