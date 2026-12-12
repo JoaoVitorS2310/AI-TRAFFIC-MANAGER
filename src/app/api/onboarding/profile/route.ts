@@ -36,9 +36,20 @@ export async function PATCH(request: Request) {
     .safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Modo inválido" }, { status: 400 });
 
-  const profile = await prisma.companyProfile.update({
+  const profile = await prisma.companyProfile.upsert({
     where: { organizationId: tenant.organizationId },
-    data: { trafficProfile: parsed.data.trafficProfile },
+    create: {
+      organizationId: tenant.organizationId,
+      trafficProfile: parsed.data.trafficProfile,
+      industry: "A definir",
+      objective: "A definir",
+      cities: [],
+      accountCount: "A definir",
+      monthlyInvestment: "A definir",
+      mainChallenge: "A definir",
+      completedAt: null,
+    },
+    update: { trafficProfile: parsed.data.trafficProfile },
   });
 
   await prisma.auditLog.create({

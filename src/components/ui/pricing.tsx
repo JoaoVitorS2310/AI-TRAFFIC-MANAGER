@@ -79,14 +79,14 @@ export function Pricing({
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
           {title}
         </h2>
-        <p className="text-lg whitespace-pre-line text-muted-foreground">
+        <p className="text-lg whitespace-pre-line text-[var(--ttl-muted)]">
           {description}
         </p>
       </div>
 
       <div className="mb-10 flex flex-col items-center gap-2">
         <div className="flex items-center gap-3">
-          <span className={cn("whitespace-nowrap text-sm font-semibold", isMonthly ? "text-primary" : "text-muted-foreground")}>Mensal</span>
+          <span className={cn("whitespace-nowrap text-sm font-semibold", isMonthly ? "text-[var(--ttl-accent)]" : "text-[var(--ttl-muted)]")}>Mensal</span>
           <label className="relative inline-flex cursor-pointer items-center">
             <Label>
               <Switch
@@ -97,9 +97,9 @@ export function Pricing({
               />
             </Label>
           </label>
-          <span className={cn("whitespace-nowrap text-sm font-semibold", !isMonthly ? "text-primary" : "text-muted-foreground")}>Anual</span>
+          <span className={cn("whitespace-nowrap text-sm font-semibold", !isMonthly ? "text-[var(--ttl-accent)]" : "text-[var(--ttl-muted)]")}>Anual</span>
         </div>
-        <span className="text-center text-xs text-muted-foreground">12 parcelas mensais com desconto · fidelidade de 12 meses</span>
+        <span className="text-center text-xs text-[var(--ttl-muted)]">12 parcelas mensais com desconto · fidelidade de 12 meses</span>
       </div>
 
       <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -111,42 +111,42 @@ export function Pricing({
             viewport={{ once: true }}
             transition={{ duration: 0.6, ease: "easeOut", delay: index * 0.08 }}
             className={cn(
-              "relative flex min-w-0 flex-col rounded-3xl border bg-card p-6 text-center shadow-[var(--atm-shadow-md)] transition-[border-color,box-shadow,transform] duration-300",
+              "relative flex min-w-0 flex-col rounded-3xl border bg-[var(--ttl-paper)] p-6 text-center shadow-[0_18px_40px_-24px_rgb(3_18_37/0.55)] transition-[border-color,box-shadow,transform] duration-300",
               plan.isPopular
-                ? "border-primary/60 ring-1 ring-primary/20 shadow-[var(--atm-shadow-lg)] lg:-translate-y-1"
-                : "border-border",
+                ? "border-[var(--ttl-accent)] ring-1 ring-[var(--ttl-accent)]/25 lg:-translate-y-1"
+                : "border-[var(--ttl-rule)]",
             )}
           >
             {plan.isPopular && (
               <div className="atm-brand-gradient absolute right-0 top-0 flex items-center rounded-bl-2xl rounded-tr-3xl px-3 py-1">
-                <Star className="h-4 w-4 fill-current text-primary-foreground" />
-                <span className="ml-1 font-sans font-semibold text-primary-foreground">
+                <Star className="h-4 w-4 fill-current text-[var(--ttl-accent-ink)]" />
+                <span className="ml-1 font-sans font-semibold text-[var(--ttl-accent-ink)]">
                   Mais escolhido
                 </span>
               </div>
             )}
             <div className="flex flex-1 flex-col">
-              <p className="text-base font-semibold text-muted-foreground">
+              <p className="text-base font-semibold text-[var(--ttl-muted)]">
                 {plan.name}
               </p>
               {!isMonthly && plan.annualDiscountPercent ? (
-                <div className="mt-3 rounded-xl bg-primary-soft p-3 text-left">
-                  <span className="inline-flex rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground">
+                <div className="mt-3 rounded-xl bg-[var(--ttl-lilac)] p-3 text-left">
+                  <span className="inline-flex rounded-full bg-[var(--ttl-accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ttl-accent-ink)]">
                     Economize {plan.annualDiscountPercent}%
                   </span>
-                  <p className="mt-2 text-xs text-muted-foreground line-through">
+                  <p className="mt-2 text-xs text-[var(--ttl-muted)] line-through">
                     12 meses avulso: {brl(Number(plan.price) * 12)}
                   </p>
-                  <p className="mt-1 text-sm font-semibold text-primary">
+                  <p className="mt-1 text-sm font-semibold text-[var(--ttl-accent)]">
                     Você economiza {brl(Number(plan.price) * 12 - Number(plan.yearlyPrice))}
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-[var(--ttl-muted)]">
                     12 parcelas de {brl(Number(plan.yearlyPrice) / 12)}/mês · total {brl(Number(plan.yearlyPrice))}
                   </p>
                 </div>
               ) : null}
               <div className="mt-6 flex items-center justify-center gap-x-2">
-                <span className="atm-numeric text-[2rem] font-bold tracking-tight text-foreground sm:text-4xl">
+                <span className="atm-numeric text-[2rem] font-bold tracking-tight text-[var(--ttl-ink)] sm:text-4xl">
                   <NumberFlow
                     value={Number(isMonthly ? plan.price : Number(plan.yearlyPrice) / 12)}
                     locales="pt-BR"
@@ -165,13 +165,13 @@ export function Pricing({
                   />
                 </span>
                 {plan.period !== "Next 3 months" && (
-                  <span className="whitespace-nowrap text-sm font-semibold leading-6 tracking-wide text-muted-foreground">
+                  <span className="whitespace-nowrap text-sm font-semibold leading-6 tracking-wide text-[var(--ttl-muted)]">
                     / mês
                   </span>
                 )}
               </div>
 
-              <p className="text-xs leading-5 text-muted-foreground">
+              <p className="text-xs leading-5 text-[var(--ttl-muted)]">
                 {isMonthly
                   ? "cobrança mensal · sem fidelidade"
                   : `12 parcelas mensais · fidelidade de 12 meses${plan.annualDiscountPercent ? ` · ${plan.annualDiscountPercent}% de desconto` : ""}`}
@@ -180,7 +180,7 @@ export function Pricing({
               <ul className="mt-5 flex flex-col gap-2">
                 {plan.features.map((feature, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <Check className="mt-1 h-4 w-4 flex-shrink-0 text-primary" />
+                    <Check className="mt-1 h-4 w-4 flex-shrink-0 text-[var(--ttl-accent)]" />
                     <span className="text-left">{feature}</span>
                   </li>
                 ))}
@@ -203,7 +203,7 @@ export function Pricing({
               >
                 {isMonthly ? plan.buttonText : "Assinar anual"}
               </Link>
-              <p className="mt-6 text-xs leading-5 text-muted-foreground">
+              <p className="mt-6 text-xs leading-5 text-[var(--ttl-muted)]">
                 {plan.description}
               </p>
             </div>

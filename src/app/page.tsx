@@ -13,24 +13,24 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** Shark Flow — água clara: gelo, ciano e oceano profundo. */
+/** Shark Flow — marinho: água clara sobre oceano profundo, sem papel branco. */
 const BRAND_PALETTE: TtlPaletteInput = {
-  page: "#eef7ff",
-  paper: "#ffffff",
-  ink: "#071c33",
-  muted: "#476585",
-  rule: "#cfe1f3",
-  deep: "#041a33",
-  deepInk: "#eef8ff",
+  page: "#0b1c33",
+  paper: "#dff1fb",
+  ink: "#08213b",
+  muted: "#476b8f",
+  rule: "#b6d8ee",
+  deep: "#031225",
+  deepInk: "#eaf7ff",
   deepMuted: "#8fb3d6",
   gold: "#0b63d6",
-  lilac: "#d9ebff",
-  lilacInk: "#0a2440",
+  lilac: "#c6e7fa",
+  lilacInk: "#08213b",
   accent: "#0b63d6",
   accentInk: "#ffffff",
   good: "#0b7a63",
   chart: ["#0b63d6", "#00a6c7", "#8fd3ff"],
-  glow: ["#c9e8ff", "#bff3ff", "#d7e4ff"],
+  glow: ["#bff3ff", "#9bdcf7", "#c9e8ff"],
 };
 
 export default async function HomePage() {
