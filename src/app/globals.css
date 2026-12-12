@@ -1149,7 +1149,37 @@ html[data-theme="dark"] {
   }
 }
 
-/* Tema "preto": oceano profundo quase preto com azul claro vibrante. */
+/* Landing: paletas aquáticas por tema (sobrescrevem o style inline do TTL). */
+html[data-theme="dark"] .ttl-root {
+  --ttl-page: #041a33 !important;
+  --ttl-paper: #0a2440 !important;
+  --ttl-ink: #eaf7ff !important;
+  --ttl-muted: #8fb3d6 !important;
+  --ttl-rule: #1c3b59 !important;
+  --ttl-deep: #020d1a !important;
+  --ttl-deep-ink: #7fe3f2 !important;
+  --ttl-deep-muted: #8fb3d6 !important;
+  --ttl-lilac: #10354d !important;
+  --ttl-lilac-ink: #eaf7ff !important;
+}
+
+html[data-theme="midnight"] .ttl-root {
+  --ttl-page: #020710 !important;
+  --ttl-paper: #061321 !important;
+  --ttl-ink: #eaf7ff !important;
+  --ttl-muted: #9fc3d8 !important;
+  --ttl-rule: #12304a !important;
+  --ttl-deep: #01050b !important;
+  --ttl-deep-ink: #7fe3f2 !important;
+  --ttl-deep-muted: #9fc3d8 !important;
+  --ttl-lilac: #0c2b36 !important;
+  --ttl-lilac-ink: #eaf7ff !important;
+  --ttl-glow-a: #7fe3f2 !important;
+  --ttl-glow-b: #8b7cff !important;
+  --ttl-glow-c: #ffc24b !important;
+}
+
+/* Tema preto: oceano profundo quase preto com azul claro vibrante. */
 html[data-theme="midnight"] {
   color-scheme: dark;
   --background: #020710;

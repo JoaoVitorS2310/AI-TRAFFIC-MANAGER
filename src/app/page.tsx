@@ -5,6 +5,7 @@ import { getDemoDashboardData, DEMO_LABEL } from "@/lib/demo/dashboard";
 import { PLANS, PREMIUM_FEATURES } from "@/lib/plans/catalog";
 import TealTreasuryLanding, { type TtlPaletteInput } from "@/components/ui/teal-treasury-landing";
 import { Pricing } from "@/components/ui/pricing";
+import { LandingThemeToggle } from "@/components/ui/landing-theme-toggle";
 
 export const metadata: Metadata = {
   title: "Shark Flow — tráfego pago com IA para clínicas em Goiânia",
@@ -64,9 +65,11 @@ export default async function HomePage() {
   }));
 
   return (
-    <TealTreasuryLanding
-      brand="Shark Flow"
-      palette={BRAND_PALETTE}
+    <>
+      <LandingThemeToggle />
+      <TealTreasuryLanding
+        brand="Shark Flow"
+        palette={BRAND_PALETTE}
       fund="Operação de tráfego pago"
       height="100svh"
       nav={{
@@ -180,6 +183,7 @@ export default async function HomePage() {
         ],
         legal: `Interface em português brasileiro · ${DEMO_LABEL.toLowerCase()} nos dados de exemplo · nenhum resultado é prometido.`,
       }}
-    />
+      />
+    </>
   );
 }
