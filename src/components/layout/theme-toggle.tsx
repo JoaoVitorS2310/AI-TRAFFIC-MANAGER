@@ -1,28 +1,38 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sparkles, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const STORAGE_KEY = "atm-theme";
-const DARK_QUERY = "(prefers-color-scheme: dark)";
 const EVENT = "atm-theme-change";
 
-type Choice = "light" | "dark" | null;
+type Choice = "light" | "dark" | "midnight" | null;
+
+const NEXT: Record<Exclude<Choice, null>, Exclude<Choice, null>> = {
+  light: "dark",
+  dark: "midnight",
+  midnight: "light",
+};
+
+const LABEL: Record<Exclude<Choice, null>, string> = {
+  light: "Claro",
+  dark: "Escuro",
+  midnight: "Preto com azul claro",
+};
 
 function readChoice(): Choice {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
-    return value === "dark" || value === "light" ? value : null;
+    return value === "dark" || value === "light" || value === "midnight" ? value : null;
   } catch {
     return null;
   }
 }
 
-function applyTheme(dark: boolean, choice: Choice) {
+function applyTheme(choice: Choice) {
   const root = document.documentElement;
-  // .dark mantém os utilitários dark:; data-theme fixa a escolha explícita.
-  root.classList.toggle("dark", dark);
+  root.classList.toggle("dark", choice !== "light");
   if (choice) root.dataset.theme = choice;
   else delete root.dataset.theme;
   document.cookie = choice
@@ -31,59 +41,51 @@ function applyTheme(dark: boolean, choice: Choice) {
 }
 
 export function ThemeToggle() {
-  // Valor neutro no SSR; o efeito sincroniza com a preferência real na montagem.
-  const [dark, setDark] = useState(false);
+  const [choice, setChoice] = useState<Exclude<Choice, null>>("dark");
 
   useEffect(() => {
     function sync() {
-      const choice = readChoice();
-      const next = choice ? choice === "dark" : true;
-      applyTheme(next, choice);
-      setDark(next);
+      const saved = readChoice() ?? "dark";
+      applyTheme(saved);
+      setChoice(saved);
     }
 
     sync();
-    const media = window.matchMedia(DARK_QUERY);
-    const onSystemChange = () => {
-      if (!readChoice()) sync(); // sem escolha salva, mantém o padrão dark-first
-    };
     const onStorage = (event: StorageEvent) => {
       if (event.key === STORAGE_KEY) sync();
     };
-
-    media.addEventListener("change", onSystemChange);
     window.addEventListener("storage", onStorage);
     window.addEventListener(EVENT, sync);
     return () => {
-      media.removeEventListener("change", onSystemChange);
       window.removeEventListener("storage", onStorage);
       window.removeEventListener(EVENT, sync);
     };
   }, []);
 
   function toggle() {
-    const next = !dark;
-    const choice: Choice = next ? "dark" : "light";
-    applyTheme(next, choice);
-    setDark(next);
+    const next = NEXT[choice];
+    applyTheme(next);
+    setChoice(next);
     try {
-      localStorage.setItem(STORAGE_KEY, choice);
+      localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Armazenamento bloqueado: o tema ainda muda nesta sessão.
     }
     window.dispatchEvent(new CustomEvent(EVENT));
   }
 
+  const Icon = choice === "light" ? Sun : choice === "midnight" ? Sparkles : Moon;
+
   return (
     <Button
       variant="ghost"
       size="icon"
       onClick={toggle}
-      aria-label={dark ? "Usar tema claro" : "Usar tema escuro"}
-      aria-pressed={dark}
-      title={dark ? "Tema escuro" : "Tema claro"}
+      aria-label={`Tema ${LABEL[choice]}. Clique para usar ${LABEL[NEXT[choice]]}.`}
+      aria-pressed={choice !== "light"}
+      title={`Tema: ${LABEL[choice]} — clique para ${LABEL[NEXT[choice]]}`}
     >
-      {dark ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}
+      <Icon aria-hidden className="size-4" />
     </Button>
   );
 }

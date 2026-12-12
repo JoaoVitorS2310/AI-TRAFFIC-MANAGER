@@ -1149,6 +1149,60 @@ html[data-theme="dark"] {
   }
 }
 
+/* Tema "preto": oceano profundo quase preto com azul claro vibrante. */
+html[data-theme="midnight"] {
+  color-scheme: dark;
+  --background: #020710;
+  --foreground: #eaf7ff;
+  --card: #061321;
+  --card-foreground: #eaf7ff;
+  --popover: #0a1b2c;
+  --popover-foreground: #eaf7ff;
+  --primary: #7fe3f2;
+  --primary-foreground: #03141c;
+  --primary-soft: #0c2b36;
+  --secondary: #0a1b2c;
+  --secondary-foreground: #eaf7ff;
+  --muted: #061321;
+  --muted-foreground: #9fc3d8;
+  --accent: #7fe3f2;
+  --accent-foreground: #03141c;
+  --destructive: #ff6b5e;
+  --destructive-foreground: #020710;
+  --success: #7fe3f2;
+  --success-soft: #0c2b36;
+  --warning: #ffc24b;
+  --warning-soft: #33260d;
+  --border: rgb(234 247 255 / 0.14);
+  --border-strong: rgb(234 247 255 / 0.24);
+  --input: #0a1b2c;
+  --ring: #7fe3f2;
+  --sidebar: #020710;
+  --sidebar-foreground: #eaf7ff;
+  --sidebar-accent: #0a1b2c;
+  --deep: #020710;
+  --deep-ink: #eaf7ff;
+  --deep-muted: #9fc3d8;
+  --sky: #7fe3f2;
+  --sky-ink: #03141c;
+  --chart-1: #7fe3f2;
+  --chart-2: #8b7cff;
+  --chart-3: #9fc3d8;
+  --glow-a: #7fe3f2;
+  --glow-b: #8b7cff;
+  --glow-c: #ffc24b;
+  --surface-1: #061321;
+  --surface-2: #0a1b2c;
+  --surface-3: #10283c;
+  --border-subtle: rgb(234 247 255 / 0.14);
+  --ai: #8b7cff;
+  --ai-soft: #1d1938;
+  --ai-ink: #020710;
+  --atm-shadow-sm: inset 0 1px 0 rgb(234 247 255 / 0.06);
+  --atm-shadow-md: inset 0 1px 0 rgb(234 247 255 / 0.06);
+  --atm-shadow-lg: inset 0 1px 0 rgb(234 247 255 / 0.06);
+}
+
 /* View transitions direcionais (guia Next 16.5 / React 19.3) */
 ::view-transition {
   pointer-events: none;
