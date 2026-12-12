@@ -33,6 +33,7 @@ interface PricingProps {
   description?: string;
   /** Usuário já autenticado vai direto para o pagamento do plano escolhido. */
   authenticated?: boolean;
+  checkoutConfigured?: boolean;
 }
 
 const brl = (value: number) =>
@@ -41,6 +42,7 @@ const brl = (value: number) =>
 export function Pricing({
   plans,
   authenticated = false,
+  checkoutConfigured = false,
   title = "Planos simples e transparentes",
   description = "Escolha o plano que acompanha o tamanho da sua operação.\nTodos incluem acesso à plataforma, análise de tráfego e suporte.",
 }: PricingProps) {
@@ -181,7 +183,7 @@ export function Pricing({
                 {plan.features.map((feature, idx) => (
                   <li key={idx} className="flex items-start gap-2">
                     <Check className="mt-1 h-4 w-4 flex-shrink-0 text-[var(--ttl-accent)]" />
-                    <span className="text-left">{feature}</span>
+                    <span className="text-left text-[var(--ttl-ink)]">{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -201,8 +203,17 @@ export function Pricing({
                   "w-full text-base font-semibold",
                 )}
               >
-                {isMonthly ? plan.buttonText : "Assinar anual"}
+                {!checkoutConfigured
+                  ? "Testar plano (demo)"
+                  : isMonthly
+                    ? plan.buttonText
+                    : "Assinar anual"}
               </Link>
+              {!checkoutConfigured && (
+                <p className="mt-2 text-xs leading-5 text-[var(--ttl-accent)]">
+                  Sem gateway configurado: nenhuma cobrança é feita.
+                </p>
+              )}
               <p className="mt-6 text-xs leading-5 text-[var(--ttl-muted)]">
                 {plan.description}
               </p>

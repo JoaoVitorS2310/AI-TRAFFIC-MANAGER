@@ -13,23 +13,23 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** Shark Flow — marinho: água clara sobre oceano profundo, sem papel branco. */
+/** Shark Flow — água clara com oceano profundo: texto legível em todo lugar. */
 const BRAND_PALETTE: TtlPaletteInput = {
-  page: "#0b1c33",
-  paper: "#dff1fb",
+  page: "#e4f3fd",
+  paper: "#cbe8f9",
   ink: "#08213b",
-  muted: "#476b8f",
-  rule: "#b6d8ee",
+  muted: "#305b84",
+  rule: "#9cc9e8",
   deep: "#031225",
   deepInk: "#eaf7ff",
-  deepMuted: "#8fb3d6",
+  deepMuted: "#a8c6e4",
   gold: "#0b63d6",
-  lilac: "#c6e7fa",
+  lilac: "#b7dff5",
   lilacInk: "#08213b",
   accent: "#0b63d6",
   accentInk: "#ffffff",
   good: "#0b7a63",
-  chart: ["#0b63d6", "#00a6c7", "#8fd3ff"],
+  chart: ["#0b63d6", "#00a6c7", "#5aa9e6"],
   glow: ["#bff3ff", "#9bdcf7", "#c9e8ff"],
 };
 
@@ -77,9 +77,7 @@ export default async function HomePage() {
         ],
         links: [
           { label: "Planos", href: "#pricing" },
-          { label: "Como funciona", href: "/home" },
-          { label: "Serviços", href: "/servicos" },
-          { label: "Sobre", href: "/sobre" },
+          { label: "Guia rápido", href: "/home" },
           { label: "Perguntas", href: "#faq" },
         ],
         login: authenticated ? { label: "Painel", href: "/dashboard" } : { label: "Entrar", href: "/login" },
@@ -127,6 +125,7 @@ export default async function HomePage() {
         <Pricing
           plans={pricingPlans}
           authenticated={authenticated}
+          checkoutConfigured={Boolean(process.env.STRIPE_SECRET_KEY || process.env.PAGARME_SECRET_KEY || process.env.MP_ACCESS_TOKEN || process.env.ASAAS_API_KEY)}
           title="Planos por capacidade"
           description={"Escolha o plano que acompanha o tamanho da sua operação.\nMensal sem fidelidade ou anual em 12 parcelas com desconto."}
         />
@@ -152,24 +151,23 @@ export default async function HomePage() {
       resources={{
         title: "Recursos",
         items: [
-          { title: "Visão geral", tag: "Painel", art: "dashboard", href: "/dashboard" },
-          { title: "Relatórios", tag: "Entrega", art: "report", href: "/reports" },
-          { title: "Otimizações", tag: "Decisão", art: "line", href: "/optimizations" },
-          { title: "Assistente de IA", tag: "Conversa", art: "multi", href: "/chat/assistente" },
+          { title: "Painel na prática", tag: "Painel", art: "dashboard", href: "/dashboard" },
+          { title: "Entregas e relatórios", tag: "Entrega", art: "report", href: "/reports" },
+          { title: "Decisões com IA", tag: "Decisão", art: "line", href: "/ai" },
         ],
       }}
       footer={{
         columns: [
           { title: "Produto", links: [
-            { label: "Visão geral", href: "/home" },
+            { label: "Início", href: "/home" },
             { label: "Painel", href: "/dashboard" },
             { label: "Insights", href: "/ai" },
             { label: "Planos", href: "#pricing" },
           ] },
           { title: "Aprenda", links: [
-            { label: "Como funciona", href: "/home" },
+            { label: "Guia rápido", href: "/home" },
             { label: "Capacidades", href: "/servicos" },
-            { label: "Sobre o produto", href: "/sobre" },
+            { label: "Sobre", href: "/sobre" },
             { label: "Guias", href: "/blog" },
           ] },
           { title: "Conta", links: [
@@ -178,7 +176,7 @@ export default async function HomePage() {
             { label: "Ajuda", href: "/contato" },
             { label: "Configurações", href: "/settings" },
           ] },
-          { title: "Perguntas", links: [{ label: "FAQ", href: "#faq" }, { label: "Planos", href: "#pricing" }] },
+          { title: "Perguntas", links: [{ label: "FAQ", href: "#faq" }] },
         ],
         legal: `Interface em português brasileiro · ${DEMO_LABEL.toLowerCase()} nos dados de exemplo · nenhum resultado é prometido.`,
       }}

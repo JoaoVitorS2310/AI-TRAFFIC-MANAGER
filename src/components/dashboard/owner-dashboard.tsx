@@ -306,6 +306,9 @@ export function OwnerDashboard({ data }: { data: DashboardData }) {
             <p className="text-xs font-medium uppercase tracking-[0.12em] text-primary">Seu resumo</p>
             <h1 className="atm-display mt-3 text-3xl sm:text-4xl lg:text-5xl">Olá! Veja como foi o seu período</h1>
             <p className="mt-3 text-sm text-muted-foreground">{periodLabel} · últimos 30 dias</p>
+            <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary/15 px-3 py-1 text-xs font-medium text-primary">
+              <Sparkles aria-hidden className="size-3.5" /> Modo iniciante · passo a passo e glossário
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <span
