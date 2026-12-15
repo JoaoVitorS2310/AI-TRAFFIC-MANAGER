@@ -40,11 +40,15 @@ const serverEnvSchema = z.object({
   /** Chave pública (pk_test_/pk_live_) usada apenas no navegador para o checkout incorporado. */
   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string().default(""),
   // Provedor de IA. Gemini tem nível gratuito (cotas); OpenAI exige chave paga.
-  AI_PROVIDER: z.enum(["google", "openai"]).default("google"),
+  AI_PROVIDER: z.enum(["google", "openai", "muse"]).default("google"),
   GEMINI_API_KEY: z.string().default(""),
   GEMINI_MODEL: z.string().default("gemini-3.5-flash-lite"),
   OPENAI_API_KEY: z.string().default(""),
   AI_MODEL: z.string().default("gpt-4o-mini"),
+  /** Meta Model API (Muse). Chave apenas no servidor; nunca expor ao cliente. */
+  MUSE_API_KEY: z.string().default(""),
+  MUSE_MODEL: z.string().default("muse-spark-1.3"),
+  MUSE_BASE_URL: z.string().url().default("https://api.meta.ai/v1"),
   CRON_SECRET: z.string().default(""),
   // Nunca execute alterações reais sem aprovação da Meta para ads_management e opted-in do usuário.
   OPTIMIZATION_EXECUTION_ENABLED: z.enum(["true", "false"]).default("false"),

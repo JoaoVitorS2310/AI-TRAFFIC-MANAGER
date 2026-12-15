@@ -1,11 +1,9 @@
 import { generateObject, generateText, streamText } from "ai";
-import { openai } from "@ai-sdk/openai";
-import { google } from "@ai-sdk/google";
 import { z } from "zod";
-import { getServerEnv } from "@/lib/env";
 import { formatCents, formatNumber, formatPercent } from "@/lib/format";
 import { contextSummary, filterContextByCampaign, getAnalyticsContext, type AnalyticsContext } from "@/server/services/metrics";
 import { aiCallSettings, ExternalServiceError } from "./resilience";
+import { aiModel, hasAiCredentials } from "./provider";
 import { generateInsights, type InsightDraft } from "./insights-engine";
 import {
   buildChatPrompt,
@@ -47,17 +45,11 @@ export type AnalysisInput = {
 export type AiCallOptions = { forceRules?: boolean };
 
 function model() {
-  const env = getServerEnv();
-  return env.AI_PROVIDER === "google"
-    ? google(env.GEMINI_MODEL || "gemini-3.5-flash-lite")
-    : openai(env.AI_MODEL || "gpt-4o-mini");
+  return aiModel();
 }
 
 export function hasLlmCredentials() {
-  const env = getServerEnv();
-  return env.AI_PROVIDER === "google"
-    ? Boolean(env.GEMINI_API_KEY)
-    : Boolean(env.OPENAI_API_KEY);
+  return hasAiCredentials();
 }
 
 /**
