@@ -202,10 +202,10 @@ export function PublishPanel() {
       {blocked && (
         <Alert variant="destructive" role="alert" title="Ação bloqueada">
           <p>{blocked}</p>
-          <p className="mt-1">Revise as configurações da conta antes de tentar novamente.</p>
+          <p className="mt-1">Revise a conexão com a conta Meta antes de tentar novamente.</p>
           <Button asChild variant="outline" size="sm" className="mt-3">
-            <Link href="/settings" transitionTypes={["nav-forward"]}>
-              Abrir configurações
+            <Link href="/conta/meta" transitionTypes={["nav-forward"]}>
+              Abrir conexões
             </Link>
           </Button>
         </Alert>

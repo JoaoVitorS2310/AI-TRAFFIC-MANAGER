@@ -426,7 +426,7 @@ export function AnalyticsView({ showAudience = false, startDate }: { showAudienc
                 </p>
               </div>
               <Button asChild variant="outline" className="shrink-0">
-                <Link href="/settings">Ver planos</Link>
+                <Link href="/saldo">Ver planos</Link>
               </Button>
             </CardContent>
           </Card>

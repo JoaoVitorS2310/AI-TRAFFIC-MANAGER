@@ -238,6 +238,18 @@ async function main() {
       await writeFile(join(OUT, `${name}.png`), Buffer.from(shot.data, "base64"));
     }
 
+    /** Página inteira, para revisar o que fica abaixo da dobra. */
+    async function snapshotFull(name) {
+      const height = await evaluate(`Math.min(document.documentElement.scrollHeight, 6000)`);
+      const shot = await cdp.send("Page.captureScreenshot", {
+        format: "png",
+        captureBeyondViewport: true,
+        clip: { x: 0, y: 0, width: 1440, height, scale: 1 },
+      });
+      console.log(`captura ${name}: ${shot.data.length} bytes`);
+      await writeFile(join(OUT, `${name}.png`), Buffer.from(shot.data, "base64"));
+    }
+
     async function pageChecks() {
       return evaluate(`
         (() => {
@@ -335,6 +347,150 @@ async function main() {
       }))()
     `);
 
+    // Planos dentro de Plano e saldo: abre no lugar, sem sair da página.
+    await navigate("/saldo", 1600);
+    await evaluate(`
+      (() => {
+        const trigger = Array.from(document.querySelectorAll("button")).find((b) => /Ver planos disponíveis/i.test(b.textContent ?? ""));
+        if (!trigger) return "sem botao";
+        trigger.click();
+        return "clicou";
+      })()
+    `);
+    await sleep(900);
+    report.planos = await evaluate(`
+      (() => {
+        const trigger = Array.from(document.querySelectorAll("button")).find((b) => /Ocultar planos/i.test(b.textContent ?? ""));
+        const panel = document.getElementById("planos-disponiveis");
+        return {
+          caminho: location.pathname,
+          expandiu: Boolean(panel),
+          ariaExpanded: trigger?.getAttribute("aria-expanded") ?? null,
+          cartoes: panel ? panel.querySelectorAll("article").length : 0,
+          overflowHorizontal: panel ? Math.max(0, panel.scrollWidth - panel.clientWidth) : -1,
+          altura: panel ? Math.round(panel.getBoundingClientRect().height) : 0,
+          botoes: panel ? panel.querySelectorAll("button").length : 0,
+        };
+      })()
+    `);
+    await snapshot("desktop-saldo-planos");
+    const panelBox = await evaluate(`
+      (() => {
+        const el = document.getElementById("planos-disponiveis");
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { x: Math.round(r.x), y: Math.round(r.y + window.scrollY), width: Math.round(r.width), height: Math.round(r.height) };
+      })()
+    `);
+    if (panelBox && panelBox.height > 0) {
+      const shot = await cdp.send("Page.captureScreenshot", {
+        format: "png",
+        captureBeyondViewport: true,
+        clip: { ...panelBox, scale: 1 },
+      });
+      await writeFile(join(OUT, "planos-painel.png"), Buffer.from(shot.data, "base64"));
+    }
+
+    // Alternância Mensal/Anual dentro do painel.
+    const yearlyClicked = await evaluate(`
+      (() => {
+        const button = Array.from(document.querySelectorAll("button")).find((b) => (b.textContent ?? "").trim() === "Anual");
+        if (!button) return false;
+        button.click();
+        return true;
+      })()
+    `);
+    await sleep(500);
+    report.planos.anual = await evaluate(`
+      (() => {
+        const panel = document.getElementById("planos-disponiveis");
+        const pressed = [...(panel?.querySelectorAll("button") ?? [])]
+          .filter((b) => b.getAttribute("aria-pressed") === "true")
+          .map((b) => (b.textContent ?? "").trim());
+        return {
+          pressed,
+          precosAnuais: (panel?.innerText ?? "").match(/R\\$ [\\d.,]+\\/ano/g) ?? [],
+        };
+      })()
+    `);
+    report.planos.anual.clicou = yearlyClicked;
+    const annualBox = await evaluate(`
+      (() => {
+        const el = document.getElementById("planos-disponiveis");
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { x: Math.round(r.x), y: Math.round(r.y + window.scrollY), width: Math.round(r.width), height: Math.round(r.height) };
+      })()
+    `);
+    if (annualBox && annualBox.height > 0) {
+      const shot = await cdp.send("Page.captureScreenshot", {
+        format: "png",
+        captureBeyondViewport: true,
+        clip: { ...annualBox, scale: 1 },
+      });
+      await writeFile(join(OUT, "planos-painel-anual.png"), Buffer.from(shot.data, "base64"));
+    }
+
+    // Esc fecha o painel e devolve o foco ao botão que o abriu.
+    await cdp.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await sleep(800);
+    report.planosFechado = await evaluate(`
+      (() => ({
+        painel: Boolean(document.getElementById("planos-disponiveis")),
+        focoNoBotao: /planos disponíveis/i.test(document.activeElement?.textContent ?? ""),
+      }))()
+    `);
+
+    // O botão de escolher plano leva ao pagamento com o ciclo selecionado.
+    await evaluate(`
+      (() => {
+        const trigger = Array.from(document.querySelectorAll("button")).find((b) => /Ver planos disponíveis/i.test(b.textContent ?? ""));
+        trigger?.click();
+        return Boolean(trigger);
+      })()
+    `);
+    await sleep(900);
+    await evaluate(`
+      (() => {
+        const button = Array.from(document.querySelectorAll("button")).find((b) => /Escolher Profissional/i.test(b.textContent ?? ""));
+        button?.click();
+        return Boolean(button);
+      })()
+    `);
+    await sleep(1800);
+    report.pagamento = await evaluate(`
+      (() => ({
+        caminho: location.pathname,
+        busca: location.search,
+        h1: (document.querySelector("h1")?.textContent ?? "").trim(),
+        temFormulario: /Forma de pagamento|Pagamento seguro|Modo demonstração|Cartão/i.test(document.body.innerText),
+        casca: Boolean(document.querySelector("aside") && document.querySelector("main")),
+      }))()
+    `);
+    await snapshot("desktop-pagamento");
+
+    // O que saiu de Configurações e de Plano e saldo não pode voltar.
+    await navigate("/settings", 1500);
+    report.remocoes = await evaluate(`
+      (() => {
+        const text = document.body.innerText;
+        return {
+          settingsTemPlanos: /Planos e assinatura/i.test(text),
+          settingsTemMetaAds: /Integração com Meta Ads/i.test(text),
+          settingsTemModoDeUso: /Como você quer usar/i.test(text),
+          settingsTemCancelamento: /Cancelamento da assinatura/i.test(text),
+        };
+      })()
+    `);
+    await snapshot("desktop-settings");
+    await snapshotFull("desktop-settings-completo");
+    await navigate("/saldo", 1500);
+    report.remocoes.saldoTemFormasDePagamento = await evaluate(
+      `/Formas de pagamento/i.test(document.body.innerText)`,
+    );
+    await snapshotFull("desktop-saldo-completo");
+
     // axe em todas as telas do menu (evidência da régua de acessibilidade).
     for (const route of ROUTES) {
       await navigate(route.path, 1500);
@@ -353,7 +509,31 @@ async function main() {
         minFontSize: checks.minFontSize,
         smallTargets: checks.smallTargets,
       };
-      await snapshot(`light-${path.replaceAll("/", "-").slice(1)}`);
+      if (path === "/saldo") {
+        await evaluate(`
+          (() => {
+            const trigger = Array.from(document.querySelectorAll("button")).find((b) => /Ver planos disponíveis/i.test(b.textContent ?? ""));
+            trigger?.click();
+            return Boolean(trigger);
+          })()
+        `);
+        await sleep(800);
+        report.light.planosClaro = await evaluate(`
+          (() => {
+            const panel = document.getElementById("planos-disponiveis");
+            return panel
+              ? {
+                  bodyBg: getComputedStyle(document.body).backgroundColor,
+                  cartoes: panel.querySelectorAll("article").length,
+                  overflowHorizontal: Math.max(0, panel.scrollWidth - panel.clientWidth),
+                }
+              : null;
+          })()
+        `);
+        await snapshot("light-saldo-planos");
+      } else {
+        await snapshot(`light-${path.replaceAll("/", "-").slice(1)}`);
+      }
     }
     await evaluate(`document.cookie = "atm-theme=dark; path=/; max-age=31536000; samesite=lax"`);
 
@@ -368,6 +548,31 @@ async function main() {
     await navigate("/saldo", 1600);
     report.mobile = { dashboard: mobileChecks, saldo: await pageChecks(), axe: mobileAxe };
     await snapshot("mobile-saldo");
+    const mobileOpened = await evaluate(`
+      (() => {
+        const trigger = Array.from(document.querySelectorAll("button")).find((b) => /Ver planos disponíveis/i.test(b.textContent ?? ""));
+        if (!trigger) return false;
+        trigger.click();
+        return true;
+      })()
+    `);
+    await sleep(900);
+    report.mobile.planos = await evaluate(`
+      (() => {
+        const panel = document.getElementById("planos-disponiveis");
+        if (!panel) return null;
+        const cards = [...panel.querySelectorAll("article")];
+        return {
+          abriu: true,
+          cartoes: cards.length,
+          larguraPainel: Math.round(panel.getBoundingClientRect().width),
+          overflowHorizontal: Math.max(0, panel.scrollWidth - panel.clientWidth),
+          menorCartao: cards.length ? Math.round(Math.min(...cards.map((c) => c.getBoundingClientRect().width))) : 0,
+        };
+      })()
+    `);
+    report.mobile.planosClick = mobileOpened;
+    await snapshot("mobile-saldo-planos");
 
     await writeFile(join(OUT, "relatorio.json"), JSON.stringify(report, null, 2));
 
@@ -399,9 +604,13 @@ async function main() {
         menorFonte: report.mobile.dashboard.minFontSize,
         alvosPequenos: report.mobile.dashboard.smallTargets,
         axe: (report.mobile.axe.violations ?? []).map((v) => `${v.impact}:${v.id}(${v.nodes})`),
+        planos: report.mobile.planos,
       },
       temaClaro: report.light,
       navegacao: report.navegacao,
+      planos: report.planos,
+      planosFechado: report.planosFechado,
+      remocoes: report.remocoes,
       capturas: `${OUT}`,
     }, null, 2));
 

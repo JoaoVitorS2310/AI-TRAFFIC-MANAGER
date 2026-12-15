@@ -45,7 +45,7 @@ export function PageHeader({
         <div className="flex flex-wrap items-center gap-2">
           <h1
             tabIndex={-1}
-            className="rounded-sm text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-balance focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="rounded-sm text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-balance focus:outline-none"
           >
             {title}
           </h1>

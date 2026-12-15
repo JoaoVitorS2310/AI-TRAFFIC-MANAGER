@@ -73,7 +73,8 @@ export function MembersPanel({
   return (
     <section className="flex flex-col gap-5">
       <p className="text-sm text-muted-foreground">
-        {members.length} membro(s) · seu papel: <strong>{roleLabels[role] ?? role}</strong>
+        {members.length === 1 ? "1 membro" : `${members.length} membros`} · seu papel:{" "}
+        <strong>{roleLabels[role] ?? role}</strong>
       </p>
       <ul className="mt-4 divide-y divide-border rounded-lg border border-border">
         {members.map((member) => (
@@ -113,11 +114,11 @@ export function MembersPanel({
               setInviteRole(event.target.value as "member" | "admin" | "owner")
             }
             aria-label="Papel do convidado"
-            className="rounded-md border border-border bg-card px-3 text-sm"
+            className="min-h-11 rounded-md border border-border bg-card px-3 text-sm"
           >
             {(["member", "admin", "owner"] as const).map((item) => (
               <option key={item} value={item}>
-                {item}
+                {roleLabels[item] ?? item}
               </option>
             ))}
           </select>

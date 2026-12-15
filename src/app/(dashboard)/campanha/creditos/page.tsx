@@ -13,7 +13,7 @@ export default function CreditosPage() {
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Créditos"
-          description="Você define o valor da recarga. Nenhum QR code, preço ou prazo é inventado nesta tela."
+          description="Créditos de anúncio para Facebook e Instagram: veja o saldo, o histórico e peça uma recarga com o valor que você escolher."
           breadcrumb={[
             { label: "Painel", href: "/dashboard" },
             { label: "Criação" },

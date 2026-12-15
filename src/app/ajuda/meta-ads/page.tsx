@@ -92,10 +92,10 @@ export default function MetaAdsHelpPage() {
           ))}
         </ol>
         <div className="flex flex-wrap gap-3">
-          <Link href="/settings" className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground">
+          <Link href="/conta/meta" className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground">
             Ir para integração <ExternalLink aria-hidden className="size-4" />
           </Link>
-          <Link href="/settings" className="inline-flex h-10 items-center gap-2 rounded-full border border-border px-5 text-sm text-muted-foreground">
+          <Link href="/conta/meta" className="inline-flex h-10 items-center gap-2 rounded-full border border-border px-5 text-sm text-muted-foreground">
             <ArrowLeft aria-hidden className="size-4" /> Voltar
           </Link>
         </div>

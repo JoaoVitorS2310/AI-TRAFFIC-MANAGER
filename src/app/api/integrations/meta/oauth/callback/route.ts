@@ -27,7 +27,7 @@ export async function GET(request: Request) {
 
   const payload = readSignedPayload<OAuthCookie>(rawCookie);
   if (errorParam || !code || !state || !payload || payload.state !== state || payload.expiresAt < Date.now()) {
-    return NextResponse.redirect(new URL("/settings?meta=invalid_callback", url.origin));
+    return NextResponse.redirect(new URL("/conta/meta?meta=invalid_callback", url.origin));
   }
 
   // O cookie assinado prova a origem do fluxo, mas a permissão é reconferida no banco:
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
   try {
     await requirePermission(payload.organizationId, payload.userId, "INTEGRATION_CONNECT");
   } catch {
-    return NextResponse.redirect(new URL("/settings?meta=forbidden", url.origin));
+    return NextResponse.redirect(new URL("/conta/meta?meta=forbidden", url.origin));
   }
 
   try {
@@ -43,7 +43,7 @@ export async function GET(request: Request) {
     const info = await inspectToken(token.accessToken);
 
     if (!hasRequiredScopes(info.scopes)) {
-      return NextResponse.redirect(new URL("/settings?meta=missing_scope", url.origin));
+      return NextResponse.redirect(new URL("/conta/meta?meta=missing_scope", url.origin));
     }
 
     // Revoga a conexão anterior e cria a nova sob lock/advisory; uma única ACTIVE por organização.
@@ -57,9 +57,9 @@ export async function GET(request: Request) {
       auditAction: "META_CONNECT",
     });
 
-    return NextResponse.redirect(new URL("/settings?meta=connected", url.origin));
+    return NextResponse.redirect(new URL("/conta/meta?meta=connected", url.origin));
   } catch (error) {
     console.error("Falha no callback OAuth da Meta:", error);
-    return NextResponse.redirect(new URL("/settings?meta=error", url.origin));
+    return NextResponse.redirect(new URL("/conta/meta?meta=error", url.origin));
   }
 }

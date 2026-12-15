@@ -99,6 +99,19 @@ Três grupos, 11 itens, cabe em uma tela de notebook sem rolagem:
 - Título de cartão (`CardTitle`) é `h2`: a ordem de cabeçalhos nunca pula de `h1` para `h3`.
 - Estado vazio usa uma superfície centrada de no máximo 672px — não um painel gigante de largura total.
 
+### 7.2 Plano e saldo sem sair da tela (executado)
+
+O cliente pediu que "Ver planos disponíveis" abrisse os planos ali mesmo, sem trocar de página.
+
+- O botão vira um gatilho com `aria-expanded`/`aria-controls`. O painel entra logo abaixo com altura 0 → auto + opacidade, 360ms (`cubic-bezier(.22,1,.36,1)`), cartões com stagger de 50ms. `useReducedMotion` troca tudo por opacidade de 1 frame.
+- `Esc` fecha e devolve o foco ao botão; o `X` faz o mesmo. Ao abrir, a página rola só o necessário para o fim dos planos aparecer (nunca em cima do topo fixo de 64px).
+- Dentro do painel: alternância Mensal/Anual (dados do catálogo, sem desconto inventado), preço do plano, o que cada um libera em frases curtas e o botão de escolha. O plano atual fica marcado com fio cobre e "Seu plano"; sem assinatura, nenhum plano é marcado.
+- Escolher um plano leva a `/pagamento?plano=…&ciclo=…` porque o cartão é tokenizado lá. É a única saída da tela, e o texto avisa: "Nada é cobrado antes dessa confirmação".
+- A seção **Formas de pagamento** saiu de `/saldo` (o dado de cartão vive no pagamento/provedor). **Créditos de anúncio** passou a explicar que é o valor que roda anúncios no Facebook e Instagram, com o mesmo tom honesto: o saldo só entra com pagamento confirmado.
+- `/settings` ficou com modo de uso, membros e cancelamento. **Planos e assinatura** moraram para `/saldo`; **Integração com Meta Ads** mora em `/conta/meta`. O callback OAuth da Meta agora volta para `/conta/meta?meta=…`, e os atalhos de campanha/ajuda apontam para lá. `/pagamento` sem plano válido redireciona para `/saldo`.
+- `/pagamento` usa a mesma casca (`AppShell`) do painel: o checkout não pode parecer outro produto no meio do fluxo. `blockExpired={false}` mantém a tela aberta para quem está com assinatura vencida. O cartão de demonstração ficou em cobre, com a marca "Shark Flow" em vez do nome da biblioteca.
+- O título da página (`h1`) recebe foco para leitores de tela, mas sem anel visível: `tabindex="-1"` não entra na tabulação, e o anel em navegação por clique parecia defeito.
+
 ## 8. Critério de aceite (nota ≥ 7)
 
 1. Nenhum número inventado; toda ausência tem estado vazio honesto.

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, GraduationCap, Gauge } from "lucide-react";
+import { ArrowRight, Bell, GraduationCap, Gauge } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -97,9 +97,9 @@ export function ExperiencePanel({ current }: { current: Mode }) {
             <Bell aria-hidden /> Ajustar notificações no WhatsApp
           </Link>
         </Button>
-        <Button asChild variant="link" size="sm" className="px-0">
+        <Button asChild variant="outline" size="sm">
           <Link href="/campanha/nova" transitionTypes={["nav-forward"]}>
-            Criar minha primeira campanha com a IA
+            Criar minha primeira campanha com a IA <ArrowRight aria-hidden />
           </Link>
         </Button>
       </div>

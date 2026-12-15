@@ -27,18 +27,19 @@ Nota final = pontos ÷ 10.
 | Data | Versão | Nota | Situação |
 |---|---|---|---|
 | 15/12/2026 | Cobre & Marfim (F1.1) | **9,4** | aprovado para entrega |
+| 15/12/2026 | F1.2 — planos em motion, créditos de anúncio, Configurações enxuta | **9,5** | aprovado para entrega |
 
-## Registro da medição — 15/12/2026
+## Registro da medição — 15/12/2026 (F1.2)
 
 Ambiente: build de produção (`npm run build` + `npm start`) em `http://localhost:3000`, conta demo, Edge headless via CDP (`scripts/audit-cliente.mjs`). Evidências em `.audit/` (fora do Git).
 
 | Critério | Pontos | Medição |
 |---|---|---|
-| Funcionamento | 25/25 | 16 rotas do menu; URL final igual à clicada em todas; casca presente; 0 erro de console; 0 requisição falha; clique no menu navega sem recarregar e mantém a casca |
-| Compreensão 50+ | 23/25 | base 17px; menor texto 14,875px; menu 47px de altura; botões ≥46,75px; contraste AA/AAA; sobram termos técnicos em textos de evidência (CPL, Stripe, API) |
-| Estética | 17/20 | paleta Cobre & Marfim nos dois temas; raio 12/16; entrada única de 260ms; restam superfícies legadas com raio 8 e estados vazios altos |
-| Performance | 19/20 | LCP 200–684ms; maior long task 0ms; CLS 0; nenhuma dependência nova; Lighthouse não executado (medição própria via CDP) |
-| Acessibilidade | 10/10 | axe-core: 0 violações nas 16 rotas e no celular; `h1` único por página; foco no título após a troca de rota; `aria-current`; skip link |
-| **Total** | **94/100** | **Nota 9,4** |
+| Funcionamento | 25/25 | 16 rotas do menu; URL final igual à clicada em todas; 0 redirecionamento; casca presente em todas; 0 erro de console; 0 requisição falha; clique no menu navega sem recarregar; **planos abrem na própria tela** (3 cartões, `aria-expanded=true`, 0 overflow, `Esc` fecha e devolve o foco); "Escolher Profissional" leva a `/pagamento?plano=PRO&ciclo=anual` **dentro da casca** |
+| Compreensão 50+ | 23,5/25 | base 17px; menor texto 14,875px; 0 alvo pequeno; botões ≥44px; plural sem "(s)"; estado do ciclo em "Mensal/Anual"; créditos explicados como "créditos do Facebook para rodar anúncios"; sobram termos técnicos em textos de evidência (CPL, Stripe) |
+| Estética | 17,5/20 | paleta Cobre & Marfim nos dois temas; painel de planos em marfim/grafite; cartão do checkout em cobre com a marca Shark Flow; título sem anel de foco ao navegar por clique; restam superfícies legadas com raio 8 |
+| Performance | 19/20 | LCP 60–616ms (médio 279ms); maior long task 0ms; CLS 0; nenhuma dependência nova; Lighthouse não executado (medição própria via CDP) |
+| Acessibilidade | 10/10 | axe-core: 0 violações nas 16 rotas e no celular; `h1` único; foco no título após a troca de rota; `aria-current`; skip link; painel de planos com `aria-controls`/`aria-pressed` |
+| **Total** | **95/100** | **Nota 9,5** |
 
-Ressalvas registradas: nenhum número foi verificado contra uma conta Meta real (a conta demo não tem conexão, e o painel mostra estado vazio honesto); a nota mede a área do cliente, não o site público.
+Ressalvas registradas: nenhum número foi verificado contra uma conta Meta real (a conta demo não tem conexão, e o painel mostra estado vazio honesto); a nota mede a área do cliente, não o site público; o pagamento em si depende de provedor configurado (a demo usa o modo demonstração).

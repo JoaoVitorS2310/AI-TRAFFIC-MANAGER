@@ -20,7 +20,7 @@ import * as React from "react"
 export type NimbusCardTheme = "sky" | "glass" | "deep"
 
 export const CARD_THEMES: Record<NimbusCardTheme, { a: number[]; b: number[]; w: number[]; fg: string; soft: string; back: string }> = {
-  sky: { a: [0.2, 0.62, 1], b: [0.0, 0.3, 0.82], w: [0.5, 0.92, 1], fg: "#FFFFFF", soft: "rgba(255,255,255,.72)", back: "linear-gradient(160deg,#2E9BFF,#0050CC)" },
+  sky: { a: [0.9, 0.65, 0.46], b: [0.42, 0.14, 0.07], w: [1.0, 0.93, 0.84], fg: "#FFF7EE", soft: "rgba(255,247,238,.78)", back: "linear-gradient(160deg,#E4A373,#7A2E12)" },
   glass: { a: [0.93, 0.97, 1], b: [0.72, 0.87, 0.99], w: [0.2, 0.74, 1], fg: "#0B132B", soft: "rgba(11,19,43,.62)", back: "linear-gradient(160deg,#EEF7FF,#B9DCF8)" },
   deep: { a: [0.09, 0.15, 0.32], b: [0.02, 0.04, 0.12], w: [0.0, 0.6, 1], fg: "#F1F7FF", soft: "rgba(241,247,255,.66)", back: "linear-gradient(160deg,#16244A,#050A1C)" },
 }
@@ -48,9 +48,9 @@ void main(){
  float under=smoothstep(-.8,.8,sd);
  float depth=clamp(sd/uRes.y,0.,1.);
  vec2 n=vec2(surfY(p.x+1.)-s,1.);
- vec3 wc=mix(uW,uW*vec3(.35,.6,.85),depth*1.3);
+ vec3 wc=mix(uW,uW*vec3(.6,.45,.35),depth*1.3);
  float cs=caus(p*.042+vec2(uSlope*3.,uTime*.05),uTime*.9);
- wc+=vec3(.8,.96,1.)*smoothstep(.55,1.,cs)*.38*(1.-depth*.7);
+ wc+=vec3(1.,.93,.84)*smoothstep(.55,1.,cs)*.38*(1.-depth*.7);
  float bub=0.;
  for(int i=0;i<7;i++){float fi=float(i);float bx=uRes.x*(.1+.8*hash(vec2(fi,3.1)));float sp=30.+40.*hash(vec2(fi,7.7));
   float by=uRes.y-mod(uTime*sp+hash(vec2(fi,1.3))*uRes.y,uRes.y*1.2);float br=1.2+2.2*hash(vec2(fi,9.1));
@@ -337,7 +337,7 @@ export const WaterCard = React.forwardRef<WaterCardHandle, WaterCardProps>(funct
           </div>
           <div className="nc-ui">
             <div className="nc-top">
-              <span className="nc-logo"><span className="nc-cloud"><Cloud /></span>nimbus</span>
+              <span className="nc-logo"><span className="nc-cloud"><Cloud /></span>Shark Flow</span>
               <span className="nc-cl"><Contactless /></span>
             </div>
             <span className="nc-chip"><Chip /></span>
@@ -366,7 +366,7 @@ export const CARD_CSS = `
 .nc-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;will-change:transform;z-index:1}
 .nc-face{position:absolute;inset:0;border-radius:var(--nc-r);overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;color:var(--nc-fg)}
 .nc-front{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
-.nc-edge{position:absolute;inset:0;border-radius:var(--nc-r);transform:translateZ(-2.5px);background:rgba(160,200,235,.9);box-shadow:0 0 0 .6px rgba(255,255,255,.6)}
+.nc-edge{position:absolute;inset:0;border-radius:var(--nc-r);transform:translateZ(-2.5px);background:rgba(228,163,115,.9);box-shadow:0 0 0 .6px rgba(255,255,255,.6)}
 .nc-water{position:absolute;inset:0;display:block}
 .nc-fallback{display:none;position:absolute;inset:0}
 .nc-fallback>span{position:absolute;left:0;right:0;bottom:0;transition:height .6s ease}

@@ -108,7 +108,7 @@ export function CampaignReview() {
             <Link href="/campanha/publicar"><ShieldCheck aria-hidden /> Revisar e publicar</Link>
           </Button>
           <Button asChild>
-            <Link href="/settings"><ShieldCheck aria-hidden /> Conectar a Meta para publicar</Link>
+            <Link href="/conta/meta"><ShieldCheck aria-hidden /> Conectar a Meta para publicar</Link>
           </Button>
         </div>
       </PremiumSurface>
