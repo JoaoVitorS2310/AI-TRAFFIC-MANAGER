@@ -8,6 +8,8 @@
  * quando o banco está indisponível.
  */
 import { createHash } from "node:crypto";
+import { isIP } from "node:net";
+import { getServerEnv } from "@/lib/env";
 import { prisma } from "@/server/db/prisma";
 
 export type RateLimitDecision = {
@@ -198,12 +200,59 @@ export function authAttemptKey(action: "sign-in" | "sign-up" | "request-password
   return `auth:${action}:${ip}:${emailHash}`;
 }
 
-export function clientIpFrom(request: Request) {
+export function clientIpFrom(request: Request): string {
+  // Regra: confiar em X-Forwarded-For SOMENTE quando há proxies explicitamente
+  // configurados. Sem configuração, headers do cliente são desperdiçáveis e o
+  // bucket cai em "unknown" — ainda limitado por hash de e-mail nas rotas de auth.
+  const configured = getServerEnv()
+    .TRUSTED_PROXIES.split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+  if (configured.length === 0) return "unknown";
+
   const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]!.trim().slice(0, 64);
-  return (
-    request.headers.get("x-real-ip") ??
-    request.headers.get("cf-connecting-ip") ??
-    "unknown"
-  ).slice(0, 64);
+  if (!forwarded) return "unknown";
+
+  const chain = forwarded
+    .split(",")
+    .map((value) => value.trim().replace(/^"|"$/g, ""))
+    .filter(Boolean);
+  for (let index = chain.length - 1; index >= 0; index -= 1) {
+    const candidate = chain[index]!;
+    if (isTrustedProxy(candidate, configured)) continue;
+    if (isIP(candidate)) return candidate.slice(0, 64);
+  }
+  return "unknown";
+}
+
+function isTrustedProxy(candidate: string, configured: string[]): boolean {
+  const ip = candidate.replace(/^\[|\]$/g, "");
+  if (!isIP(ip)) return false;
+  return configured.some((entry) => {
+    if (entry === ip) return true;
+    if (!entry.includes("/")) return false;
+    const [base, prefixRaw] = entry.split("/");
+    const prefix = Number(prefixRaw);
+    if (!base || !Number.isFinite(prefix)) return false;
+    if (isIP(base) !== isIP(ip)) return false;
+    if (isIP(base) === 4) {
+      const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+      return (ipv4ToInt(ip) & mask) === (ipv4ToInt(base) & mask);
+    }
+    // IPv6: compara os primeiros hextets (suficiente para listas curtas de proxies).
+    const head = (value: string) => expandIPv6(value).slice(0, Math.min(8, Math.ceil(prefix / 4))).join(":");
+    return head(ip) === head(base);
+  });
+}
+
+function ipv4ToInt(value: string): number {
+  return value.split(".").reduce((acc, part) => ((acc << 8) | Number(part)) >>> 0, 0);
+}
+
+function expandIPv6(value: string): string[] {
+  const halves = value.replace(/^\[|\]$/g, "").split("::");
+  const left = halves[0] ? halves[0].split(":") : [];
+  const right = halves[1] ? halves[1].split(":") : [];
+  const missing = Math.max(0, 8 - left.length - right.length);
+  return [...left, ...Array(missing).fill("0"), ...right].map((part) => part.padStart(4, "0"));
 }

@@ -9,6 +9,8 @@ const serverEnvSchema = z.object({
   DATABASE_URL: z.string().url(),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.string().url(),
+  /** Proxies confiáveis (IPs ou CIDRs, separados por vírgula) autorizados a definir X-Forwarded-For. */
+  TRUSTED_PROXIES: z.string().default(""),
   META_APP_ID: z.string().default(""),
   META_APP_SECRET: z.string().default(""),
   META_OAUTH_REDIRECT_URI: z.string().default(""),

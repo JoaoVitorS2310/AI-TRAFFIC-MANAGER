@@ -32,8 +32,8 @@ describe("rate limiter compartilhado", () => {
     expect(authAttemptKey("sign-in", "10.0.0.2", "joao@example.com")).not.toBe(a);
   });
 
-  it("extrai o IP do proxy com segurança", () => {
-    expect(clientIpFrom(new Request("http://localhost", { headers: { "x-forwarded-for": "1.2.3.4, 5.6.7.8" } }))).toBe("1.2.3.4");
+  it("não confia em X-Forwarded-For sem proxies configurados", () => {
+    expect(clientIpFrom(new Request("http://localhost", { headers: { "x-forwarded-for": "1.2.3.4, 5.6.7.8" } }))).toBe("unknown");
     expect(clientIpFrom(new Request("http://localhost"))).toBe("unknown");
   });
 

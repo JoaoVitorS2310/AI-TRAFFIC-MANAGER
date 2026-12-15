@@ -82,6 +82,12 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   advanced: {
     database: { joins: true },
+    ipAddress: {
+      trustedProxies: getServerEnv()
+        .TRUSTED_PROXIES.split(",")
+        .map((value) => value.trim())
+        .filter(Boolean),
+    },
   },
   session: {
     // Cache de sessão curto: reduz leitura ao banco sem deixar revogação "pendurada".

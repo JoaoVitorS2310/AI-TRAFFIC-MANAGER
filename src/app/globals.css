@@ -27,9 +27,9 @@
   --accent-foreground: #06262b;
   --destructive: #ff6b5e;
   --destructive-foreground: #0b0f0d;
-  --success: #7fe3f2;
-  --success-soft: color-mix(in oklch, var(--primary) 12%, var(--background));
-  --warning: #ffc24b;
+  --success: #5dd9a0;
+  --success-soft: color-mix(in oklch, var(--success) 12%, var(--background));
+  --warning: #f5c86b;
   --warning-foreground: #0b0f0d;
   --warning-soft: color-mix(in oklch, var(--warning) 12%, var(--background));
 
@@ -37,12 +37,13 @@
      NUNCA usar #ECF1EE sobre --ai (2.86:1) — usar --ai-foreground. */
   --ai: #8b7cff;
   --ai-foreground: #0b0f0d;
+  --ai-text: #a89cff;
   --ai-soft: color-mix(in oklch, var(--ai) 16%, var(--background));
 
   /* Borda única e translúcida; o mesmo fio separa tudo. */
   --border: rgb(236 241 238 / 0.1);
-  --border-strong: var(--border);
-  --input: var(--border);
+  --border-strong: rgb(236 241 238 / 0.36);
+  --input: rgb(236 241 238 / 0.36);
   --ring: var(--primary);
   --sidebar: #121816;
   --sidebar-foreground: #ecf1ee;
@@ -171,8 +172,9 @@ html[data-theme="dark"] {
   --warning-soft: #fff0d8;
   --ai: #5b4bd6;
   --ai-foreground: #ffffff;
+  --ai-text: #3d2fa8;
   --ai-soft: #ece9ff;
-  --ai-ink: #ffffff;
+  --ai-ink: #3d2fa8;
   --border: #cfe1f3;
   --border-subtle: #cfe1f3;
   --border-strong: #a9c4e0;
