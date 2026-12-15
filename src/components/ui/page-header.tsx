@@ -21,15 +21,15 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("atm-state-in flex flex-col gap-5 border-b border-border/70 pb-8 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <header className={cn("flex flex-col gap-3 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
         {breadcrumb && breadcrumb.length > 0 && (
-          <nav aria-label="Navegação estrutural" className="mb-3 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+          <nav aria-label="Navegação estrutural" className="mb-2 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
             {breadcrumb.map((crumb, index) => (
               <span key={`${crumb.label}-${index}`} className="flex items-center gap-1">
                 {index > 0 && <ChevronRight aria-hidden className="size-3" />}
                 {crumb.href ? (
-                  <Link href={crumb.href} transitionTypes={["nav-back"]} className="transition-colors ">
+                  <Link href={crumb.href} transitionTypes={["nav-back"]} className="transition-colors hover:text-foreground">
                     {crumb.label}
                   </Link>
                 ) : (
@@ -39,14 +39,16 @@ export function PageHeader({
             ))}
           </nav>
         )}
-        <div className="flex flex-wrap items-center gap-3">
-          <span aria-hidden className="atm-brand-gradient h-8 w-1.5 shrink-0 rounded-full" />
-          <span className="atm-mask">
-            <h1 className="atm-mask-word atm-display text-[1.85rem] sm:text-4xl">{title}</h1>
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <h1
+            tabIndex={-1}
+            className="rounded-sm text-2xl font-semibold leading-tight tracking-[-0.02em] text-balance focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            {title}
+          </h1>
           {badge}
         </div>
-        {description && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:pl-4">{description}</p>}
+        {description && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>

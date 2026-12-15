@@ -86,7 +86,7 @@ WantedBy=multi-user.target
 
 Sequência: `npm ci` → `npm run db:deploy` → `npm run build` → `systemctl restart ai-traffic-manager`.
 
-Coloque um reverse proxy (nginx/Caddy) com HTTPS na frente da porta 3000 e garanta que `BETTER_AUTH_URL`/`NEXT_PUBLIC_APP_URL` usem a URL pública.
+Coloque um reverse proxy (nginx/Caddy) com HTTPS na frente da porta 3000 e garanta que `BETTER_AUTH_URL`/`NEXT_PUBLIC_APP_URL` usem a URL pública. Se o proxy definir `X-Forwarded-For`, configure `TRUSTED_PROXIES` com o IP ou CIDR dele; sem isso, o Shark Flow ignora esse header por segurança.
 
 ### 5.2 Com Docker
 

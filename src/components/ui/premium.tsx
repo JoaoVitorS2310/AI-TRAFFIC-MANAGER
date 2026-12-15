@@ -51,7 +51,7 @@ export function AnimatedMetric({
 /** Selo reservado para tudo que vem da IA. */
 export function AiBadge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ai-soft)] px-2.5 py-1 text-xs font-medium text-[var(--ai-ink)] ring-1 ring-inset ring-[var(--ai)]/20">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ai-soft)] px-2.5 py-1 text-xs font-medium text-[var(--ai-text)] ring-1 ring-inset ring-[var(--ai)]/20">
       <Sparkles aria-hidden className="size-3.5" />
       {children}
     </span>

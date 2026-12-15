@@ -278,7 +278,7 @@ export function ProDashboard({ data }: { data: DashboardData }) {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Visão profissional</h1>
           <p className="mt-1 text-sm text-muted-foreground">{periodLabel} · últimos 30 dias</p>
-          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--ai-soft)] px-3 py-1 text-xs font-medium text-[var(--ai-ink)]">
+          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--ai-soft)] px-3 py-1 text-xs font-medium text-[var(--ai-text)]">
             <Sparkles aria-hidden className="size-3.5" /> Modo profissional · métricas completas
           </p>
         </div>

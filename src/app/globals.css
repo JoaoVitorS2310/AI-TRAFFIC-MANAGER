@@ -66,7 +66,7 @@
   --surface-2: #18201d;
   --surface-3: #1e2824;
   --border-subtle: var(--border);
-  --ai-ink: var(--ai-foreground);
+  --ai-ink: var(--ai-text);
 
   /* Marca e superfícies derivadas: referenciam os tokens acima, então
      acompanham o tema (dark-first / claro explícito) sem cópia. */
@@ -1229,7 +1229,7 @@ html[data-theme="midnight"] {
   --border-subtle: rgb(234 247 255 / 0.14);
   --ai: #8b7cff;
   --ai-soft: #1d1938;
-  --ai-ink: #020710;
+  --ai-ink: var(--ai-text);
   --atm-shadow-sm: inset 0 1px 0 rgb(234 247 255 / 0.06);
   --atm-shadow-md: inset 0 1px 0 rgb(234 247 255 / 0.06);
   --atm-shadow-lg: inset 0 1px 0 rgb(234 247 255 / 0.06);

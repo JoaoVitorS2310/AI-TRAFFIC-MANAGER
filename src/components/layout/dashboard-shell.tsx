@@ -89,6 +89,7 @@ export function DashboardShell({
   const avatarRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const searchTriggerRef = useRef<HTMLElement | null>(null);
@@ -100,10 +101,6 @@ export function DashboardShell({
     const term = query.trim().toLocaleLowerCase("pt-BR");
     return term ? items.filter((item) => item.label.toLocaleLowerCase("pt-BR").includes(term)) : items;
   }, [query]);
-
-  const currentLabel =
-    navGroups.flatMap((group) => group.items).find((item) => pathname === item.href)?.label ??
-    "Painel";
 
   const metaLabel =
     metaConnected === true ? "Conectada" : metaConnected === false ? "Não conectada" : "Ver status";
@@ -131,6 +128,17 @@ export function DashboardShell({
       });
     return () => controller.abort();
   }, []);
+
+  // A troca de rota leva o leitor de tela ao título da nova página.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const heading = mainRef.current?.querySelector<HTMLElement>("h1");
+      if (!heading) return;
+      if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+      heading.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
 
   function openSearch(trigger?: HTMLElement | null) {
     searchTriggerRef.current = trigger ?? (document.activeElement as HTMLElement | null);
@@ -341,11 +349,6 @@ export function DashboardShell({
             <Menu aria-hidden />
           </Button>
 
-          <div className="hidden min-w-0 flex-col xl:flex">
-            <span className="atm-kicker text-muted-foreground">Área de trabalho</span>
-            <span className="truncate text-sm font-medium">{currentLabel}</span>
-          </div>
-
           <button
             onClick={(event) => openSearch(event.currentTarget)}
             className="ml-auto hidden h-9 w-full max-w-xs items-center gap-2 rounded-sm border border-input bg-card px-3 text-sm text-muted-foreground shadow-sm transition-colors hover:border-primary/40 lg:flex"
@@ -441,8 +444,6 @@ export function DashboardShell({
               )}
             </div>
           </div>
-
-          <span aria-hidden className="atm-scroll-progress pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-sky" />
         </header>
 
         {searchOpen && (
@@ -489,7 +490,7 @@ export function DashboardShell({
                 ) : (
                   results.map((item, index) => (
                     <li
-                      key={item.href}
+                      key={`${item.href}-${index}`}
                       id={`atm-search-option-${index}`}
                       role="option"
                       aria-selected={index === activeIndex}
@@ -523,9 +524,10 @@ export function DashboardShell({
         )}
 
         <main
+          ref={mainRef}
           id="conteudo-principal"
           tabIndex={-1}
-          className="atm-ambient atm-fade-in dash-enter mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+          className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
         >
           {children}
         </main>

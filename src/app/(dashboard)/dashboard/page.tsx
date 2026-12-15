@@ -1,78 +1,72 @@
-import { cache, Suspense } from "react";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { Suspense } from "react";
 import { requireTenant } from "@/server/auth/tenant";
 import { prisma } from "@/server/db/prisma";
-import { getDemoDashboardData, DEMO_LABEL } from "@/lib/demo/dashboard";
+import { getAnalyticsContext } from "@/server/services/metrics";
+import { getCompanyProfile } from "@/server/services/company-profile";
+import { listInsights } from "@/server/ai/insights-store";
 import { PageTransition } from "@/components/ui/page-transition";
-import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { OwnerDashboard } from "@/components/dashboard/owner-dashboard";
-import { ProDashboard } from "@/components/dashboard/pro-dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ResumeDashboard } from "@/components/dashboard/resume-dashboard";
 
-export const metadata = { title: "Visão geral" };
+export const metadata = { title: "Resumo" };
 
-const getProfile = cache(async () => {
+const hour = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+async function ResumeContent() {
   const tenant = await requireTenant();
-  return prisma.companyProfile.findUnique({
-    where: { organizationId: tenant.organizationId },
-    select: { id: true, trafficProfile: true },
-  });
-});
+  const organizationId = tenant.organizationId;
 
-async function ProfileAlert() {
-  const profile = await getProfile();
-  if (profile) return null;
+  const [analytics, profile, insights, metaConnection, subscription, pendingProposals] =
+    await Promise.all([
+      getAnalyticsContext(organizationId),
+      getCompanyProfile(organizationId),
+      listInsights(organizationId),
+      prisma.metaConnection.findFirst({
+        where: { organizationId },
+        select: { status: true, encryptedAccessToken: true, tokenExpiresAt: true },
+      }),
+      prisma.subscription.findUnique({
+        where: { organizationId },
+        select: { status: true, trialEndsAt: true, currentPeriodEnd: true },
+      }),
+      prisma.optimizationProposal.count({
+        where: { organizationId, status: "PENDING" },
+      }),
+    ]);
+
+  const metaConnected = Boolean(
+    metaConnection &&
+      metaConnection.status === "ACTIVE" &&
+      metaConnection.encryptedAccessToken &&
+      (!metaConnection.tokenExpiresAt || metaConnection.tokenExpiresAt.getTime() > Date.now()),
+  );
+
   return (
-    <Alert variant="info" title="Complete o perfil da empresa">
-      <span className="flex flex-wrap items-center gap-3">
-        Responda sobre ramo, objetivo e cidades para deixar as respostas da IA mais úteis.
-        <Button size="sm" variant="outline" asChild>
-          <Link href="/boas-vindas">Completar agora</Link>
-        </Button>
-      </span>
-    </Alert>
+    <ResumeDashboard
+      analytics={analytics}
+      profile={profile}
+      insights={insights.slice(0, 10)}
+      metaConnected={metaConnected}
+      subscription={subscription}
+      pendingProposals={pendingProposals}
+      updatedAt={hour.format(new Date())}
+    />
   );
 }
 
-async function BeginnerShortcut() {
-  const profile = await getProfile();
-  if (profile?.trafficProfile !== "beginner") return null;
-  return (
-    <div className="ctrl-card flex flex-wrap items-center justify-between gap-3 border-primary/30 bg-primary-soft p-5">
-      <div>
-        <p className="font-semibold">Comece por aqui</p>
-        <p className="mt-1 text-sm text-muted-foreground">Crie sua primeira campanha com ajuda da IA, passo a passo.</p>
-      </div>
-      <Button asChild>
-        <Link href="/central" transitionTypes={["nav-forward"]}>Abrir Central de Campanhas <ArrowUpRight aria-hidden /></Link>
-      </Button>
-    </div>
-  );
-}
-
-export default async function DashboardPage() {
-  const [data, profile] = await Promise.all([getDemoDashboardData(), getProfile()]);
-  const beginner = profile?.trafficProfile === "beginner";
-
+export default function DashboardPage() {
   return (
     <PageTransition>
-      <div className="flex flex-col gap-6">
-        <Suspense fallback={<div aria-busy="true"><Skeleton className="h-24 rounded-lg" /></div>}>
-          <ProfileAlert />
-        </Suspense>
-
-        <Suspense fallback={null}>
-          <BeginnerShortcut />
-        </Suspense>
-
-        {beginner ? <OwnerDashboard data={data} /> : <ProDashboard data={data} />}
-
-        <p className="pb-2 text-xs text-muted-foreground">
-          Fonte: gerador local de dados fictícios ({DEMO_LABEL}). Nenhuma requisição foi feita à Meta Marketing API.
-        </p>
-      </div>
+      <Suspense
+        fallback={
+          <div aria-busy="true" className="flex flex-col gap-6">
+            <Skeleton className="h-16" />
+            <Skeleton className="h-40 rounded-lg" />
+          </div>
+        }
+      >
+        <ResumeContent />
+      </Suspense>
     </PageTransition>
   );
 }
