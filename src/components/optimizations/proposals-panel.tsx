@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusPill, metaStatusTone } from "@/components/ui/status-pill";
+import { formatCents, formatNumber } from "@/lib/format";
 
 export type ProposalView = {
   id: string;
@@ -34,15 +35,38 @@ const actionLabels: Record<string, string> = {
   REALLOCATE_BUDGET: "Redistribuir investimento",
 };
 
-function formatValue(value: unknown) {
+const statusLabels: Record<string, string> = {
+  PENDING: "Aguardando você",
+  APPROVED: "Aprovada",
+  APPLIED: "Aplicada",
+  REJECTED: "Rejeitada",
+  FAILED: "Falhou",
+};
+
+const fieldLabels: Record<string, string> = {
+  bestAd: "Melhor anúncio",
+  worstAd: "Pior anúncio",
+  bestCplCents: "Melhor custo por conversa",
+  worstCplCents: "Pior custo por conversa",
+  budgetCents: "Orçamento",
+  dailyBudgetCents: "Orçamento diário",
+  amountCents: "Valor",
+  status: "Situação",
+};
+
+/** Valores técnicos das propostas em linguagem de cliente, sem chaves cruas. */
+function formatValue(value: unknown): string {
   if (value === null || value === undefined) return "—";
-  if (typeof value === "object") {
-    return Object.entries(value as Record<string, unknown>)
-      .filter(([key]) => key !== "executable" && key !== "demo")
-      .map(([key, item]) => `${key}: ${String(item)}`)
-      .join(" · ") || "—";
-  }
-  return String(value);
+  if (typeof value !== "object") return String(value);
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([key, item]) => key !== "executable" && key !== "demo" && item !== null && item !== undefined)
+    .map(([key, item]) => {
+      const label = fieldLabels[key] ?? key;
+      if (key.endsWith("Cents") && typeof item === "number") return `${label}: ${formatCents(item)}`;
+      if (typeof item === "number") return `${label}: ${formatNumber(item)}`;
+      return `${label}: ${String(item)}`;
+    });
+  return entries.join(" · ") || "—";
 }
 
 export function ProposalsPanel({
@@ -115,10 +139,10 @@ export function ProposalsPanel({
           { label: "Aprovadas", value: items.filter((item) => item.status === "APPROVED" || item.status === "APPLIED").length, tone: "bg-success" },
           { label: "Rejeitadas", value: items.filter((item) => item.status === "REJECTED").length, tone: "bg-destructive" },
         ].map((item, index) => (
-          <div key={item.label} className="atm-surface atm-lift flex items-center gap-3 rounded-lg border border-border p-4" style={{ "--stagger-index": index } as React.CSSProperties}>
+          <div key={item.label} className="atm-surface atm-lift flex items-center gap-3 rounded-xl border border-border p-4" style={{ "--stagger-index": index } as React.CSSProperties}>
             <span aria-hidden className={`size-2 shrink-0 rounded-full ${item.tone}`} />
             <span>
-              <span className="block text-xs text-muted-foreground">{item.label}</span>
+              <span className="block text-sm text-muted-foreground">{item.label}</span>
               <span className="mt-0.5 block text-xl font-semibold tabular-nums">{item.value}</span>
             </span>
           </div>
@@ -133,7 +157,7 @@ export function ProposalsPanel({
       <Alert variant={executionEnabled ? "warning" : "info"} title={executionEnabled ? "Execução habilitada" : "Execução desabilitada"}>
         {executionEnabled
           ? "Ainda exige aprovação e permissão ads_management. Nenhuma alteração acontece sem sua confirmação."
-          : "OPTIMIZATION_EXECUTION_ENABLED=false. Você pode revisar e aprovar propostas, mas nenhuma chamada de escrita será feita à Meta."}
+          : "O Shark Flow não altera nada na Meta por conta própria. Você revisa e aprova, e mesmo depois da aprovação a escrita automática continua desligada nesta instalação."}
       </Alert>
 
       {items.length === 0 ? (
@@ -179,21 +203,21 @@ export function ProposalsPanel({
                       </span>
                       <div>
                         <CardTitle>{actionLabels[proposal.actionType] ?? proposal.actionType}</CardTitle>
-                        <p className="mt-1 text-xs text-muted-foreground">Alvo: {proposal.targetMetaId}</p>
+                        <p className="mt-1 text-sm text-muted-foreground">Onde: {proposal.targetMetaId.replace(/^demo:/i, "").replaceAll(" · ", " — ")}</p>
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <StatusPill label={proposal.status} tone={metaStatusTone(proposal.status)} />
-                      {demo && <StatusPill label="DEMONSTRAÇÃO" tone="warning" />}
+                      <StatusPill label={statusLabels[proposal.status] ?? proposal.status} tone={metaStatusTone(proposal.status)} />
+                      {demo && <StatusPill label="Demonstração" tone="warning" />}
                     </div>
                   </CardHeader>
                   <CardContent className="flex flex-col gap-4">
-                    <p className="text-sm leading-relaxed text-muted-foreground">{proposal.reason}</p>
+                    <p className="text-base leading-relaxed text-muted-foreground">{proposal.reason.replace(/^\[DEMONSTRAÇÃO\]\s*/i, "")}</p>
                     {proposal.expectedImpact && <p className="text-sm">{proposal.expectedImpact}</p>}
 
                     <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
                       <div className="rounded-lg border border-border bg-muted/50 p-4">
-                        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                           <span aria-hidden className="size-1.5 rounded-full bg-muted-foreground" /> Antes
                         </p>
                         <p className="mt-2 text-sm font-semibold tabular-nums">{formatValue(proposal.currentValueJson)}</p>
@@ -202,7 +226,7 @@ export function ProposalsPanel({
                         <ArrowRight aria-hidden className="size-4 rotate-90 sm:rotate-0" />
                       </span>
                       <div className="rounded-lg border border-primary/30 bg-primary-soft p-4">
-                        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
+                        <p className="flex items-center gap-2 text-sm font-medium text-primary">
                           <span aria-hidden className="size-1.5 rounded-full bg-primary" /> Depois
                         </p>
                         <p className="mt-2 text-sm font-semibold tabular-nums">{formatValue(proposal.proposedValueJson)}</p>

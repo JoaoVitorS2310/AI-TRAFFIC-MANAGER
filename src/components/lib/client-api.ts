@@ -121,10 +121,33 @@ export function labelize(key: string): string {
   return readable ? readable.charAt(0).toLocaleUpperCase("pt-BR") + readable.slice(1) : key;
 }
 
+/** Valores de enum que vazam da API e aparecem para o cliente. */
+const valueLabels: Record<string, string> = {
+  NONE: "Não configurado",
+  PENDING: "Pendente",
+  PENDING_VERIFICATION: "Aguardando verificação",
+  VERIFIED: "Verificado",
+  OPTED_IN: "Ativado",
+  OPTED_OUT: "Desativado",
+  ACTIVE: "Ativo",
+  PAUSED: "Pausado",
+  DRAFT: "Rascunho",
+  APPROVED: "Aprovado",
+  APPLIED: "Aplicado",
+  REJECTED: "Rejeitado",
+  FAILED: "Falhou",
+  TRIALING: "Em teste",
+  CANCELED: "Cancelado",
+  PAST_DUE: "Pagamento pendente",
+};
+
 /** Converte qualquer valor recebido da API em texto seguro para React. */
 export function display(value: unknown): string {
   if (value === null || value === undefined) return "-";
-  if (typeof value === "string") return value.trim() || "-";
+  if (typeof value === "string") {
+    const text = value.trim();
+    return valueLabels[text] ?? (text || "-");
+  }
   if (typeof value === "number") return Number.isFinite(value) ? String(value) : "-";
   if (typeof value === "boolean") return value ? "Sim" : "Não";
   if (value instanceof Date) return dateLabel(value.toISOString()) ?? "-";

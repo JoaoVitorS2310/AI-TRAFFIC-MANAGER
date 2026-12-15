@@ -32,7 +32,7 @@ async function ChatContent({ insightId }: { insightId?: string }) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Conversas"
+        title="Assistente"
         description={
           chatInsight
             ? `Conversa iniciada a partir do insight “${chatInsight.title}”.`

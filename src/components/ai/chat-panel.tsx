@@ -127,9 +127,9 @@ function CopyButton({ text }: { text: string }) {
       type="button"
       onClick={() => void copy()}
       aria-label={copied ? "Resposta copiada" : "Copiar resposta"}
-      className="flex w-fit items-center gap-1 text-[11px] text-deep-muted transition-colors hover:text-sky"
+      className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
     >
-      {copied ? <Check aria-hidden className="size-3 text-sky" /> : <Copy aria-hidden className="size-3" />}
+      {copied ? <Check aria-hidden className="size-4 text-success" /> : <Copy aria-hidden className="size-4" />}
       {copied ? "Copiado" : "Copiar"}
     </button>
   );
@@ -473,7 +473,7 @@ export function ChatPanel({ insight }: { insight?: ChatInsight | null }) {
       <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
         <Card className="order-2 flex max-h-64 flex-col p-3 lg:order-1 lg:max-h-[640px]">
           <div className="flex items-center justify-between px-2 py-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="text-sm font-medium text-muted-foreground">
               Conversas {conversations.length > 0 && <span className="tabular-nums">· {conversations.length}</span>}
             </p>
             <Button variant="ghost" size="icon" onClick={startNewConversation} aria-label="Nova conversa">

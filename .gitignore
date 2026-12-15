@@ -13,3 +13,6 @@ src/generated/prisma/
 prisma/*.db
 storage/
 
+
+# Capturas locais da auditoria de UI
+.audit/

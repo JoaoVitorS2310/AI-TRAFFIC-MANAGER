@@ -4,7 +4,6 @@ import { prisma } from "@/server/db/prisma";
 import { getAnalyticsContext } from "@/server/services/metrics";
 import { getCompanyProfile } from "@/server/services/company-profile";
 import { listInsights } from "@/server/ai/insights-store";
-import { PageTransition } from "@/components/ui/page-transition";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ResumeDashboard } from "@/components/dashboard/resume-dashboard";
 
@@ -34,12 +33,21 @@ async function ResumeContent() {
       }),
     ]);
 
+  const now = Date.now();
+  const metaTokenExpired = Boolean(
+    metaConnection &&
+    metaConnection.status === "ACTIVE" &&
+    metaConnection.tokenExpiresAt &&
+    metaConnection.tokenExpiresAt.getTime() <= now,
+  );
   const metaConnected = Boolean(
     metaConnection &&
-      metaConnection.status === "ACTIVE" &&
-      metaConnection.encryptedAccessToken &&
-      (!metaConnection.tokenExpiresAt || metaConnection.tokenExpiresAt.getTime() > Date.now()),
+    metaConnection.status === "ACTIVE" &&
+    metaConnection.encryptedAccessToken &&
+    (!metaConnection.tokenExpiresAt || metaConnection.tokenExpiresAt.getTime() > now),
   );
+
+  const firstName = tenant.userName?.trim().split(/\s+/)[0] || tenant.userEmail.split("@")[0] || "";
 
   return (
     <ResumeDashboard
@@ -47,26 +55,30 @@ async function ResumeContent() {
       profile={profile}
       insights={insights.slice(0, 10)}
       metaConnected={metaConnected}
+      metaTokenExpired={metaTokenExpired}
       subscription={subscription}
       pendingProposals={pendingProposals}
       updatedAt={hour.format(new Date())}
+      firstName={firstName}
     />
   );
 }
 
 export default function DashboardPage() {
   return (
-    <PageTransition>
-      <Suspense
-        fallback={
-          <div aria-busy="true" className="flex flex-col gap-6">
-            <Skeleton className="h-16" />
-            <Skeleton className="h-40 rounded-lg" />
+    <Suspense
+      fallback={
+        <div aria-busy="true" className="flex flex-col gap-12">
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-8 w-64" />
+            <Skeleton className="h-5 w-full max-w-sm" />
           </div>
-        }
-      >
-        <ResumeContent />
-      </Suspense>
-    </PageTransition>
+          <Skeleton className="h-52 w-full rounded-lg" />
+          <Skeleton className="h-44 w-full rounded-lg" />
+        </div>
+      }
+    >
+      <ResumeContent />
+    </Suspense>
   );
 }

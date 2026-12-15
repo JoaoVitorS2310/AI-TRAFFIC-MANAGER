@@ -25,13 +25,15 @@ export function Term({ term, children }: { term: GlossaryTerm; children?: ReactN
   const id = useId();
   return (
     <span className="relative inline-flex">
-      <button
-        type="button"
+      {/* Não é botão: o termo é texto explicado. Um botão aqui quebra
+          cabeçalhos clicáveis (button dentro de button) e a hidratação. */}
+      <span
+        tabIndex={0}
         aria-describedby={id}
-        className="peer rounded-sm decoration-primary/60 underline decoration-dotted underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="peer cursor-help rounded-sm decoration-primary/60 underline decoration-dotted underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {children ?? term}
-      </button>
+      </span>
       <span
         id={id}
         role="tooltip"

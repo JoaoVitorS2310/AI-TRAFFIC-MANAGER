@@ -81,7 +81,7 @@ async function SettingsData({ statusMessage }: { statusMessage: string | null })
               <CardDescription>Assinaturas mensais em BRL, cobradas pelo Stripe.</CardDescription>
             </div>
           </div>
-          <StatusPill label={subscription?.planCode ?? "BASIC"} tone="primary" />
+          <StatusPill label={getPlan(subscription?.planCode ?? "BASIC")?.name ?? "Básico"} tone="primary" />
         </CardHeader>
         <CardContent>
           <PlansPanel

@@ -24,16 +24,19 @@ export function PageHeader({
     <header className={cn("flex flex-col gap-3 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
         {breadcrumb && breadcrumb.length > 0 && (
-          <nav aria-label="Navegação estrutural" className="mb-2 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+          <nav aria-label="Navegação estrutural" className="mb-2 hidden flex-wrap items-center gap-1 text-xs text-muted-foreground sm:flex">
             {breadcrumb.map((crumb, index) => (
               <span key={`${crumb.label}-${index}`} className="flex items-center gap-1">
                 {index > 0 && <ChevronRight aria-hidden className="size-3" />}
                 {crumb.href ? (
-                  <Link href={crumb.href} transitionTypes={["nav-back"]} className="transition-colors hover:text-foreground">
+                  <Link
+                    href={crumb.href}
+                    className="inline-flex min-h-6 items-center rounded-sm px-1 -mx-1 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span aria-current="page" className="font-medium text-foreground">{crumb.label}</span>
+                  <span aria-current="page" className="flex min-h-6 items-center font-medium text-foreground">{crumb.label}</span>
                 )}
               </span>
             ))}
@@ -42,13 +45,15 @@ export function PageHeader({
         <div className="flex flex-wrap items-center gap-2">
           <h1
             tabIndex={-1}
-            className="rounded-sm text-2xl font-semibold leading-tight tracking-[-0.02em] text-balance focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="rounded-sm text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-balance focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {title}
           </h1>
           {badge}
         </div>
-        {description && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>}
+        {description && (
+          <p className="mt-1.5 max-w-[62ch] text-base leading-relaxed text-muted-foreground">{description}</p>
+        )}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>

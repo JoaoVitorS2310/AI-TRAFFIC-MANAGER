@@ -46,7 +46,18 @@ export async function POST(request: Request) {
     }
 
     const response = NextResponse.json({ ok: true });
-    for (const cookie of setCookies) response.headers.append("set-cookie", cookie);
+    for (const cookie of setCookies) {
+      // O cookie de cache da sessão foi emitido ANTES de gravarmos a
+      // organização ativa. Se ele for devolvido, o painel lê um retrato velho
+      // (sem organização) e cai no onboarding. Descartamos o retrato e
+      // deixamos a próxima leitura acontecer no banco.
+      if (cookie.startsWith("better-auth.session_data=")) continue;
+      response.headers.append("set-cookie", cookie);
+    }
+    response.headers.append(
+      "set-cookie",
+      "better-auth.session_data=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax",
+    );
     return response;
   } catch (cause) {
     return apiError(cause, "Não foi possível entrar na conta demo.", "DEMO_LOGIN_FAILED");

@@ -13,11 +13,10 @@ export default function AjustesPage() {
       <div className="flex flex-col gap-6">
         <PageHeader
           title="Ajustes com IA"
-          description="Escreva o que você quer mudar e compare com propostas já salvas. A aplicação fica em Otimizações."
+          description="Escreva o que você quer mudar e compare com propostas já salvas. A aplicação fica em Aprovações."
           breadcrumb={[
             { label: "Painel", href: "/dashboard" },
-            { label: "Inteligência" },
-            { label: "Ajustes" },
+            { label: "Ajustes com IA" },
           ]}
         />
         <AdjustmentPanel />

@@ -14,6 +14,9 @@ export default defineConfig([
     "coverage/**",
     "storage/**",
     "prisma/migrations/**",
+    // Scripts de terceiros usados só pela auditoria (axe-core), fora do bundle.
+    "scripts/axe-audit.js",
+    "public/**",
   ]),
   {
     rules: {

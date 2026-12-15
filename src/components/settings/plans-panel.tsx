@@ -9,6 +9,19 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
+const statusLabels: Record<string, string> = {
+  ACTIVE: "Ativo",
+  TRIALING: "Em teste",
+  PAST_DUE: "Pagamento pendente",
+  CANCELED: "Cancelado",
+  INCOMPLETE: "Incompleto",
+  UNPAID: "Não pago",
+};
+
+function statusLabel(status: string) {
+  return statusLabels[status] ?? status;
+}
+
 export function PlansPanel({
   currentPlan,
   status,
@@ -39,14 +52,14 @@ export function PlansPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">
-            Plano atual: <strong>{active.name}</strong> · {active.priceLabel} · status: {status.toLowerCase()}
+            Plano atual: <strong>{active.name}</strong> · {active.priceLabel}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             Trocas de plano entram em vigor a partir do próximo mês.
             {currentPeriodEnd ? ` Ciclo atual até ${new Date(currentPeriodEnd).toLocaleDateString("pt-BR")}.` : ""}
           </p>
         </div>
-        <Badge variant="outline">{status}</Badge>
+        <Badge variant="outline">{statusLabel(status)}</Badge>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

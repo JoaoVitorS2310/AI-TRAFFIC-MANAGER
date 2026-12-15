@@ -13,12 +13,11 @@ export default function CriativoPage() {
     <PageTransition>
       <div className="mx-auto flex max-w-3xl flex-col gap-8">
         <PageHeader
-          title="Roteiro do seu anúncio"
-          description="Conte o que você vende e o que quer dizer. A IA monta um roteiro original — sem copiar ninguém."
+          title="Criativos"
+          description="Crie o roteiro do seu anúncio: conte o que você vende e o que quer dizer. A IA escreve uma versão original, sem copiar ninguém."
           breadcrumb={[
             { label: "Painel", href: "/dashboard" },
-            { label: "Nova campanha", href: "/campanha/nova" },
-            { label: "Criativo" },
+            { label: "Criativos" },
           ]}
         />
         <CreativeScript />

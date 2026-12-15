@@ -34,12 +34,10 @@ export function CampaignsTable({ campaigns }: { campaigns: DemoCampaign[] }) {
     label,
     sortKey,
     align = "left",
-    sortLabel,
   }: {
     label: ReactNode;
     sortKey: Key;
     align?: "left" | "right";
-    sortLabel: string;
   }) {
     const active = sort.key === sortKey;
     const Icon = active ? (sort.desc ? ArrowDown : ArrowUp) : ArrowUpDown;
@@ -53,7 +51,6 @@ export function CampaignsTable({ campaigns }: { campaigns: DemoCampaign[] }) {
             active && "text-primary",
             align === "right" && "flex-row-reverse",
           )}
-          aria-label={`Ordenar por ${sortLabel}`}
         >
           {label} <Icon aria-hidden className="size-3" />
         </button>
@@ -63,24 +60,24 @@ export function CampaignsTable({ campaigns }: { campaigns: DemoCampaign[] }) {
 
   return (
     <div className="overflow-auto rounded-xl border border-border bg-card shadow-sm">
-      <table className="w-full min-w-[780px] text-sm">
-        <thead className="sticky top-0 z-10 border-b border-border bg-muted/95 text-xs uppercase tracking-wide text-muted-foreground backdrop-blur">
+      <table className="w-full min-w-[780px] text-[0.9375rem]">
+        <thead className="sticky top-0 z-10 border-b border-border bg-muted/95 text-sm text-muted-foreground backdrop-blur">
           <tr>
-            <Header label="Campanha" sortKey="name" sortLabel="nome da campanha" />
+            <Header label="Campanha" sortKey="name" />
             <th scope="col" className="px-5 py-3 font-medium">Status</th>
-            <Header label={<Term term="investimento">Investimento</Term>} sortKey="spendCents" sortLabel="investimento" align="right" />
-            <Header label={<Term term="leads">Leads</Term>} sortKey="leads" sortLabel="quantidade de conversas" align="right" />
-            <Header label={<Term term="CPL">CPL</Term>} sortKey="cplCents" sortLabel="custo por conversa" align="right" />
+            <Header label={<Term term="investimento">Investimento</Term>} sortKey="spendCents" align="right" />
+            <Header label={<Term term="leads">Leads</Term>} sortKey="leads" align="right" />
+            <Header label={<Term term="CPL">CPL</Term>} sortKey="cplCents" align="right" />
             <th scope="col" className="px-5 py-3 font-medium">Eficiência</th>
-            <Header label={<Term term="CTR">CTR</Term>} sortKey="ctr" sortLabel="taxa de cliques" align="right" />
+            <Header label={<Term term="CTR">CTR</Term>} sortKey="ctr" align="right" />
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
           {rows.map((campaign) => (
-            <tr key={campaign.id} className="group transition-colors hover:-translate-y-px/40">
+            <tr key={campaign.id} className="group transition-colors hover:bg-surface-2/60">
               <th scope="row" className="px-5 py-3 text-left font-medium">
                 <span className="flex items-center gap-3">
-                  <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-soft text-[11px] font-bold text-primary">
+                  <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-soft text-sm font-semibold text-primary">
                     {campaign.name.slice(0, 1).toUpperCase()}
                   </span>
                   <span className="truncate" title={campaign.name}>{campaign.name}</span>

@@ -7,6 +7,12 @@ import { Input } from "@/components/ui/input";
 import { hasPermission } from "@/server/auth/permissions";
 import { parseMembersResponse, type MemberView } from "@/lib/organization-members";
 
+const roleLabels: Record<string, string> = {
+  member: "Membro",
+  admin: "Administrador",
+  owner: "Proprietário",
+};
+
 export function MembersPanel({
   organizationId,
   role,
@@ -19,12 +25,20 @@ export function MembersPanel({
   const [inviteRole, setInviteRole] = useState<"member" | "admin" | "owner">("member");
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const load = useCallback(async () => {
-    const result = await authClient.organization.listMembers({
-      query: { organizationId },
-    });
-    setMembers(parseMembersResponse(result.data));
+    try {
+      const result = await authClient.organization.listMembers({
+        query: { organizationId },
+      });
+      setMembers(parseMembersResponse(result.data));
+      setLoadError(false);
+    } catch {
+      // Rede indisponível: mostra o aviso em vez de uma lista vazia sem explicação.
+      setMembers([]);
+      setLoadError(true);
+    }
   }, [organizationId]);
 
   useEffect(() => {
@@ -37,24 +51,29 @@ export function MembersPanel({
     event.preventDefault();
     setMessage(null);
     setLoading(true);
-    const result = await authClient.organization.inviteMember({
-      email,
-      role: inviteRole,
-      organizationId,
-    });
-    setMessage(
-      result.error
-        ? result.error.message ?? "Não foi possível enviar o convite."
-        : "Convite enviado. O convidado precisa verificar o e-mail antes de aceitar.",
-    );
-    setEmail("");
-    setLoading(false);
+    try {
+      const result = await authClient.organization.inviteMember({
+        email,
+        role: inviteRole,
+        organizationId,
+      });
+      setMessage(
+        result.error
+          ? result.error.message ?? "Não foi possível enviar o convite."
+          : "Convite enviado. O convidado precisa verificar o e-mail antes de aceitar.",
+      );
+      setEmail("");
+    } catch {
+      setMessage("Sem conexão com o servidor. Tente de novo em instantes.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <section className="flex flex-col gap-5">
       <p className="text-sm text-muted-foreground">
-        {members.length} membro(s) · seu papel: <strong>{role}</strong>
+        {members.length} membro(s) · seu papel: <strong>{roleLabels[role] ?? role}</strong>
       </p>
       <ul className="mt-4 divide-y divide-border rounded-lg border border-border">
         {members.map((member) => (
@@ -63,12 +82,20 @@ export function MembersPanel({
               <p className="font-medium">{member.user.name}</p>
               <p className="text-muted-foreground">{member.user.email}</p>
             </div>
-            <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium">
-              {member.role}
+            <span className="rounded-full border border-border bg-surface-2 px-2.5 py-1 text-xs font-medium text-foreground">
+              {roleLabels[member.role] ?? member.role}
             </span>
           </li>
         ))}
+        {members.length === 0 && !loadError && (
+          <li className="px-4 py-3 text-sm text-muted-foreground">Nenhuma pessoa nesta conta ainda.</li>
+        )}
       </ul>
+      {loadError && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Não foi possível carregar a lista agora. Recarregue a página em instantes.
+        </p>
+      )}
 
       {canInvite && (
         <form onSubmit={handleInvite} className="mt-5 flex flex-col gap-3 sm:flex-row">

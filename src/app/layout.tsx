@@ -77,7 +77,7 @@ export default async function RootLayout({
    * salva já no first paint; sem cookie, o CSS segue prefers-color-scheme.
    */
   const saved = (await cookies()).get("atm-theme")?.value;
-  const theme = saved === "dark" || saved === "light" || saved === "midnight" ? saved : null;
+  const theme = saved === "dark" || saved === "light" ? saved : null;
 
   return (
     <html

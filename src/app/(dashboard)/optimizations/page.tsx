@@ -9,7 +9,7 @@ import { PageTransition } from "@/components/ui/page-transition";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProposalsPanel, type ProposalView } from "@/components/optimizations/proposals-panel";
 
-export const metadata = { title: "Otimizações" };
+export const metadata = { title: "Aprovações" };
 
 async function ProposalsContent({ insightId }: { insightId?: string }) {
   const tenant = await requireTenant();
@@ -61,9 +61,9 @@ export default async function OptimizationsPage({
     <PageTransition>
       <div className="flex flex-col gap-6">
         <PageHeader
-          title="Otimizações"
-          description="Propostas da IA, aprovação humana e histórico completo de alterações."
-          breadcrumb={[{ label: "Painel" }, { label: "Inteligência" }, { label: "Otimizações" }]}
+          title="Aprovações"
+          description="O que a IA propõe, o que você aprova e o que já foi aplicado. Nada muda na Meta sem a sua decisão."
+          breadcrumb={[{ label: "Painel", href: "/dashboard" }, { label: "Aprovações" }]}
         />
         <Suspense fallback={<div aria-busy="true" className="flex flex-col gap-4"><Skeleton className="h-24 rounded-xl" /><Skeleton className="h-72 rounded-xl" /></div>}>
           <ProposalsContent insightId={insightId} />

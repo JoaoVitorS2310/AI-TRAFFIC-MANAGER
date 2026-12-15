@@ -183,8 +183,8 @@ export function WhatsAppPanel() {
                 <dl className="grid gap-3 sm:grid-cols-2">
                   {rows.map((row) => (
                     <div key={row.label} className="rounded-xl border border-border bg-muted/40 p-4">
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{row.label}</dt>
-                      <dd className="mt-1 text-sm break-words">{display(row.value)}</dd>
+                      <dt className="text-sm font-medium text-muted-foreground">{row.label}</dt>
+                      <dd className="mt-1 text-base break-words">{display(row.value)}</dd>
                     </div>
                   ))}
                 </dl>

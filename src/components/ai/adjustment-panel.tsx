@@ -12,6 +12,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusPill, metaStatusTone } from "@/components/ui/status-pill";
+
+const statusLabels: Record<string, string> = {
+  PENDING: "Aguardando você",
+  PENDENTE: "Aguardando você",
+  APPROVED: "Aprovada",
+  APPLIED: "Aplicada",
+  REJECTED: "Rejeitada",
+  FAILED: "Falhou",
+};
 import { asArray, asRecord, display, pick, requestJson, type JsonRecord } from "@/components/lib/client-api";
 
 type Proposal = {
@@ -152,7 +161,7 @@ export function AdjustmentPanel() {
   return (
     <div className="flex flex-col gap-6">
       <Alert variant="info" title="Somente prévia">
-        Esta tela usa propostas já salvas para mostrar antes e depois. <strong>Nada é executado aqui.</strong> A decisão e a aplicação acontecem em Otimizações.
+        Esta tela usa propostas já salvas para mostrar antes e depois. <strong>Nada é executado aqui.</strong> A decisão e a aplicação acontecem em Aprovações.
       </Alert>
 
       {error && <Alert variant="destructive" role="alert">{error}</Alert>}
@@ -194,14 +203,14 @@ export function AdjustmentPanel() {
           action={
             <Button asChild variant="outline">
               <Link href="/optimizations" transitionTypes={["nav-forward"]}>
-                Abrir Otimizações
+                Abrir Aprovações
               </Link>
             </Button>
           }
         />
       ) : query && visible.length === 0 ? (
         <Alert variant="warning" role="alert" title="Sem proposta correspondente">
-          Não encontramos proposta salva para esse pedido. Veja todas as propostas em Otimizações.
+          Não encontramos proposta salva para esse pedido. Veja todas as propostas em Aprovações.
         </Alert>
       ) : (
         <div className="flex flex-col gap-4">
@@ -211,7 +220,7 @@ export function AdjustmentPanel() {
             </p>
             <Button asChild variant="link" size="sm" className="px-0">
               <Link href="/optimizations" transitionTypes={["nav-forward"]}>
-                Ver todas em Otimizações <ArrowRight aria-hidden />
+                Ver todas em Aprovações <ArrowRight aria-hidden />
               </Link>
             </Button>
           </div>
@@ -226,20 +235,20 @@ export function AdjustmentPanel() {
                     <CardTitle>{actionLabels[proposal.actionType] ?? proposal.actionType}</CardTitle>
                     <CardDescription>{proposal.reason || "Sem descrição registrada."}</CardDescription>
                   </div>
-                  <StatusPill label={proposal.status} tone={metaStatusTone(proposal.status)} />
+                  <StatusPill label={statusLabels[proposal.status] ?? proposal.status} tone={metaStatusTone(proposal.status)} />
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4">
                   <div className={`grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center ${locked ? "blur-[6px]" : ""}`} aria-hidden={locked}>
                     <div className="rounded-lg border border-border bg-muted/50 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Antes</p>
-                      <p className="mt-2 text-sm font-semibold tabular-nums">{display(proposal.current)}</p>
+                      <p className="text-sm font-medium text-muted-foreground">Antes</p>
+                      <p className="mt-2 text-base font-semibold tabular-nums">{display(proposal.current)}</p>
                     </div>
                     <span className="mx-auto flex size-8 items-center justify-center rounded-full border border-primary/30 bg-primary-soft text-primary">
                       <ArrowRight aria-hidden className="size-4 rotate-90 sm:rotate-0" />
                     </span>
                     <div className="rounded-lg border border-primary/30 bg-primary-soft p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-primary">Depois</p>
-                      <p className="mt-2 text-sm font-semibold tabular-nums">{display(proposal.proposed)}</p>
+                      <p className="text-sm font-medium text-primary">Depois</p>
+                      <p className="mt-2 text-base font-semibold tabular-nums">{display(proposal.proposed)}</p>
                     </div>
                   </div>
 
@@ -292,7 +301,7 @@ export function AdjustmentPanel() {
 
           <p className="flex items-center gap-2 text-xs text-muted-foreground">
             <ShieldCheck aria-hidden className="size-4 text-primary" />
-            Prévia baseada em propostas existentes. A aplicação depende de decisão em Otimizações.
+            Prévia baseada em propostas existentes. A aplicação depende de decisão em Aprovações.
           </p>
         </div>
       )}
